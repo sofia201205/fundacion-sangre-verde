@@ -1,0 +1,5 @@
+entorno_fsv/
+__pycache__/
+*.pyc
+.env
+db.sqlite3
