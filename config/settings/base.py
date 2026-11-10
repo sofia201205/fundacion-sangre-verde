@@ -31,6 +31,7 @@ ALLOWED_HOSTS = []
 # Application definition
 
 INSTALLED_APPS = [
+    'jazzmin',
     'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',
@@ -132,4 +133,12 @@ MAILERS = {
     'default': {
         'BACKEND': 'django.core.mail.backends.console.EmailBackend',
     },
+}
+
+JAZZMIN_SETTINGS = {
+    "site_title": "Fundación Sangre Verde",
+    "site_header": "Fundación Sangre Verde",
+    "site_brand": "Fundación Sangre Verde",
+    "welcome_sign": "Bienvenido al sistema de Fundación Sangre Verde",
+    "copyright": "Fundación Sangre Verde",
 }
