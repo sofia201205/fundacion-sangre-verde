@@ -1,0 +1,8 @@
+.env
+entorno_fsv/
+__pycache__/
+*.pyc
+db.sqlite3
+staticfiles/
+.git/
+.gitignore
