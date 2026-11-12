@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Información Institucional - Fundación Sangre Verde</title>
+
+    <style>
+        :root {
+            --verde-principal: #1f5c3a;
+            --verde-secundario: #3f7655;
+            --verde-claro: #eef5f0;
+            --dorado: #d8b84c;
+            --blanco: #ffffff;
+            --texto: #26352d;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background-color: #f6f7f6;
+            color: var(--texto);
+        }
+
+        header {
+            background-color: var(--verde-principal);
+            color: var(--blanco);
+            padding: 28px 20px;
+            text-align: center;
+        }
+
+        header h1 {
+            margin: 0 0 8px;
+        }
+
+        header p {
+            margin: 0;
+        }
+
+        nav {
+            background-color: var(--blanco);
+            padding: 14px;
+            text-align: center;
+            border-bottom: 3px solid var(--dorado);
+        }
+
+        nav a {
+            color: var(--verde-principal);
+            text-decoration: none;
+            margin: 0 12px;
+            font-weight: bold;
+        }
+
+        nav a:hover {
+            text-decoration: underline;
+        }
+
+        main {
+            max-width: 1100px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+
+        section {
+            background-color: var(--blanco);
+            margin-bottom: 22px;
+            padding: 25px;
+            border-radius: 10px;
+            border-left: 5px solid var(--verde-principal);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        }
+
+        h2 {
+            color: var(--verde-principal);
+            margin-top: 0;
+        }
+
+        .mision-vision {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 20px;
+        }
+
+        .tarjeta {
+            background-color: var(--verde-claro);
+            padding: 20px;
+            border-radius: 8px;
+        }
+
+        .tarjeta h3 {
+            margin-top: 0;
+            color: var(--verde-principal);
+        }
+
+        .areas {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .area {
+            background-color: var(--verde-principal);
+            color: var(--blanco);
+            padding: 18px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .organigrama {
+            text-align: center;
+            padding: 25px;
+            background-color: var(--verde-claro);
+            border-radius: 8px;
+        }
+
+        .organigrama strong {
+            color: var(--verde-principal);
+        }
+
+        .equipo {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 15px;
+        }
+
+        .miembro {
+            border: 1px solid #d6ded9;
+            padding: 18px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .miembro h3 {
+            color: var(--verde-principal);
+            margin-bottom: 5px;
+        }
+
+        footer {
+            background-color: var(--verde-principal);
+            color: var(--blanco);
+            text-align: center;
+            padding: 20px;
+            margin-top: 35px;
+        }
+
+        .destacado {
+            color: var(--dorado);
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>Fundación Sangre Verde</h1>
+    <p>Información Institucional</p>
+</header>
+
+<nav>
+    <a href="#historia">Historia</a>
+    <a href="#mision">Misión y Visión</a>
+    <a href="#organigrama">Organigrama</a>
+    <a href="#areas">Áreas</a>
+    <a href="#equipo">Equipo</a>
+</nav>
+
+<main>
+
+    <section id="historia">
+        <h2>Historia de la Fundación</h2>
+        <p>
+            Fundación Sangre Verde nace con el propósito de entregar apoyo
+            y acompañamiento a Carabineros y sus familias.
+        </p>
+        <p>
+            En esta sección se podrá publicar la información oficial sobre
+            la historia y desarrollo de la Fundación.
+        </p>
+    </section>
+
+    <section id="mision">
+        <h2>Misión y Visión</h2>
+
+        <div class="mision-vision">
+
+            <div class="tarjeta">
+                <h3>Misión</h3>
+                <p>
+                    Información oficial de la misión de la Fundación.
+                </p>
+            </div>
+
+            <div class="tarjeta">
+                <h3>Visión</h3>
+                <p>
+                    Información oficial de la visión de la Fundación.
+                </p>
+            </div>
+
+        </div>
+    </section>
+
+    <section id="organigrama">
+        <h2>Organigrama</h2>
+
+        <div class="organigrama">
+            <strong>Estructura organizacional de Fundación Sangre Verde</strong>
+            <p>
+                En este espacio se visualizará el organigrama institucional
+                y la estructura de trabajo de la Fundación.
+            </p>
+        </div>
+    </section>
+
+    <section id="areas">
+        <h2>Áreas de trabajo</h2>
+
+        <div class="areas">
+            <div class="area">Área Psicológica</div>
+            <div class="area">Área Psicopedagógica</div>
+            <div class="area">Área Jurídica</div>
+            <div class="area">Área Social</div>
+        </div>
+    </section>
+
+    <section id="equipo">
+        <h2>Equipo de la Fundación</h2>
+
+        <p>
+            Aquí se podrá consultar la información pública de los profesionales
+            y colaboradores pertenecientes a la Fundación.
+        </p>
+
+        <div class="equipo">
+
+            <div class="miembro">
+                <h3>Área Psicológica</h3>
+                <p>Equipo profesional</p>
+            </div>
+
+            <div class="miembro">
+                <h3>Área Psicopedagógica</h3>
+                <p>Equipo profesional</p>
+            </div>
+
+            <div class="miembro">
+                <h3>Área Jurídica</h3>
+                <p>Equipo profesional</p>
+            </div>
+
+            <div class="miembro">
+                <h3>Área Social</h3>
+                <p>Equipo profesional</p>
+            </div>
+
+        </div>
+    </section>
+
+</main>
+
+<footer>
+    <p>
+        <span class="destacado">Fundación Sangre Verde</span>
+        · Sitio institucional
+    </p>
+</footer>
+
+</body>
+</html>
