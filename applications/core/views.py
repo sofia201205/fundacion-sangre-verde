@@ -1,3 +1,5 @@
 from django.shortcuts import render
 
-# Create your views here.
+
+def informacion_institucional(request):
+    return render(request, "core/informacion_institucional.html")
