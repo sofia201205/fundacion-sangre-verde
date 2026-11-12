@@ -119,14 +119,22 @@
         Prototipo con datos ficticios. Los cambios se muestran en esta
         página y no se guardan en la base de datos.
     </p>
-
-    <article class="solicitud">
+<section class="aviso" aria-label="Demostración de roles">
+    <label for="vista-rol">Vista de demostración</label>
+    <select id="vista-rol">
+        <option value="psicologia">Coordinador de Psicología</option>
+        <option value="trabajo-social">Coordinador de Trabajo social</option>
+        <option value="administrador">Administrador general · Todas las áreas</option>
+    </select>
+    <p>Simulación visual de roles; no modifica los permisos reales.</p>
+</section>
+    <article class="solicitud" data-area="psicologia">
         <div class="encabezado">
             <h2>Solicitud 001 · María Pérez</h2>
             <span class="estado">Pendiente</span>
         </div>
         <p>Área: Psicología · Profesional: <strong class="asignado">Sin asignar</strong></p>
-
+<p><strong>Fecha de solicitud:</strong> <time datetime="2026-11-12">12/11/2026</time></p>
         <details>
             <summary>Revisar solicitud</summary>
             <div class="datos">
@@ -185,13 +193,13 @@
         </details>
     </article>
 
-    <article class="solicitud">
+    <article class="solicitud" data-area="trabajo-social">
         <div class="encabezado">
             <h2>Solicitud 002 · Juan Soto</h2>
             <span class="estado">Pendiente</span>
         </div>
         <p>Área: Trabajo social · Profesional: <strong class="asignado">Sin asignar</strong></p>
-
+<p><strong>Fecha de solicitud:</strong> <time datetime="2026-11-11">11/11/2026</time></p>
         <details>
             <summary>Revisar solicitud</summary>
             <div class="datos">
@@ -288,6 +296,20 @@ if (estadoAnterior !== estado) {
                 "Cambios aplicados al prototipo. No se guardan al recargar.";
         });
     });
+    const selectorRol = document.getElementById("vista-rol");
+
+const actualizarVista = () => {
+    const vista = selectorRol.value;
+
+    document.querySelectorAll(".solicitud").forEach((solicitud) => {
+        solicitud.hidden =
+            vista !== "administrador" &&
+            solicitud.dataset.area !== vista;
+    });
+};
+
+selectorRol.addEventListener("change", actualizarVista);
+actualizarVista();
 </script>
 </body>
 </html>
