@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Editar información institucional - Fundación Sangre Verde</title>
+
+    <style>
+        :root {
+            --verde-principal: #1f5c3a;
+            --verde-claro: #eef5f0;
+            --dorado: #d8b84c;
+            --blanco: #ffffff;
+            --texto: #26352d;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background-color: #f6f7f6;
+            color: var(--texto);
+        }
+
+        header {
+            background-color: var(--verde-principal);
+            color: var(--blanco);
+            text-align: center;
+            padding: 25px;
+        }
+
+        .contenedor {
+            max-width: 900px;
+            margin: 35px auto;
+            background-color: var(--blanco);
+            padding: 30px;
+            border-radius: 12px;
+            border-left: 6px solid var(--verde-principal);
+            box-shadow: 0 3px 12px rgba(0, 0, 0, 0.08);
+        }
+
+        h2 {
+            color: var(--verde-principal);
+        }
+
+        form p {
+            margin-bottom: 22px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: var(--verde-principal);
+        }
+
+        textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #cfd8d2;
+            border-radius: 6px;
+            font-family: Arial, sans-serif;
+            font-size: 16px;
+            resize: vertical;
+        }
+
+        .botones {
+            display: flex;
+            gap: 12px;
+            margin-top: 25px;
+        }
+
+        button,
+        .volver {
+            padding: 12px 20px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        button {
+            border: none;
+            background-color: var(--verde-principal);
+            color: var(--blanco);
+            cursor: pointer;
+        }
+
+        button:hover {
+            opacity: 0.9;
+        }
+
+        .volver {
+            border: 1px solid var(--verde-principal);
+            color: var(--verde-principal);
+            background-color: var(--blanco);
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>Fundación Sangre Verde</h1>
+    <p>Edición de información institucional</p>
+</header>
+
+<div class="contenedor">
+    <h2>Actualizar información institucional</h2>
+
+    <p>
+        Modifica la información que será visualizada en el portal público de la Fundación.
+    </p>
+
+    <form method="post">
+        {% csrf_token %}
+
+        {{ form.as_p }}
+
+        <div class="botones">
+            <button type="submit">Guardar cambios</button>
+
+            <a
+                class="volver"
+                href="{% url 'core:informacion_institucional' %}"
+            >
+                Cancelar
+            </a>
+        </div>
+    </form>
+</div>
+
+</body>
+</html>
