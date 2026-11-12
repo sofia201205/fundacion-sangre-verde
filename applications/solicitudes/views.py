@@ -3,6 +3,7 @@ from django.core.exceptions import PermissionDenied
 from django.db import IntegrityError, transaction
 from django.db.models import Prefetch
 from django.shortcuts import get_object_or_404, redirect, render
+from django.views.generic import TemplateView
 
 from .forms import AtencionForm
 from .models import AsignacionProfesional, Atencion, VinculoProfesional
@@ -166,3 +167,7 @@ def historial_atenciones(request):
         "solicitudes/historial_atenciones.html",
         {"atenciones": atenciones},
     )
+
+
+class SolicitudesCoordinadorView(TemplateView):
+    template_name = "solicitudes/coordinador_lista.html"
