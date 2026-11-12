@@ -41,6 +41,16 @@
                     <a href="{% url 'usuarios:editar_usuario' usuario.id_usuario %}">
                         Editar
                     </a>
+
+                    {% if usuario.estado_cuenta %}
+                        |
+                        <button
+                            type="button"
+                            onclick="return confirm('¿Seguro que deseas deshabilitar este usuario?');"
+                        >
+                            Deshabilitar
+                        </button>
+                    {% endif %}
                 </td>
             </tr>
 
