@@ -146,6 +146,42 @@
             margin-top: 25px;
         }
 
+        .buscador {
+            display: flex;
+            gap: 10px;
+            max-width: 700px;
+            margin: 0 auto 30px;
+        }
+
+        .buscador input {
+            flex: 1;
+            padding: 12px;
+            border: 1px solid #cfd8d2;
+            border-radius: 6px;
+            font-size: 16px;
+        }
+
+        .buscador button {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 6px;
+            background-color: var(--verde-principal);
+            color: var(--blanco);
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .buscador button:hover {
+            background-color: var(--verde-secundario);
+        }
+
+        #sinResultados {
+            text-align: center;
+            color: #666;
+            font-weight: bold;
+            margin-bottom: 30px;
+        }
+
         footer {
             background-color: var(--verde-principal);
             color: var(--blanco);
@@ -184,6 +220,19 @@
             publicaciones y testimonios autorizados por Fundación Sangre Verde.
         </p>
     </div>
+
+    <div class="buscador">
+        <input
+            type="text"
+            id="campoBusqueda"
+            placeholder="Buscar noticias, publicaciones o testimonios..."
+        >
+        <button type="button" onclick="buscarContenido()">Buscar</button>
+    </div>
+
+    <p id="sinResultados" style="display: none;">
+        No se encontraron resultados relacionados con la búsqueda.
+    </p>
 
     <section id="noticias">
         <h2>Noticias</h2>
@@ -280,6 +329,49 @@
         · Contenido institucional
     </p>
 </footer>
+
+<script>
+    function buscarContenido() {
+        const texto = document
+            .getElementById("campoBusqueda")
+            .value
+            .toLowerCase()
+            .trim();
+
+        const contenidos = document.querySelectorAll(
+            ".tarjeta, .testimonio"
+        );
+
+        let encontrados = 0;
+
+        contenidos.forEach(function(contenido) {
+            const contenidoTexto = contenido.textContent.toLowerCase();
+
+            if (contenidoTexto.includes(texto)) {
+                contenido.style.display = "";
+                encontrados++;
+            } else {
+                contenido.style.display = "none";
+            }
+        });
+
+        const mensaje = document.getElementById("sinResultados");
+
+        if (encontrados === 0) {
+            mensaje.style.display = "block";
+        } else {
+            mensaje.style.display = "none";
+        }
+    }
+
+    document
+        .getElementById("campoBusqueda")
+        .addEventListener("keyup", function(event) {
+            if (event.key === "Enter") {
+                buscarContenido();
+            }
+        });
+</script>
 
 </body>
 </html>
