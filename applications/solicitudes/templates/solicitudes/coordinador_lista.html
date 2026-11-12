@@ -137,8 +137,15 @@
                 </div>
                 <div>
                     <p><strong>Motivo:</strong> apoyo emocional.</p>
-                    <p><strong>Documentos:</strong> sin adjuntos.</p>
-                    <p><strong>Contacto:</strong> maria@example.com</p>
+<details>
+    <summary>Ver documento de ejemplo</summary>
+    <div class="aviso">
+        <strong>Antecedente de demostración</strong>
+        <p>Beneficiaria ficticia: María Pérez.</p>
+        <p>Solicita orientación y apoyo emocional en Psicología.</p>
+        <p>Este contenido simula un adjunto; no es un documento real.</p>
+    </div>
+</details>                    <p><strong>Contacto:</strong> maria@example.com</p>
                 </div>
             </div>
 
@@ -162,6 +169,13 @@
                         </select>
                     </div>
                 </div>
+                <label for="resultado-001">Resultado de la revisión</label>
+<select id="resultado-001" name="resultado">
+    <option value="">Seleccionar resultado</option>
+    <option>Antecedentes completos</option>
+    <option>Faltan antecedentes</option>
+    <option>No cumple los requisitos</option>
+</select>
                 <label for="observaciones-001">Observaciones del coordinador</label>
                 <textarea id="observaciones-001" rows="3"
                     placeholder="Escribe observaciones de la revisión"></textarea>
@@ -232,7 +246,41 @@
             const tarjeta = formulario.closest(".solicitud");
             const estado = formulario.elements.estado.value;
             const profesional = formulario.elements.profesional.value;
+const resultado = formulario.querySelector('[name="resultado"]');
+const observaciones = formulario.querySelector("textarea");
 
+let resumen = formulario.querySelector(".resumen-revision");
+if (!resumen) {
+    resumen = document.createElement("p");
+    resumen.className = "resumen-revision aviso";
+    resumen.setAttribute("role", "status");
+    formulario.appendChild(resumen);
+}
+
+resumen.textContent =
+    "Resultado de revisión: " +
+    (resultado && resultado.value ? resultado.value : "Sin indicar") +
+    ". Observaciones: " +
+    (observaciones.value.trim() || "Sin observaciones") +
+    ". Demostración: no se guarda al recargar.";
+    const estadoAnterior = tarjeta.querySelector(".estado").textContent.trim();
+
+if (estadoAnterior !== estado) {
+    let notificacion = formulario.querySelector(".notificacion");
+
+    if (!notificacion) {
+        notificacion = document.createElement("div");
+        notificacion.className = "notificacion aviso";
+        notificacion.setAttribute("role", "status");
+        formulario.appendChild(notificacion);
+    }
+
+    notificacion.textContent =
+        "Vista previa de notificación al beneficiario: " +
+        "el estado de su solicitud cambió de " +
+        estadoAnterior + " a " + estado +
+        ". Simulación: no se ha enviado ningún mensaje.";
+}
             tarjeta.querySelector(".estado").textContent = estado;
             tarjeta.querySelector(".asignado").textContent =
                 profesional || "Sin asignar";
