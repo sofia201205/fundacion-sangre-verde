@@ -2,9 +2,10 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width-width=device-width, initial-scale=1.0">
     <title>Usuarios y roles</title>
 </head>
+
 <body>
 
     <h1>Listado de usuarios y roles</h1>
@@ -41,7 +42,6 @@
                     <a href="{% url 'usuarios:editar_usuario' usuario.id_usuario %}">
                         Editar
                     </a>
-
                     {% if usuario.estado_cuenta %}
                         |
                         <button
@@ -53,13 +53,13 @@
                     {% endif %}
                 </td>
             </tr>
-
             {% empty %}
             <tr>
                 <td colspan="6">No hay usuarios registrados.</td>
             </tr>
             {% endfor %}
         </tbody>
+
     </table>
 
 </body>
