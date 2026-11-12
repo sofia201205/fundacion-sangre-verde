@@ -1,3 +1,5 @@
-from django.shortcuts import render
+from django.views.generic import TemplateView
 
-# Create your views here.
+
+class SolicitudesCoordinadorView(TemplateView):
+    template_name = "solicitudes/coordinador_lista.html"
