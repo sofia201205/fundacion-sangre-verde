@@ -1,208 +1,169 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+{% extends "base_sangre_verde.html" %}
 
-    <title>{{ titulo }} - Fundación Sangre Verde</title>
+{% block title %}{{ titulo }} | Fundación Sangre Verde{% endblock %}
 
-    <style>
-        :root {
-            --verde-principal: #1f653f;
-            --verde-secundario: #2f7d54;
-            --verde-claro: #edf5f0;
-            --dorado: #d8ad2f;
-            --blanco: #ffffff;
-            --texto: #222222;
-            --gris: #666666;
-        }
-
-        * {
-            box-sizing: border-box;
-        }
-
-        body {
-            margin: 0;
-            font-family: Arial, sans-serif;
-            background-color: #f5f7f6;
-            color: var(--texto);
-        }
-
-        header {
-            background-color: var(--verde-principal);
-            color: var(--blanco);
-            text-align: center;
-            padding: 35px 20px;
-        }
-
-        header h1 {
-            margin: 0 0 10px;
-        }
-
-        .contenedor {
-            max-width: 850px;
-            margin: 35px auto;
-            padding: 0 20px;
-        }
-
-        .formulario {
-            background-color: var(--blanco);
-            padding: 30px;
-            border-radius: 10px;
-            border-left: 6px solid var(--verde-principal);
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
-        }
-
-        .formulario h2 {
-            margin-top: 0;
-            color: var(--verde-principal);
-        }
-
-        .formulario p {
-            margin-bottom: 20px;
-        }
-
-        label {
-            display: block;
-            margin-bottom: 7px;
-            color: var(--verde-principal);
-            font-weight: bold;
-        }
-
-        input,
-        textarea,
-        select {
-            width: 100%;
-            padding: 11px;
-            margin-bottom: 18px;
-            border: 1px solid #cfd8d2;
-            border-radius: 6px;
-            font-size: 16px;
-            font-family: Arial, sans-serif;
-        }
-
-        textarea {
-            min-height: 150px;
-            resize: vertical;
-        }
-
-        input:focus,
-        textarea:focus,
-        select:focus {
-            outline: none;
-            border-color: var(--verde-principal);
-        }
-
-        .errorlist {
-            color: #b33131;
-            font-weight: bold;
-        }
-
-        .botones {
-            display: flex;
-            gap: 12px;
-            margin-top: 15px;
-            flex-wrap: wrap;
-        }
-
-        .guardar {
-            background-color: var(--verde-principal);
-            color: var(--blanco);
-            border: none;
-            padding: 12px 20px;
-            border-radius: 6px;
-            cursor: pointer;
-            font-size: 16px;
-            font-weight: bold;
-        }
-
-        .guardar:hover {
-            background-color: var(--verde-secundario);
-        }
-
-        .cancelar {
-            display: inline-block;
-            background-color: #777;
-            color: var(--blanco);
-            text-decoration: none;
-            padding: 12px 20px;
-            border-radius: 6px;
-            font-weight: bold;
-        }
-
-        .ayuda {
-            margin-top: 20px;
-            padding: 15px;
-            background-color: var(--verde-claro);
-            border-radius: 6px;
-            color: var(--gris);
-        }
-
-        footer {
-            margin-top: 40px;
-            background-color: var(--verde-principal);
-            color: var(--blanco);
-            text-align: center;
-            padding: 20px;
-        }
-    </style>
-</head>
-
-<body>
-
-<header>
-    <h1>Fundación Sangre Verde</h1>
-    <p>Gestión de publicaciones institucionales</p>
-</header>
-
-<main class="contenedor">
-
-    <div class="formulario">
-
-        <h2>{{ titulo }}</h2>
-
+{% block banner %}
+<section class="banner-seccion">
+    <div class="banner-contenido">
+        <h1>{{ titulo }}</h1>
         <p>
             Completa los datos de la publicación institucional.
         </p>
-
-        <form method="post">
-
-            {% csrf_token %}
-
-            {{ form.as_p }}
-
-            <div class="ayuda">
-                Si la publicación se realizará más adelante,
-                selecciona el estado Programada e indica la fecha de publicación.
-            </div>
-
-            <div class="botones">
-
-                <button
-                    type="submit"
-                    class="guardar"
-                >
-                    Guardar
-                </button>
-
-                <a
-                    href="{% url 'core:gestionar_publicaciones' %}"
-                    class="cancelar"
-                >
-                    Cancelar
-                </a>
-
-            </div>
-
-        </form>
-
     </div>
+</section>
+{% endblock %}
 
-</main>
+{% block extra_css %}
+<style>
+    .formulario-publicacion {
+        max-width: 850px;
+        margin: 0 auto;
+        background: var(--blanco);
+        border: 1px solid var(--borde);
+        border-radius: 14px;
+        box-shadow: var(--sombra);
+        padding: 28px;
+    }
 
-<footer>
-    Fundación Sangre Verde · Gestión de contenido institucional
-</footer>
+    .formulario-publicacion h2 {
+        margin: 0 0 8px;
+        color: var(--verde-principal);
+    }
 
-</body>
-</html>
+    .formulario-publicacion > p {
+        margin: 0 0 24px;
+        color: var(--texto-suave);
+    }
+
+    .formulario-publicacion form p {
+        margin: 0 0 18px;
+    }
+
+    .formulario-publicacion label {
+        display: block;
+        margin-bottom: 6px;
+        color: var(--verde-oliva);
+        font-size: 0.84rem;
+        font-weight: 700;
+    }
+
+    .formulario-publicacion input,
+    .formulario-publicacion textarea,
+    .formulario-publicacion select {
+        width: 100%;
+        padding: 10px 12px;
+        border: 1px solid var(--borde);
+        border-radius: 8px;
+        background: white;
+        color: var(--texto);
+        font-family: inherit;
+        font-size: 0.95rem;
+    }
+
+    .formulario-publicacion textarea {
+        min-height: 150px;
+        resize: vertical;
+    }
+
+    .formulario-publicacion input:focus,
+    .formulario-publicacion textarea:focus,
+    .formulario-publicacion select:focus {
+        outline: none;
+        border-color: var(--verde-oliva);
+        box-shadow: 0 0 0 3px rgba(102, 114, 67, 0.12);
+    }
+
+    .formulario-publicacion .errorlist {
+        color: #A33232;
+        font-size: 0.85rem;
+        margin: 6px 0;
+        padding-left: 18px;
+    }
+
+    .formulario-publicacion .helptext {
+        display: block;
+        margin-top: 5px;
+        color: var(--texto-suave);
+        font-size: 0.78rem;
+    }
+
+    .ayuda-publicacion {
+        margin-top: 22px;
+        padding: 16px;
+        background: var(--verde-suave);
+        border: 1px solid var(--borde);
+        border-radius: 9px;
+        color: var(--texto);
+        line-height: 1.5;
+        font-size: 0.88rem;
+    }
+
+    .acciones-publicacion {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-top: 24px;
+    }
+
+    .btn-guardar {
+        border: none;
+        border-radius: 8px;
+        padding: 10px 16px;
+        background: var(--verde-principal);
+        color: white;
+        font-family: inherit;
+        font-size: 0.9rem;
+        font-weight: 700;
+        cursor: pointer;
+    }
+
+    .btn-guardar:hover {
+        background: var(--verde-oscuro);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<section class="formulario-publicacion">
+
+    <h2>{{ titulo }}</h2>
+
+    <p>
+        Ingresa la información que se mostrará en la publicación.
+    </p>
+
+    <form method="post">
+
+        {% csrf_token %}
+
+        {{ form.as_p }}
+
+        <div class="ayuda-publicacion">
+            Si la publicación se realizará más adelante,
+            selecciona el estado Programada e indica la fecha de publicación.
+        </div>
+
+        <div class="acciones-publicacion">
+
+            <button
+                type="submit"
+                class="btn-guardar"
+            >
+                Guardar
+            </button>
+
+            <a
+                href="{% url 'core:gestionar_publicaciones' %}"
+                class="btn-secundario"
+            >
+                Cancelar
+            </a>
+
+        </div>
+
+    </form>
+
+</section>
+
+{% endblock %}
