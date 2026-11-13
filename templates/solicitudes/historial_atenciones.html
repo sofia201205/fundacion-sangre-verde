@@ -1,256 +1,242 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Historial de atenciones - Fundación Sangre Verde</title>
-    <style>
-        :root {
-            --verde-oscuro: #0B5A0B;
-            --verde-oliva: #536B39;
-            --amarillo: #FFD600;
-            --blanco: #ffffff;
-            --fondo: #f4f7f4;
-            --texto: #243024;
-            --borde: #e2e8e2;
-        }
+{% extends "base_sangre_verde.html" %}
 
-        * { box-sizing: border-box; }
+{% block title %}Historial de atenciones | Fundación Sangre Verde{% endblock %}
 
-        body {
-            margin: 0;
-            font-family: "Segoe UI", Arial, sans-serif;
-            background-color: var(--fondo);
-            color: var(--texto);
-            line-height: 1.5;
-        }
+{% block banner %}
+<section class="banner-seccion">
+    <div class="banner-contenido">
+        <h1>Historial de atenciones</h1>
+        <p>
+            Consulta las atenciones que has registrado y su solicitud asociada.
+        </p>
+    </div>
+</section>
+{% endblock %}
 
-        header {
-            background: linear-gradient(135deg, var(--verde-oscuro), var(--verde-oliva));
-            color: var(--blanco);
-            padding: 28px 20px;
-            border-bottom: 4px solid var(--amarillo);
-        }
+{% block extra_css %}
+<style>
+    .historial-cabecera {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+        flex-wrap: wrap;
+        margin-bottom: 20px;
+    }
 
-        .header-inner { max-width: 1100px; margin: 0 auto; }
+    .historial-cabecera h2 {
+        margin: 0;
+        color: var(--verde-principal);
+    }
 
-        .brand {
-            font-size: 14px;
-            letter-spacing: 1px;
-            text-transform: uppercase;
-            opacity: 0.95;
-            margin-bottom: 6px;
-        }
+    .historial-acciones {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
 
-        header h1 { margin: 0 0 8px; font-size: 32px; font-weight: 700; }
-        header p { margin: 0; max-width: 720px; font-size: 16px; opacity: 0.95; }
+    .contador {
+        display: inline-block;
+        background: var(--amarillo);
+        color: var(--verde-oscuro);
+        padding: 7px 13px;
+        border-radius: 20px;
+        font-size: 0.82rem;
+        font-weight: 800;
+    }
 
-        main { max-width: 1100px; margin: 30px auto; padding: 0 20px 40px; }
+    .tabla-historial {
+        background: var(--blanco);
+        border: 1px solid var(--borde);
+        border-radius: 14px;
+        box-shadow: var(--sombra);
+        overflow-x: auto;
+    }
 
-        .card {
-            background-color: var(--blanco);
-            border: 1px solid var(--borde);
-            border-radius: 14px;
-            box-shadow: 0 8px 24px rgba(11, 90, 11, 0.08);
-            overflow: hidden;
-        }
+    .tabla-historial table {
+        margin: 0;
+        min-width: 850px;
+    }
 
-        .card-header {
-            padding: 18px 22px;
-            border-bottom: 1px solid var(--borde);
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 12px;
-            flex-wrap: wrap;
-        }
+    .numero-solicitud {
+        display: inline-block;
+        padding: 5px 10px;
+        border-radius: 20px;
+        background: var(--verde-principal);
+        color: white;
+        font-size: 0.82rem;
+        font-weight: 700;
+    }
 
-        .card-header h2 { margin: 0; font-size: 18px; color: var(--verde-oscuro); }
+    .estado-inactiva {
+        display: inline-block;
+        margin-top: 5px;
+        padding: 4px 9px;
+        border-radius: 20px;
+        background: #ECEFEC;
+        color: #626B65;
+        font-size: 0.76rem;
+        font-weight: 700;
+    }
 
-        .card-header-actions {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            flex-wrap: wrap;
-        }
+    .btn-editar-atencion {
+        display: inline-block;
+        padding: 7px 12px;
+        border-radius: 7px;
+        background: var(--verde-principal);
+        color: white;
+        text-decoration: none;
+        font-size: 0.82rem;
+        font-weight: 700;
+    }
 
-        .badge-count {
-            background-color: var(--amarillo);
-            color: #3a3300;
-            padding: 6px 12px;
-            border-radius: 999px;
-            font-size: 13px;
-            font-weight: 600;
-            white-space: nowrap;
-        }
+    .btn-editar-atencion:hover {
+        background: var(--verde-oscuro);
+    }
 
-        .table-wrap { width: 100%; overflow-x: auto; }
+    .sin-atenciones {
+        background: var(--blanco);
+        border: 1px solid var(--borde);
+        border-radius: 14px;
+        padding: 50px 25px;
+        text-align: center;
+        box-shadow: var(--sombra);
+    }
 
-        table {
-            width: 100%;
-            border-collapse: separate;
-            border-spacing: 0;
-            min-width: 760px;
-        }
+    .sin-atenciones h2 {
+        color: var(--verde-principal);
+        margin: 0 0 10px;
+    }
 
-        thead th {
-            background-color: #f0f5f0;
-            color: var(--verde-oscuro);
-            text-align: left;
-            padding: 14px 16px;
-            font-size: 13px;
-            text-transform: uppercase;
-            letter-spacing: 0.4px;
-            border-bottom: 2px solid var(--verde-oliva);
-        }
+    .sin-atenciones p {
+        color: var(--texto-suave);
+        margin: 0;
+    }
+</style>
+{% endblock %}
 
-        tbody td {
-            padding: 16px;
-            border-bottom: 1px solid var(--borde);
-            vertical-align: top;
-            font-size: 15px;
-        }
+{% block content %}
 
-        tbody tr:last-child td { border-bottom: none; }
-        tbody tr:hover { background-color: #f8fbf8; }
+<div class="historial-cabecera">
 
-        .id-pill {
-            display: inline-block;
-            background-color: var(--verde-oscuro);
-            color: var(--blanco);
-            padding: 4px 10px;
-            border-radius: 999px;
-            font-weight: 600;
-            font-size: 13px;
-        }
+    <h2>Mis atenciones registradas</h2>
 
-        .fecha { color: var(--verde-oliva); font-weight: 500; white-space: nowrap; }
+    <div class="historial-acciones">
 
-        .btn-volver {
-            display: inline-block;
-            background-color: var(--verde-oscuro);
-            color: var(--blanco);
-            text-decoration: none;
-            padding: 8px 14px;
-            border-radius: 8px;
-            font-size: 13px;
-            font-weight: 600;
-            transition: background-color 0.2s ease;
-            white-space: nowrap;
-        }
+        <a
+            href="{% url 'solicitudes:solicitudes_asignadas' %}"
+            class="btn-secundario"
+        >
+            Volver a mis asignaciones
+        </a>
 
-        .btn-volver:hover { background-color: var(--verde-oliva); }
+        <span class="contador">
+            {{ atenciones|length }} atención(es)
+        </span>
 
-        .estado-inactiva {
-            display: inline-block;
-            margin-top: 6px;
-            padding: 2px 8px;
-            border-radius: 999px;
-            font-size: 12px;
-            font-weight: 600;
-            background-color: #f0f0f0;
-            color: #5a5a5a;
-            border: 1px solid #d9d9d9;
-        }
+    </div>
 
-        .empty-state {
-            text-align: center;
-            padding: 48px 24px;
-            color: var(--verde-oliva);
-        }
+</div>
 
-        .empty-icon {
-            width: 64px;
-            height: 64px;
-            margin: 0 auto 14px;
-            border-radius: 50%;
-            background-color: #f0f5f0;
-            border: 2px dashed var(--verde-oliva);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 28px;
-            color: var(--verde-oscuro);
-        }
+{% if atenciones %}
 
-        .empty-state h3 { margin: 0 0 6px; color: var(--verde-oscuro); font-size: 20px; }
-        .empty-state p { margin: 0; font-size: 15px; }
+    <div class="tabla-historial">
 
-        @media (max-width: 768px) {
-            header h1 { font-size: 26px; }
-            main { margin-top: 20px; padding: 0 14px 28px; }
-            .card-header { flex-direction: column; align-items: flex-start; }
-            table { min-width: 640px; }
-        }
-    </style>
-</head>
-<body>
+        <table>
 
-    <header>
-        <div class="header-inner">
-            <div class="brand">Fundación Sangre Verde</div>
-            <h1>Historial de atenciones</h1>
-            <p>Consulta el registro de todas las atenciones que has realizado, con su fecha, hora, beneficiario, tipo de atención y solicitud asociada.</p>
-        </div>
-    </header>
+            <thead>
+                <tr>
+                    <th>Solicitud</th>
+                    <th>Fecha</th>
+                    <th>Hora</th>
+                    <th>Beneficiario</th>
+                    <th>Tipo de atención</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
 
-    <main>
-        <section class="card">
-            <div class="card-header">
-                <h2>Mis atenciones registradas</h2>
-                <div class="card-header-actions">
-                    <a class="btn-volver" href="{% url 'solicitudes:solicitudes_asignadas' %}">Volver a mis asignaciones</a>
-                    <span class="badge-count">{{ atenciones|length }} atención(es)</span>
-                </div>
-            </div>
+            <tbody>
 
-            {% if atenciones %}
-            <div class="table-wrap">
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Número de solicitud</th>
-                            <th>Fecha</th>
-                            <th>Hora</th>
-                            <th>Beneficiario</th>
-                            <th>Tipo de atención</th>
-                            <th>Acciones</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {% for atencion in atenciones %}
-                        <tr>
-                            <td><span class="id-pill">#{{ atencion.solicitud.id_solicitud }}</span></td>
-                            <td class="fecha">{{ atencion.fecha_atencion }}</td>
-                            <td class="fecha">{{ atencion.hora_atencion }}</td>
-                            <td>{{ atencion.beneficiario.nombres }} {{ atencion.beneficiario.apellidos }}</td>
-                            <td>
-                                {{ atencion.tipo_atencion }}
-                                {% if not atencion.activa %}
-                                <div><span class="estado-inactiva">Inactiva</span></div>
-                                {% endif %}
-                            </td>
-                            <td>
-                                {% if atencion.activa %}
-                                <a class="btn-volver" href="{% url 'solicitudes:editar_atencion' atencion.id_atencion %}">Editar</a>
-                                {% else %}
-                                <span class="estado-inactiva">Histórica</span>
-                                {% endif %}
-                            </td>
-                        </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
-            </div>
-            {% else %}
-            <div class="empty-state">
-                <div class="empty-icon">&#10003;</div>
-                <h3>No has registrado atenciones</h3>
-                <p>Cuando registres una atención desde tus solicitudes asignadas, aparecerá en este historial.</p>
-            </div>
-            {% endif %}
-        </section>
-    </main>
+                {% for atencion in atenciones %}
 
-</body>
-</html>
+                    <tr>
+
+                        <td>
+                            <span class="numero-solicitud">
+                                #{{ atencion.solicitud.id }}
+                            </span>
+                        </td>
+
+                        <td>
+                            {{ atencion.fecha_atencion|date:"d/m/Y" }}
+                        </td>
+
+                        <td>
+                            {{ atencion.hora_atencion|time:"H:i" }}
+                        </td>
+
+                        <td>
+                            {{ atencion.beneficiario.nombres }}
+                            {{ atencion.beneficiario.apellidos }}
+                        </td>
+
+                        <td>
+                            {{ atencion.tipo_atencion }}
+
+                            {% if not atencion.activa %}
+                                <div>
+                                    <span class="estado-inactiva">
+                                        Inactiva
+                                    </span>
+                                </div>
+                            {% endif %}
+                        </td>
+
+                        <td>
+
+                            {% if atencion.activa %}
+
+                                <a
+                                    href="{% url 'solicitudes:editar_atencion' atencion.id_atencion %}"
+                                    class="btn-editar-atencion"
+                                >
+                                    Editar
+                                </a>
+
+                            {% else %}
+
+                                <span class="estado-inactiva">
+                                    Histórica
+                                </span>
+
+                            {% endif %}
+
+                        </td>
+
+                    </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+{% else %}
+
+    <section class="sin-atenciones">
+
+        <h2>No has registrado atenciones</h2>
+
+        <p>
+            Cuando registres una atención desde tus solicitudes asignadas,
+            aparecerá automáticamente en este historial.
+        </p>
+
+    </section>
+
+{% endif %}
+
+{% endblock %}
