@@ -58,3 +58,26 @@ class DocumentoSolicitud(models.Model):
 
     def __str__(self):
         return self.nombre
+
+from django.conf import settings
+
+class AccesoSolicitudes(models.Model):
+    usuario = models.OneToOneField(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="acceso_solicitudes",
+    )
+    area = models.ForeignKey(
+        "usuarios.AreaAtencion",
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+    )
+    todas_las_areas = models.BooleanField(default=False)
+
+    class Meta:
+        verbose_name = "Acceso a solicitudes"
+        verbose_name_plural = "Accesos a solicitudes"
+
+    def __str__(self):
+        return str(self.usuario)
