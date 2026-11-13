@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Actualizar estado | Fundación Sangre Verde</title>
+
+    <style>
+        :root {
+            --verde: #0B5A0B;
+            --oliva: #536B39;
+            --amarillo: #FFD600;
+            --blanco: #FFFFFF;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: "Segoe UI", Arial, sans-serif;
+            color: var(--verde);
+            background: var(--blanco);
+            line-height: 1.6;
+        }
+
+        header {
+            padding: 20px 28px;
+            background: var(--verde);
+            color: var(--blanco);
+            border-bottom: 4px solid var(--amarillo);
+            font-size: 20px;
+            font-weight: 700;
+        }
+
+        main {
+            max-width: 860px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        a {
+            color: var(--oliva);
+        }
+
+        .volver {
+            display: inline-block;
+            margin-bottom: 28px;
+        }
+
+        .etiqueta {
+            color: var(--oliva);
+            font-size: 14px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        h1 {
+            margin: 8px 0;
+            font-size: clamp(28px, 5vw, 40px);
+        }
+
+        .descripcion {
+            margin-bottom: 30px;
+            color: var(--oliva);
+        }
+
+        .tarjeta {
+            padding: 30px;
+            border: 1px solid #dce3d6;
+            border-radius: 20px;
+            box-shadow: 0 12px 32px rgba(11, 90, 11, 0.05);
+        }
+
+        .datos {
+            margin: 0 0 28px;
+            padding-bottom: 24px;
+            border-bottom: 1px solid #dce3d6;
+        }
+
+        .datos div {
+            margin-bottom: 10px;
+        }
+
+        dt,
+        dd {
+            display: inline;
+            margin: 0;
+        }
+
+        dt {
+            font-weight: 700;
+        }
+
+        .estado {
+            display: inline-block;
+            padding: 4px 14px;
+            border-radius: 20px;
+            background: var(--verde);
+            color: var(--blanco);
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        select {
+            width: 100%;
+            padding: 14px;
+            border: 1px solid var(--oliva);
+            border-radius: 10px;
+            background: var(--blanco);
+            color: var(--verde);
+            font: inherit;
+        }
+
+        .ayuda {
+            color: var(--oliva);
+            font-size: 14px;
+        }
+
+        .acciones {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 22px;
+            margin-top: 28px;
+        }
+
+        button {
+            padding: 14px 24px;
+            border: 0;
+            border-radius: 10px;
+            background: var(--verde);
+            color: var(--blanco);
+            font: inherit;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: var(--oliva);
+        }
+
+        a:focus-visible,
+        button:focus-visible,
+        select:focus-visible {
+            outline: 3px solid var(--amarillo);
+            outline-offset: 4px;
+        }
+
+        .errorlist {
+            color: #a32020;
+        }
+
+        footer {
+            margin-top: 36px;
+            text-align: center;
+            color: var(--oliva);
+            font-size: 13px;
+        }
+
+        @media (max-width: 600px) {
+            .tarjeta {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <header>Fundación Sangre Verde</header>
+
+    <main>
+        <a class="volver"
+           href="{% url 'solicitudes:solicitud_detalle' solicitud.pk %}">
+            ← Volver a la solicitud
+        </a>
+
+        <div class="etiqueta">GESTIÓN DE SOLICITUDES</div>
+        <h1>Actualizar estado</h1>
+
+        <p class="descripcion">
+            Selecciona el estado correspondiente a la tramitación de esta solicitud.
+        </p>
+
+        <section class="tarjeta" aria-label="Actualizar estado de la solicitud">
+            <dl class="datos">
+                <div>
+                    <dt>Solicitud:</dt>
+                    <dd>{{ solicitud.pk }}</dd>
+                </div>
+
+                <div>
+                    <dt>Beneficiario:</dt>
+                    <dd>{{ solicitud.beneficiario }}</dd>
+                </div>
+
+                <div>
+                    <dt>Área:</dt>
+                    <dd>{{ solicitud.area }}</dd>
+                </div>
+
+                <div>
+                    <dt>Estado actual:</dt>
+                    <dd>
+                        <span class="estado">
+                            {{ solicitud.get_estado_display }}
+                        </span>
+                    </dd>
+                </div>
+            </dl>
+
+            <form method="post">
+                {% csrf_token %}
+
+                {{ form.non_field_errors }}
+
+                <label for="{{ form.estado.id_for_label }}">
+                    Estado de la solicitud *
+                </label>
+
+                {{ form.estado }}
+                {{ form.estado.errors }}
+
+                <p class="ayuda">
+                    El estado seleccionado quedará guardado en la solicitud.
+                </p>
+
+                <div class="acciones">
+                    <button type="submit">Guardar estado</button>
+
+                    <a href="{% url 'solicitudes:solicitud_detalle' solicitud.pk %}">
+                        Cancelar
+                    </a>
+                </div>
+            </form>
+        </section>
+
+        <footer>
+            Fundación Sangre Verde · Gestión de solicitudes
+        </footer>
+    </main>
+</body>
+</html>
