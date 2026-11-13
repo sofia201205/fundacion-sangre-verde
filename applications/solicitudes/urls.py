@@ -3,6 +3,7 @@ from django.urls import path
 
 from .views import (
     DocumentoDescargaView,
+    RegistrarRevisionView,
     SolicitudDetalleView,
     SolicitudesCoordinadorView,
 )
@@ -32,5 +33,10 @@ urlpatterns = [
         "<int:pk>/documentos/<int:documento_pk>/descargar/",
         DocumentoDescargaView.as_view(),
         name="documento_descargar",
+    ),
+    path(
+        "<int:pk>/revision/",
+        RegistrarRevisionView.as_view(),
+        name="registrar_revision",
     ),
 ]

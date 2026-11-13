@@ -2,11 +2,13 @@ from django.contrib.auth.mixins import (
     LoginRequiredMixin,
     PermissionRequiredMixin,
 )
+from django.db import transaction
 from django.http import FileResponse, Http404
-from django.shortcuts import get_object_or_404
+from django.shortcuts import get_object_or_404, redirect
 from django.views.generic import DetailView, ListView
 
-from .models import AccesoSolicitudes, Solicitud
+from .forms import RevisionSolicitudForm
+from .models import AccesoSolicitudes, RevisionSolicitud, Solicitud
 
 
 class AccesoPorAreaMixin:
@@ -75,7 +77,12 @@ class SolicitudDetalleView(
     http_method_names = ["get", "head", "options"]
 
     def get_queryset(self):
-        return super().get_queryset().prefetch_related("documentos")
+        return (
+            super()
+            .get_queryset()
+            .select_related("revision__revisado_por")
+            .prefetch_related("documentos")
+        )
 
 
 class DocumentoDescargaView(SolicitudDetalleView):
@@ -99,3 +106,59 @@ class DocumentoDescargaView(SolicitudDetalleView):
         )
         respuesta["Cache-Control"] = "private, no-store"
         return respuesta
+
+
+class RegistrarRevisionView(SolicitudDetalleView):
+    template_name = "solicitudes/registrar_revision.html"
+    permission_required = (
+        "solicitudes.view_solicitud",
+        "solicitudes.change_solicitud",
+    )
+    http_method_names = ["get", "post", "head", "options"]
+
+    def obtener_formulario(self, datos=None):
+        revision = RevisionSolicitud.objects.filter(
+            solicitud=self.object
+        ).first()
+
+        return RevisionSolicitudForm(
+            data=datos,
+            instance=revision,
+        )
+
+    def get_context_data(self, **kwargs):
+        contexto = super().get_context_data(**kwargs)
+        if "form" not in contexto:
+            contexto["form"] = self.obtener_formulario()
+        return contexto
+
+    def post(self, request, *args, **kwargs):
+        self.object = self.get_object()
+        formulario = self.obtener_formulario(request.POST)
+
+        if formulario.is_valid():
+            with transaction.atomic():
+                solicitud = get_object_or_404(
+                    Solicitud.objects.select_for_update(),
+                    pk=self.object.pk,
+                )
+
+                RevisionSolicitud.objects.update_or_create(
+                    solicitud=solicitud,
+                    defaults={
+                        "resultado": formulario.cleaned_data["resultado"],
+                        "observaciones": formulario.cleaned_data[
+                            "observaciones"
+                        ],
+                        "revisado_por": request.user,
+                    },
+                )
+
+            return redirect(
+                "solicitudes:solicitud_detalle",
+                pk=self.object.pk,
+            )
+
+        return self.render_to_response(
+            self.get_context_data(form=formulario)
+        )

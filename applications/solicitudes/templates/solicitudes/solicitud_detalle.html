@@ -368,6 +368,48 @@
                 {% endfor %}
             </ul>
         </section>
+<section class="tarjeta">
+    <h2>Resultado de la revisión</h2>
+
+    {% if solicitud.revision %}
+        <dl class="datos">
+            <div>
+                <dt>Resultado</dt>
+                <dd>
+                    {{ solicitud.revision.get_resultado_display }}
+                </dd>
+            </div>
+            <div>
+                <dt>Revisado por</dt>
+                <dd>{{ solicitud.revision.revisado_por }}</dd>
+            </div>
+            <div>
+                <dt>Última actualización</dt>
+                <dd>
+                    {{ solicitud.revision.fecha_actualizacion|date:"d/m/Y H:i" }}
+                </dd>
+            </div>
+        </dl>
+
+        <h3>Observaciones</h3>
+        <p class="texto">{{ solicitud.revision.observaciones|default:"Sin observaciones." }}</p>
+    {% else %}
+        <p class="texto">Todavía no se ha registrado una revisión.</p>
+    {% endif %}
+
+    {% if perms.solicitudes.change_solicitud %}
+        <p>
+            <a class="descargar"
+               href="{% url 'solicitudes:registrar_revision' solicitud.pk %}">
+                {% if solicitud.revision %}
+                    Editar revisión
+                {% else %}
+                    Registrar revisión
+                {% endif %}
+            </a>
+        </p>
+    {% endif %}
+</section>
 
         <p class="aviso">
             Consultar los antecedentes y descargar documentos no modifica

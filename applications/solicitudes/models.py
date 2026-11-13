@@ -81,3 +81,31 @@ class AccesoSolicitudes(models.Model):
 
     def __str__(self):
         return str(self.usuario)
+class RevisionSolicitud(models.Model):
+    class Resultado(models.TextChoices):
+        APROBADA = "aprobada", "Aprobada"
+        RECHAZADA = "rechazada", "Rechazada"
+
+    solicitud = models.OneToOneField(
+        Solicitud,
+        on_delete=models.CASCADE,
+        related_name="revision",
+    )
+    resultado = models.CharField(
+        max_length=10,
+        choices=Resultado.choices,
+    )
+    observaciones = models.TextField(blank=True)
+    revisado_por = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        related_name="revisiones_solicitudes",
+    )
+    fecha_revision = models.DateTimeField(auto_now_add=True)
+    fecha_actualizacion = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return (
+            f"Solicitud {self.solicitud_id}: "
+            f"{self.get_resultado_display()}"
+        )
