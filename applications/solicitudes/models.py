@@ -1,3 +1,60 @@
 from django.db import models
 
-# Create your models here.
+
+class Solicitud(models.Model):
+    class Estado(models.TextChoices):
+        PENDIENTE = "pendiente", "Pendiente"
+        EN_REVISION = "en_revision", "En revisión"
+        APROBADA = "aprobada", "Aprobada"
+        RECHAZADA = "rechazada", "Rechazada"
+
+    solicitante = models.ForeignKey(
+        "usuarios.Usuario",
+        on_delete=models.PROTECT,
+        related_name="solicitudes",
+    )
+    area = models.ForeignKey(
+        "usuarios.AreaAtencion",
+        on_delete=models.PROTECT,
+        related_name="solicitudes",
+    )
+    beneficiario = models.CharField(max_length=200)
+    fecha_solicitud = models.DateTimeField(auto_now_add=True)
+    motivo = models.TextField()
+    antecedentes = models.TextField(blank=True)
+    estado = models.CharField(
+        max_length=20,
+        choices=Estado.choices,
+        default=Estado.PENDIENTE,
+    )
+
+    class Meta:
+        ordering = ["-fecha_solicitud"]
+
+    def __str__(self):
+        return f"Solicitud {self.pk} - {self.beneficiario}"
+def almacenamiento_documentos():
+    from django.conf import settings
+    from django.core.files.storage import FileSystemStorage
+
+    return FileSystemStorage(
+        location=settings.BASE_DIR / "documentos_privados"
+    )
+
+
+class DocumentoSolicitud(models.Model):
+    solicitud = models.ForeignKey(
+        Solicitud,
+        on_delete=models.CASCADE,
+        related_name="documentos",
+    )
+    nombre = models.CharField(max_length=200)
+    archivo = models.FileField(
+        storage=almacenamiento_documentos,
+        upload_to="solicitudes/%Y/%m/",
+        max_length=255,
+    )
+    fecha_subida = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return self.nombre

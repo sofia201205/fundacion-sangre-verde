@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Ingresar | Sangre Verde</title>
+
+    <style>
+        :root {
+            --principal: #0B5A0B;
+            --oliva: #536B39;
+            --dorado: #FFD600;
+            --blanco: #FFFFFF;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: var(--blanco);
+            color: var(--principal);
+            font-family: "Segoe UI", Arial, sans-serif;
+            line-height: 1.6;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .cabecera {
+            background: var(--principal);
+            color: var(--blanco);
+            border-bottom: 4px solid var(--dorado);
+        }
+
+        .cabecera-interior {
+            max-width: 1040px;
+            margin: auto;
+            padding: 22px 28px;
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        .contenido {
+            flex: 1;
+            display: grid;
+            place-items: center;
+            padding: 48px 20px;
+        }
+
+        main {
+            width: 100%;
+            max-width: 460px;
+            padding: 38px;
+            background: var(--blanco);
+            border: 1px solid rgb(83 107 57 / 18%);
+            border-radius: 20px;
+            box-shadow: 0 12px 40px rgb(11 90 11 / 8%);
+        }
+
+        .distintivo {
+            display: inline-block;
+            margin-bottom: 20px;
+            padding: 6px 12px;
+            border: 1px solid var(--oliva);
+            border-radius: 30px;
+            color: var(--oliva);
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        h1 {
+            margin: 0 0 12px;
+            font-size: 32px;
+            line-height: 1.2;
+            letter-spacing: -1px;
+        }
+
+        .introduccion {
+            margin: 0 0 28px;
+            color: var(--oliva);
+            font-size: 15px;
+        }
+
+        form p {
+            margin: 0 0 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 7px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        input:not([type="hidden"]) {
+            width: 100%;
+            min-height: 48px;
+            padding: 12px 14px;
+            background: var(--blanco);
+            color: var(--principal);
+            border: 1px solid var(--oliva);
+            border-radius: 9px;
+            font: inherit;
+        }
+
+        input:focus-visible,
+        button:focus-visible {
+            outline: 3px solid var(--dorado);
+            outline-offset: 3px;
+        }
+
+        button {
+            width: 100%;
+            min-height: 48px;
+            margin-top: 8px;
+            padding: 12px 20px;
+            background: var(--principal);
+            color: var(--blanco);
+            border: 0;
+            border-radius: 9px;
+            font: inherit;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        button:hover {
+            background: var(--oliva);
+        }
+
+        .errorlist {
+            margin: 0 0 18px;
+            padding: 14px 14px 14px 32px;
+            border-left: 4px solid var(--dorado);
+            background: rgb(255 214 0 / 10%);
+            color: var(--principal);
+            border-radius: 6px;
+            font-size: 14px;
+        }
+
+        .helptext {
+            display: block;
+            margin-top: 6px;
+            color: var(--oliva);
+            font-size: 12px;
+        }
+
+        .nota {
+            margin: 24px 0 0;
+            padding-top: 20px;
+            border-top: 1px solid rgb(83 107 57 / 18%);
+            color: var(--oliva);
+            font-size: 12px;
+            text-align: center;
+        }
+
+        footer {
+            padding: 0 20px 24px;
+            color: var(--oliva);
+            font-size: 12px;
+            text-align: center;
+        }
+
+        @media (max-width: 480px) {
+            .cabecera-interior {
+                padding: 18px 20px;
+                font-size: 16px;
+            }
+
+            .contenido {
+                padding: 32px 16px;
+            }
+
+            main {
+                padding: 28px 22px;
+            }
+
+            h1 {
+                font-size: 28px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <header class="cabecera">
+        <div class="cabecera-interior">
+            Fundación Sangre Verde
+        </div>
+    </header>
+
+    <div class="contenido">
+        <main>
+            <span class="distintivo">Gestión de solicitudes</span>
+
+            <h1>Iniciar sesión</h1>
+            <p class="introduccion">
+                Ingresa con tu cuenta para consultar las solicitudes
+                que tienes autorizadas.
+            </p>
+
+            <form method="post">
+                {% csrf_token %}
+                {{ form.as_p }}
+
+                <input type="hidden" name="next" value="{{ next }}">
+                <button type="submit">Ingresar →</button>
+            </form>
+
+            <p class="nota">
+                El acceso a los antecedentes y documentos requiere
+                los permisos correspondientes.
+            </p>
+        </main>
+    </div>
+
+    <footer>
+        Fundación Sangre Verde · Gestión de solicitudes
+    </footer>
+</body>
+</html>
