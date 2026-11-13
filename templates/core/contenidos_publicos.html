@@ -1,377 +1,283 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Noticias y Publicaciones - Fundación Sangre Verde</title>
+{% extends "base_sangre_verde.html" %}
 
-    <style>
-        :root {
-            --verde-principal: #1f5c3a;
-            --verde-secundario: #3f7655;
-            --verde-claro: #eef5f0;
-            --dorado: #d8b84c;
-            --blanco: #ffffff;
-            --texto: #26352d;
-            --gris: #f6f7f6;
-        }
+{% block title %}Contenidos | Fundación Sangre Verde{% endblock %}
 
-        * {
-            box-sizing: border-box;
-        }
-
-        body {
-            margin: 0;
-            font-family: Arial, sans-serif;
-            background-color: var(--gris);
-            color: var(--texto);
-        }
-
-        header {
-            background-color: var(--verde-principal);
-            color: var(--blanco);
-            text-align: center;
-            padding: 30px 20px;
-        }
-
-        header h1 {
-            margin: 0 0 8px;
-        }
-
-        header p {
-            margin: 0;
-        }
-
-        nav {
-            background-color: var(--blanco);
-            border-bottom: 3px solid var(--dorado);
-            padding: 14px;
-            text-align: center;
-        }
-
-        nav a {
-            color: var(--verde-principal);
-            text-decoration: none;
-            font-weight: bold;
-            margin: 0 15px;
-        }
-
-        nav a:hover {
-            text-decoration: underline;
-        }
-
-        main {
-            max-width: 1100px;
-            margin: 30px auto;
-            padding: 0 20px;
-        }
-
-        .introduccion {
-            background-color: var(--blanco);
-            padding: 25px;
-            border-radius: 10px;
-            border-left: 5px solid var(--verde-principal);
-            margin-bottom: 30px;
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
-        }
-
-        h2 {
-            color: var(--verde-principal);
-        }
-
-        .contenedor-tarjetas {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-            gap: 20px;
-            margin-bottom: 40px;
-        }
-
-        .tarjeta {
-            background-color: var(--blanco);
-            border-radius: 10px;
-            overflow: hidden;
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
-            border-top: 5px solid var(--verde-principal);
-        }
-
-        .tarjeta-contenido {
-            padding: 22px;
-        }
-
-        .tipo {
-            display: inline-block;
-            background-color: var(--verde-claro);
-            color: var(--verde-principal);
-            padding: 5px 10px;
-            border-radius: 20px;
-            font-size: 13px;
-            font-weight: bold;
-        }
-
-        .tarjeta h3 {
-            color: var(--verde-principal);
-            margin-bottom: 10px;
-        }
-
-        .boton {
-            display: inline-block;
-            margin-top: 12px;
-            padding: 9px 16px;
-            background-color: var(--verde-principal);
-            color: var(--blanco);
-            text-decoration: none;
-            border-radius: 6px;
-            font-weight: bold;
-        }
-
-        .boton:hover {
-            background-color: var(--verde-secundario);
-        }
-
-        .testimonio {
-            background-color: var(--verde-claro);
-            border-left: 4px solid var(--dorado);
-            padding: 20px;
-            border-radius: 8px;
-            margin-bottom: 15px;
-        }
-
-        .testimonio p {
-            margin-bottom: 8px;
-        }
-
-        .nota {
-            font-size: 14px;
-            color: #666;
-            margin-top: 25px;
-        }
-
-        .buscador {
-            display: flex;
-            gap: 10px;
-            max-width: 700px;
-            margin: 0 auto 30px;
-        }
-
-        .buscador input {
-            flex: 1;
-            padding: 12px;
-            border: 1px solid #cfd8d2;
-            border-radius: 6px;
-            font-size: 16px;
-        }
-
-        .buscador button {
-            padding: 12px 20px;
-            border: none;
-            border-radius: 6px;
-            background-color: var(--verde-principal);
-            color: var(--blanco);
-            font-weight: bold;
-            cursor: pointer;
-        }
-
-        .buscador button:hover {
-            background-color: var(--verde-secundario);
-        }
-
-        #sinResultados {
-            text-align: center;
-            color: #666;
-            font-weight: bold;
-            margin-bottom: 30px;
-        }
-
-        footer {
-            background-color: var(--verde-principal);
-            color: var(--blanco);
-            text-align: center;
-            padding: 20px;
-            margin-top: 40px;
-        }
-
-        .destacado {
-            color: var(--dorado);
-            font-weight: bold;
-        }
-    </style>
-</head>
-
-<body>
-
-<header>
-    <h1>Fundación Sangre Verde</h1>
-    <p>Noticias, publicaciones y testimonios</p>
-</header>
-
-<nav>
-    <a href="/informacion/">Información institucional</a>
-    <a href="#noticias">Noticias</a>
-    <a href="#publicaciones">Publicaciones</a>
-    <a href="#testimonios">Testimonios</a>
-</nav>
-
-<main>
-
-    <div class="introduccion">
-        <h2>Contenido de la Fundación</h2>
+{% block banner %}
+<section class="banner-seccion">
+    <div class="banner-contenido">
+        <h1>Noticias y publicaciones</h1>
         <p>
-            En esta sección los visitantes podrán consultar noticias,
-            publicaciones y testimonios autorizados por Fundación Sangre Verde.
+            Consulta los contenidos institucionales aprobados y publicados
+            por Fundación Sangre Verde.
         </p>
     </div>
+</section>
+{% endblock %}
 
-    <div class="buscador">
+{% block extra_css %}
+<style>
+    .introduccion-contenidos {
+        background: var(--blanco);
+        border: 1px solid var(--borde);
+        border-left: 5px solid var(--verde-principal);
+        border-radius: 12px;
+        padding: 22px;
+        margin-bottom: 25px;
+        box-shadow: var(--sombra);
+    }
+
+    .introduccion-contenidos h2 {
+        margin-top: 0;
+        margin-bottom: 8px;
+        color: var(--verde-principal);
+    }
+
+    .introduccion-contenidos p {
+        margin: 0;
+        color: var(--texto-suave);
+        line-height: 1.6;
+    }
+
+    .buscador-contenidos {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 28px;
+    }
+
+    .buscador-contenidos input {
+        flex: 1;
+    }
+
+    .buscador-contenidos button {
+        width: auto;
+        padding: 10px 18px;
+        border: none;
+        border-radius: 8px;
+        background: var(--verde-principal);
+        color: white;
+        font-weight: 700;
+        cursor: pointer;
+    }
+
+    .buscador-contenidos button:hover {
+        background: var(--verde-oscuro);
+    }
+
+    .grid-publicaciones {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 22px;
+    }
+
+    .publicacion-card {
+        background: var(--blanco);
+        border: 1px solid var(--borde);
+        border-radius: 14px;
+        overflow: hidden;
+        box-shadow: var(--sombra);
+        border-top: 5px solid var(--verde-principal);
+    }
+
+    .publicacion-contenido {
+        padding: 24px;
+    }
+
+    .publicacion-tipo {
+        display: inline-block;
+        background: var(--verde-suave);
+        color: var(--verde-principal);
+        padding: 5px 10px;
+        border-radius: 20px;
+        font-size: 0.78rem;
+        font-weight: 700;
+        margin-bottom: 12px;
+    }
+
+    .publicacion-card h2 {
+        margin: 0 0 12px;
+        color: var(--verde-principal);
+        font-size: 1.25rem;
+    }
+
+    .publicacion-card p {
+        color: var(--texto-suave);
+        line-height: 1.65;
+        white-space: pre-line;
+    }
+
+    .publicacion-fecha {
+        display: block;
+        margin-top: 18px;
+        padding-top: 14px;
+        border-top: 1px solid var(--borde);
+        color: var(--texto-suave);
+        font-size: 0.82rem;
+    }
+
+    .sin-publicaciones {
+        background: var(--blanco);
+        border: 1px solid var(--borde);
+        border-radius: 14px;
+        padding: 50px 25px;
+        text-align: center;
+        box-shadow: var(--sombra);
+    }
+
+    .sin-publicaciones h2 {
+        color: var(--verde-principal);
+        margin-bottom: 10px;
+    }
+
+    .sin-publicaciones p {
+        margin: 0;
+        color: var(--texto-suave);
+    }
+
+    #sinResultados {
+        display: none;
+        text-align: center;
+        margin: 25px 0;
+        color: var(--texto-suave);
+        font-weight: 700;
+    }
+
+    @media (max-width: 750px) {
+        .grid-publicaciones {
+            grid-template-columns: 1fr;
+        }
+
+        .buscador-contenidos {
+            flex-direction: column;
+        }
+
+        .buscador-contenidos button {
+            width: 100%;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<section class="introduccion-contenidos">
+    <h2>Contenido de la Fundación</h2>
+    <p>
+        En esta sección se muestran únicamente publicaciones que han sido
+        revisadas, aprobadas y publicadas oficialmente.
+    </p>
+</section>
+
+{% if publicaciones %}
+
+    <div class="buscador-contenidos">
         <input
             type="text"
             id="campoBusqueda"
-            placeholder="Buscar noticias, publicaciones o testimonios..."
+            placeholder="Buscar publicaciones..."
         >
-        <button type="button" onclick="buscarContenido()">Buscar</button>
+
+        <button
+            type="button"
+            onclick="buscarContenido()"
+        >
+            Buscar
+        </button>
     </div>
 
-    <p id="sinResultados" style="display: none;">
-        No se encontraron resultados relacionados con la búsqueda.
+    <p id="sinResultados">
+        No se encontraron publicaciones relacionadas con la búsqueda.
     </p>
 
-    <section id="noticias">
-        <h2>Noticias</h2>
+    <section class="grid-publicaciones">
 
-        <div class="contenedor-tarjetas">
+        {% for publicacion in publicaciones %}
 
-            <article class="tarjeta">
-                <div class="tarjeta-contenido">
-                    <span class="tipo">Noticia</span>
-                    <h3>Noticia institucional</h3>
+            <article class="publicacion-card">
+
+                <div class="publicacion-contenido">
+
+                    <span class="publicacion-tipo">
+                        Publicación institucional
+                    </span>
+
+                    <h2>
+                        {{ publicacion.titulo }}
+                    </h2>
+
                     <p>
-                        Aquí se visualizarán las noticias autorizadas y publicadas
-                        por Fundación Sangre Verde.
+                        {{ publicacion.contenido }}
                     </p>
-                    <a href="#" class="boton">Ver noticia</a>
+
+                    <span class="publicacion-fecha">
+                        Publicado:
+                        {{ publicacion.fecha_publicacion|date:"d/m/Y H:i" }}
+                    </span>
+
                 </div>
+
             </article>
 
-            <article class="tarjeta">
-                <div class="tarjeta-contenido">
-                    <span class="tipo">Noticia</span>
-                    <h3>Actividades de la Fundación</h3>
-                    <p>
-                        Espacio destinado a informar sobre actividades y novedades
-                        de la Fundación.
-                    </p>
-                    <a href="#" class="boton">Ver noticia</a>
-                </div>
-            </article>
+        {% endfor %}
 
-        </div>
     </section>
 
-    <section id="publicaciones">
-        <h2>Publicaciones</h2>
+{% else %}
 
-        <div class="contenedor-tarjetas">
+    <section class="sin-publicaciones">
+        <h2>No hay publicaciones disponibles</h2>
 
-            <article class="tarjeta">
-                <div class="tarjeta-contenido">
-                    <span class="tipo">Publicación</span>
-                    <h3>Publicación institucional</h3>
-                    <p>
-                        Contenido informativo autorizado para consulta pública.
-                    </p>
-                    <a href="#" class="boton">Ver publicación</a>
-                </div>
-            </article>
-
-            <article class="tarjeta">
-                <div class="tarjeta-contenido">
-                    <span class="tipo">Publicación</span>
-                    <h3>Información para la comunidad</h3>
-                    <p>
-                        Espacio para compartir información relevante de la Fundación.
-                    </p>
-                    <a href="#" class="boton">Ver publicación</a>
-                </div>
-            </article>
-
-        </div>
+        <p>
+            Cuando una publicación sea aprobada y publicada,
+            aparecerá automáticamente en esta sección.
+        </p>
     </section>
 
-    <section id="testimonios">
-        <h2>Testimonios</h2>
-
-        <div class="testimonio">
-            <p>
-                En este espacio se mostrarán testimonios previamente autorizados
-                para su publicación.
-            </p>
-            <strong>Testimonio autorizado</strong>
-        </div>
-
-        <div class="testimonio">
-            <p>
-                Los testimonios publicados podrán ser consultados por cualquier
-                visitante de la plataforma.
-            </p>
-            <strong>Fundación Sangre Verde</strong>
-        </div>
-    </section>
-
-    <p class="nota">
-        Los contenidos mostrados actualmente corresponden a información de
-        demostración para el prototipo del sistema.
-    </p>
-
-</main>
-
-<footer>
-    <p>
-        <span class="destacado">Fundación Sangre Verde</span>
-        · Contenido institucional
-    </p>
-</footer>
+{% endif %}
 
 <script>
     function buscarContenido() {
-        const texto = document
-            .getElementById("campoBusqueda")
-            .value
-            .toLowerCase()
-            .trim();
+        const campo = document.getElementById("campoBusqueda");
 
-        const contenidos = document.querySelectorAll(
-            ".tarjeta, .testimonio"
+        if (!campo) {
+            return;
+        }
+
+        const texto = campo.value.toLowerCase().trim();
+
+        const publicaciones = document.querySelectorAll(
+            ".publicacion-card"
         );
 
         let encontrados = 0;
 
-        contenidos.forEach(function(contenido) {
-            const contenidoTexto = contenido.textContent.toLowerCase();
+        publicaciones.forEach(function(publicacion) {
+            const contenido = publicacion.textContent.toLowerCase();
 
-            if (contenidoTexto.includes(texto)) {
-                contenido.style.display = "";
+            if (contenido.includes(texto)) {
+                publicacion.style.display = "";
                 encontrados++;
             } else {
-                contenido.style.display = "none";
+                publicacion.style.display = "none";
             }
         });
 
         const mensaje = document.getElementById("sinResultados");
 
-        if (encontrados === 0) {
-            mensaje.style.display = "block";
-        } else {
-            mensaje.style.display = "none";
+        if (mensaje) {
+            mensaje.style.display =
+                encontrados === 0 ? "block" : "none";
         }
     }
 
-    document
-        .getElementById("campoBusqueda")
-        .addEventListener("keyup", function(event) {
+    const campoBusqueda = document.getElementById("campoBusqueda");
+
+    if (campoBusqueda) {
+        campoBusqueda.addEventListener("keyup", function(event) {
             if (event.key === "Enter") {
                 buscarContenido();
             }
         });
+    }
 </script>
 
-</body>
-</html>
+{% endblock %}
