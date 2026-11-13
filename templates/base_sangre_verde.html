@@ -151,7 +151,10 @@
             <a href="/">Inicio</a>
             <a href="{% url 'registrar_aportante_mensual' %}">Donaciones</a>
             <a href="{% url 'lista_permutas' %}">Permutas</a>
-            <a href="{% url 'revisar_permutas_admin' %}">Revisión Admin</a>
+            {% if user.is_staff %}
+                <a href="{% url 'revisar_permutas_admin' %}">Revisión Admin</a>
+            {% endif %}
+            
             {% if user.is_authenticated %}
                 <span style="font-size: 0.85rem; color: var(--amarillo-acento); font-weight: 600;">Hola, {{ user.first_name|default:user.username }}</span>
             {% else %}
