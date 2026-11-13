@@ -175,8 +175,18 @@ def historial_atenciones(request):
     )
 
 
-class SolicitudesCoordinadorView(TemplateView):
+class SolicitudesCoordinadorView(LoginRequiredMixin, ListView):
+    model = Solicitud
     template_name = "solicitudes/coordinador_lista.html"
+    context_object_name = "solicitudes"
+    login_url = "/solicitudes/ingresar/"
+
+    def get_queryset(self):
+        return (
+            Solicitud.objects
+            .select_related("solicitante", "area")
+            .order_by("-fecha_solicitud", "-id")
+        )
 
 
 class SolicitudesParaAsignarView(SolicitudesCoordinadorView):
