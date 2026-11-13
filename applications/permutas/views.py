@@ -4,9 +4,9 @@ from django.contrib import messages
 from django.core.mail import send_mail
 from django.conf import settings
 from django.db.models import Q
+from django.contrib.admin.views.decorators import staff_member_required
 from .models import SolicitudPermuta, DocumentoPermuta, CoincidenciaPermuta
 
-# MAR04 y MAR06: Crear solicitud de permuta y notificar al administrador (RF28)
 @login_required
 def crear_solicitud_permuta(request):
     if request.method == 'POST':
@@ -42,7 +42,6 @@ def crear_solicitud_permuta(request):
 
     return render(request, 'permutas/crear_permuta.html')
 
-# MAR07, MAR08 y MAR09: Ver permutas aprobadas, coincidencias y datos de contacto (RF30-RF33)
 @login_required
 def lista_permutas(request):
     permutas_aprobadas = SolicitudPermuta.objects.filter(estado='aprobada').select_related('solicitante').order_by('-fecha_creacion')
@@ -64,8 +63,7 @@ def lista_permutas(request):
         'permutas_compatibles': permutas_compatibles,
     })
 
-# MAR05 y MAR06: Revisión administrativa (Aprobar o Rechazar con motivo) (RF29)
-@login_required
+@staff_member_required
 def revisar_permutas_admin(request):
     pendientes = SolicitudPermuta.objects.filter(estado='pendiente').select_related('solicitante', 'documento')
 
@@ -113,7 +111,6 @@ def revisar_permutas_admin(request):
 
     return render(request, 'permutas/revisar_admin.html', {'pendientes': pendientes})
 
-# MAR08 y MAR09: Algoritmo de coincidencia recíproca y notificación por correo (RF31-RF32)
 def detectar_y_notificar_coincidencias(nueva_permuta):
     compatibles = SolicitudPermuta.objects.filter(
         estado='aprobada',

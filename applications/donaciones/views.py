@@ -5,7 +5,6 @@ from django.conf import settings
 from django.urls import reverse
 from .models import AportanteMensual, RecordatorioAporte
 
-# MAR01: Registrar aportante mensual (RF25)
 def registrar_aportante_mensual(request):
     if request.method == 'POST':
         nombres = request.POST.get('nombres', '').strip()
@@ -43,7 +42,6 @@ def registrar_aportante_mensual(request):
 
     return render(request, 'donaciones/registro_mensual.html')
 
-# MAR03: Dejar de recibir recordatorios mediante enlace (RF27)
 def cancelar_recordatorio(request, token):
     aportante = get_object_or_404(AportanteMensual, token_cancelacion=token)
     if aportante.estado:
@@ -51,7 +49,6 @@ def cancelar_recordatorio(request, token):
         aportante.save()
     return render(request, 'donaciones/cancelacion_confirmada.html', {'aportante': aportante})
 
-# MAR02: Función reutilizable para enviar recordatorios mensuales (RF26)
 def ejecutar_envio_recordatorios_mensuales(dominio_base="http://127.0.0.1:8000"):
     aportantes_activos = AportanteMensual.objects.filter(estado=True)
     enviados = 0
@@ -60,10 +57,11 @@ def ejecutar_envio_recordatorios_mensuales(dominio_base="http://127.0.0.1:8000")
         cuerpo = (
             f"Hola {aportante.nombres},\n\n"
             "Muchas gracias por apoyar la labor de la Fundación Sangre Verde.\n"
-            "Te compartimos nuestros datos bancarios para realizar tu aporte mensual:\n\n"
+            "Te compartimos nuestros datos bancarios oficiales para realizar tu aporte mensual:\n\n"
             "Titular: Fundación Sangre Verde\n"
-            "Banco: BancoEstado | Cuenta Corriente N° 1234567890\n"
-            "RUT: 65.123.456-7 | Correo: aportes@fundacionsangreverde.cl\n\n"
+            "Banco: [Por confirmar datos bancarios oficiales]\n"
+            "Cuenta: [Número de cuenta oficial pendiente]\n"
+            "RUT: [RUT oficial pendiente]\n\n"
             f"Si deseas dejar de recibir estos recordatorios, haz clic aquí: {enlace_baja}"
         )
         send_mail(
