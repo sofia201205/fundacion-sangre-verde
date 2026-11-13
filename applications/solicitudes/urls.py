@@ -4,6 +4,7 @@ from django.urls import path
 from .views import (
     ActualizarEstadoView,
     DocumentoDescargaView,
+    MisNotificacionesView,
     RegistrarRevisionView,
     SolicitudDetalleView,
     SolicitudesCoordinadorView,
@@ -24,6 +25,11 @@ urlpatterns = [
             next_page="solicitudes:coordinador_lista",
         ),
         name="ingresar",
+    ),
+    path(
+        "mis-notificaciones/",
+        MisNotificacionesView.as_view(),
+        name="mis_notificaciones",
     ),
     path(
         "<int:pk>/",

@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.db import models
 
 
@@ -9,6 +10,8 @@ class AreaAtencion(models.Model):
 
     def __str__(self):
         return self.nombre_area
+
+
 class Rol(models.Model):
     id_rol = models.AutoField(primary_key=True)
     nombre_rol = models.CharField(max_length=100)
@@ -16,7 +19,16 @@ class Rol(models.Model):
 
     def __str__(self):
         return self.nombre_rol
+
+
 class Usuario(models.Model):
+    cuenta = models.OneToOneField(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="perfil_solicitante",
+    )
     id_usuario = models.AutoField(primary_key=True)
     rol = models.ForeignKey(Rol, on_delete=models.CASCADE)
     nombres = models.CharField(max_length=100)

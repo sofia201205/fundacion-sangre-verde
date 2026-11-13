@@ -1,3 +1,5 @@
+from django.conf import settings
+from django.core.files.storage import FileSystemStorage
 from django.db import models
 
 
@@ -25,17 +27,17 @@ class Solicitud(models.Model):
     estado = models.CharField(
         max_length=20,
         choices=Estado.choices,
-        default=Estado.RECIBIDA,    )
+        default=Estado.RECIBIDA,
+    )
 
     class Meta:
         ordering = ["-fecha_solicitud"]
 
     def __str__(self):
         return f"Solicitud {self.pk} - {self.beneficiario}"
-def almacenamiento_documentos():
-    from django.conf import settings
-    from django.core.files.storage import FileSystemStorage
 
+
+def almacenamiento_documentos():
     return FileSystemStorage(
         location=settings.BASE_DIR / "documentos_privados"
     )
@@ -58,7 +60,6 @@ class DocumentoSolicitud(models.Model):
     def __str__(self):
         return self.nombre
 
-from django.conf import settings
 
 class AccesoSolicitudes(models.Model):
     usuario = models.OneToOneField(
@@ -80,6 +81,8 @@ class AccesoSolicitudes(models.Model):
 
     def __str__(self):
         return str(self.usuario)
+
+
 class RevisionSolicitud(models.Model):
     class Resultado(models.TextChoices):
         APROBADA = "aprobada", "Aprobada"
@@ -108,3 +111,29 @@ class RevisionSolicitud(models.Model):
             f"Solicitud {self.solicitud_id}: "
             f"{self.get_resultado_display()}"
         )
+
+
+class NotificacionSolicitud(models.Model):
+    solicitud = models.ForeignKey(
+        Solicitud,
+        on_delete=models.CASCADE,
+        related_name="notificaciones",
+    )
+    destinatario = models.ForeignKey(
+        "usuarios.Usuario",
+        on_delete=models.PROTECT,
+        related_name="notificaciones",
+    )
+    estado = models.CharField(
+        max_length=20,
+        choices=Solicitud.Estado.choices,
+    )
+    mensaje = models.TextField()
+    fecha_creacion = models.DateTimeField(auto_now_add=True)
+    leida = models.BooleanField(default=False)
+
+    class Meta:
+        ordering = ["-fecha_creacion"]
+
+    def __str__(self):
+        return f"Notificación de solicitud {self.solicitud_id}"

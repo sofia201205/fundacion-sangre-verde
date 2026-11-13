@@ -8,8 +8,12 @@ from django.shortcuts import get_object_or_404, redirect
 from django.views.generic import DetailView, ListView
 
 from .forms import EstadoSolicitudForm, RevisionSolicitudForm
-from .models import AccesoSolicitudes, RevisionSolicitud, Solicitud
-
+from .models import (
+    AccesoSolicitudes,
+    NotificacionSolicitud,
+    RevisionSolicitud,
+    Solicitud,
+)
 
 class AccesoPorAreaMixin:
     def get_queryset(self):
@@ -180,8 +184,10 @@ class ActualizarEstadoView(SolicitudDetalleView):
 
     def get_context_data(self, **kwargs):
         contexto = super().get_context_data(**kwargs)
+
         if "form" not in contexto:
             contexto["form"] = self.obtener_formulario()
+
         return contexto
 
     def post(self, request, *args, **kwargs):
@@ -189,14 +195,57 @@ class ActualizarEstadoView(SolicitudDetalleView):
         formulario = self.obtener_formulario(request.POST)
 
         if formulario.is_valid():
-            solicitud = formulario.save(commit=False)
-            solicitud.save(update_fields=["estado"])
+            nuevo_estado = formulario.cleaned_data["estado"]
+
+            with transaction.atomic():
+                solicitud = get_object_or_404(
+                    self.get_queryset().select_for_update(of=("self",)),
+                    pk=self.object.pk,
+                )
+
+                if solicitud.estado != nuevo_estado:
+                    solicitud.estado = nuevo_estado
+                    solicitud.save(update_fields=["estado"])
+
+                    NotificacionSolicitud.objects.create(
+                        solicitud=solicitud,
+                        destinatario=solicitud.solicitante,
+                        estado=nuevo_estado,
+                        mensaje=(
+                            f"Tu solicitud N.º {solicitud.pk} "
+                            f"cambió de estado a "
+                            f"{solicitud.get_estado_display()}."
+                        ),
+                    )
 
             return redirect(
                 "solicitudes:solicitud_detalle",
-                pk=solicitud.pk,
+                pk=self.object.pk,
             )
 
         return self.render_to_response(
             self.get_context_data(form=formulario)
         )
+class MisNotificacionesView(LoginRequiredMixin, ListView):
+    model = NotificacionSolicitud
+    template_name = "solicitudes/mis_notificaciones.html"
+    context_object_name = "notificaciones"
+    login_url = "/solicitudes/ingresar/"
+    http_method_names = ["get", "head", "options"]
+    paginate_by = 20
+
+    def get_queryset(self):
+        return (
+            NotificacionSolicitud.objects
+            .filter(
+                destinatario__cuenta=self.request.user,
+                destinatario__estado_cuenta=True,
+            )
+            .select_related("solicitud")
+            .order_by("-fecha_creacion", "-pk")
+        )
+
+    def dispatch(self, request, *args, **kwargs):
+        respuesta = super().dispatch(request, *args, **kwargs)
+        respuesta["Cache-Control"] = "private, no-store"
+        return respuesta
