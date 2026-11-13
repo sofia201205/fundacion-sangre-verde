@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{{ titulo }} - Fundación Sangre Verde</title>
+
+    <style>
+        :root {
+            --verde-principal: #1f653f;
+            --verde-secundario: #2f7d54;
+            --verde-claro: #edf5f0;
+            --dorado: #d8ad2f;
+            --blanco: #ffffff;
+            --texto: #222222;
+            --gris: #666666;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background-color: #f5f7f6;
+            color: var(--texto);
+        }
+
+        header {
+            background-color: var(--verde-principal);
+            color: var(--blanco);
+            text-align: center;
+            padding: 35px 20px;
+        }
+
+        header h1 {
+            margin: 0 0 10px;
+        }
+
+        .contenedor {
+            max-width: 850px;
+            margin: 35px auto;
+            padding: 0 20px;
+        }
+
+        .formulario {
+            background-color: var(--blanco);
+            padding: 30px;
+            border-radius: 10px;
+            border-left: 6px solid var(--verde-principal);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        }
+
+        .formulario h2 {
+            margin-top: 0;
+            color: var(--verde-principal);
+        }
+
+        .formulario p {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 7px;
+            color: var(--verde-principal);
+            font-weight: bold;
+        }
+
+        input,
+        textarea,
+        select {
+            width: 100%;
+            padding: 11px;
+            margin-bottom: 18px;
+            border: 1px solid #cfd8d2;
+            border-radius: 6px;
+            font-size: 16px;
+            font-family: Arial, sans-serif;
+        }
+
+        textarea {
+            min-height: 150px;
+            resize: vertical;
+        }
+
+        input:focus,
+        textarea:focus,
+        select:focus {
+            outline: none;
+            border-color: var(--verde-principal);
+        }
+
+        .errorlist {
+            color: #b33131;
+            font-weight: bold;
+        }
+
+        .botones {
+            display: flex;
+            gap: 12px;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+
+        .guardar {
+            background-color: var(--verde-principal);
+            color: var(--blanco);
+            border: none;
+            padding: 12px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+        }
+
+        .guardar:hover {
+            background-color: var(--verde-secundario);
+        }
+
+        .cancelar {
+            display: inline-block;
+            background-color: #777;
+            color: var(--blanco);
+            text-decoration: none;
+            padding: 12px 20px;
+            border-radius: 6px;
+            font-weight: bold;
+        }
+
+        .ayuda {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: var(--verde-claro);
+            border-radius: 6px;
+            color: var(--gris);
+        }
+
+        footer {
+            margin-top: 40px;
+            background-color: var(--verde-principal);
+            color: var(--blanco);
+            text-align: center;
+            padding: 20px;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>Fundación Sangre Verde</h1>
+    <p>Gestión de publicaciones institucionales</p>
+</header>
+
+<main class="contenedor">
+
+    <div class="formulario">
+
+        <h2>{{ titulo }}</h2>
+
+        <p>
+            Completa los datos de la publicación institucional.
+        </p>
+
+        <form method="post">
+
+            {% csrf_token %}
+
+            {{ form.as_p }}
+
+            <div class="ayuda">
+                Si la publicación se realizará más adelante,
+                selecciona el estado Programada e indica la fecha de publicación.
+            </div>
+
+            <div class="botones">
+
+                <button
+                    type="submit"
+                    class="guardar"
+                >
+                    Guardar
+                </button>
+
+                <a
+                    href="{% url 'core:gestionar_publicaciones' %}"
+                    class="cancelar"
+                >
+                    Cancelar
+                </a>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</main>
+
+<footer>
+    Fundación Sangre Verde · Gestión de contenido institucional
+</footer>
+
+</body>
+</html>
