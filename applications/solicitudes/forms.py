@@ -1,6 +1,8 @@
 from django import forms
 
-from .models import Atencion, Beneficiario
+from applications.voluntarios.models import Profesional
+
+from .models import AsignacionSolicitud, RevisionSolicitud, Solicitud
 
 
 class AtencionForm(forms.ModelForm):
@@ -11,7 +13,7 @@ class AtencionForm(forms.ModelForm):
             "fecha_atencion": "Fecha",
             "hora_atencion": "Hora",
             "beneficiario": "Persona atendida",
-            "tipo_atencion": "Tipo de atención",
+            "tipo_atencion": "Tipo de atencion",
         }
         widgets = {
             "fecha_atencion": forms.DateInput(attrs={"type": "date"}),
@@ -36,3 +38,55 @@ class AtencionForm(forms.ModelForm):
                 "La persona atendida debe corresponder al beneficiario de la solicitud."
             )
         return beneficiario
+
+
+class EstadoSolicitudForm(forms.ModelForm):
+    class Meta:
+        model = Solicitud
+        fields = ("estado",)
+        labels = {
+            "estado": "Estado de la solicitud",
+        }
+        widgets = {
+            "estado": forms.Select(),
+        }
+
+
+class AsignacionSolicitudForm(forms.ModelForm):
+    class Meta:
+        model = AsignacionSolicitud
+        fields = ("profesional",)
+        labels = {
+            "profesional": "Profesional del area",
+        }
+        widgets = {
+            "profesional": forms.Select(),
+        }
+
+    def __init__(self, *args, solicitud, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.solicitud = solicitud
+
+        self.fields["profesional"].queryset = (
+            Profesional.objects.filter(
+                area_id=solicitud.area_id,
+                activo=True,
+                usuario__estado_cuenta=True,
+                area__estado_area=True,
+            )
+            .select_related("usuario", "area")
+            .order_by("usuario__nombres", "usuario__apellidos")
+        )
+        self.fields["profesional"].empty_label = (
+            "Selecciona un profesional"
+        )
+
+    def clean(self):
+        datos = super().clean()
+
+        if self.solicitud.estado != Solicitud.Estado.APROBADA:
+            raise forms.ValidationError(
+                "Solo se pueden asignar solicitudes aprobadas."
+            )
+
+        return datos

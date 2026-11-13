@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Asignar profesional | Fundación Sangre Verde</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: #FFFFFF;
+            color: #0B5A0B;
+            font-family: "Segoe UI", Arial, sans-serif;
+            line-height: 1.6;
+        }
+
+        header {
+            padding: 20px 28px;
+            background: #0B5A0B;
+            color: #FFFFFF;
+            border-bottom: 4px solid #FFD600;
+            font-size: 20px;
+            font-weight: 700;
+        }
+
+        main {
+            max-width: 860px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        a {
+            color: #536B39;
+        }
+
+        .volver {
+            display: inline-block;
+            margin-bottom: 28px;
+        }
+
+        .etiqueta {
+            color: #536B39;
+            font-size: 14px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        h1 {
+            margin: 8px 0;
+            font-size: clamp(28px, 5vw, 40px);
+        }
+
+        .descripcion,
+        .ayuda {
+            color: #536B39;
+        }
+
+        .descripcion {
+            margin-bottom: 30px;
+        }
+
+        .tarjeta {
+            padding: 30px;
+            border: 1px solid #dce3d6;
+            border-radius: 20px;
+            box-shadow: 0 12px 32px rgba(11, 90, 11, 0.05);
+        }
+
+        .datos {
+            margin: 0 0 28px;
+            padding-bottom: 24px;
+            border-bottom: 1px solid #dce3d6;
+        }
+
+        .datos div {
+            margin-bottom: 12px;
+        }
+
+        dt,
+        dd {
+            display: inline;
+            margin: 0;
+        }
+
+        dt {
+            font-weight: 700;
+        }
+
+        .estado {
+            display: inline-block;
+            padding: 4px 14px;
+            border-radius: 20px;
+            background: #0B5A0B;
+            color: #FFFFFF;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        select {
+            width: 100%;
+            padding: 14px;
+            border: 1px solid #536B39;
+            border-radius: 10px;
+            background: #FFFFFF;
+            color: #0B5A0B;
+            font: inherit;
+        }
+
+        .ayuda {
+            font-size: 14px;
+        }
+
+        .acciones {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 22px;
+            margin-top: 28px;
+        }
+
+        button {
+            padding: 14px 24px;
+            border: 0;
+            border-radius: 10px;
+            background: #0B5A0B;
+            color: #FFFFFF;
+            font: inherit;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #536B39;
+        }
+
+        a:focus-visible,
+        button:focus-visible,
+        select:focus-visible {
+            outline: 3px solid #FFD600;
+            outline-offset: 4px;
+        }
+
+        .errorlist {
+            color: #a32020;
+        }
+
+        footer {
+            margin-top: 36px;
+            text-align: center;
+            color: #536B39;
+            font-size: 13px;
+        }
+
+        @media (max-width: 600px) {
+            .tarjeta {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <header>Fundación Sangre Verde</header>
+
+    <main>
+        <a class="volver"
+           href="{% url 'solicitudes:solicitud_detalle' solicitud.pk %}">
+            ← Volver a la solicitud
+        </a>
+
+        <div class="etiqueta">ASIGNACIÓN DE SOLICITUDES</div>
+        <h1>Asignar profesional</h1>
+
+        <p class="descripcion">
+            Selecciona un profesional del área correspondiente
+            para atender esta solicitud aprobada.
+        </p>
+
+        <section class="tarjeta" aria-label="Asignar profesional">
+            <dl class="datos">
+                <div>
+                    <dt>Solicitud:</dt>
+                    <dd>{{ solicitud.pk }}</dd>
+                </div>
+
+                <div>
+                    <dt>Beneficiario:</dt>
+                    <dd>{{ solicitud.beneficiario }}</dd>
+                </div>
+
+                <div>
+                    <dt>Área:</dt>
+                    <dd>{{ solicitud.area }}</dd>
+                </div>
+
+                <div>
+                    <dt>Estado:</dt>
+                    <dd>
+                        <span class="estado">
+                            {{ solicitud.get_estado_display }}
+                        </span>
+                    </dd>
+                </div>
+
+                {% if solicitud.asignacion %}
+                    <div>
+                        <dt>Profesional asignado actualmente:</dt>
+                        <dd>
+                            {{ solicitud.asignacion.profesional.usuario }}
+                        </dd>
+                    </div>
+                {% endif %}
+            </dl>
+
+            <form method="post">
+                {% csrf_token %}
+
+                {{ form.non_field_errors }}
+
+                <label for="{{ form.profesional.id_for_label }}">
+                    Profesional del área *
+                </label>
+
+                {{ form.profesional }}
+                {{ form.profesional.errors }}
+
+                <p class="ayuda">
+                    Solo aparecen profesionales activos de
+                    {{ solicitud.area }}.
+                </p>
+
+                {% if not form.profesional.field.queryset.exists %}
+                    <p role="status">
+                        No hay profesionales disponibles en esta área.
+                        Debe registrarse un profesional activo
+                        antes de realizar la asignación.
+                    </p>
+                {% endif %}
+
+                <div class="acciones">
+                    <button type="submit">Guardar asignación</button>
+
+                    <a href="{% url 'solicitudes:solicitud_detalle' solicitud.pk %}">
+                        Cancelar
+                    </a>
+                </div>
+            </form>
+        </section>
+
+        <footer>
+            Fundación Sangre Verde · Gestión de solicitudes
+        </footer>
+    </main>
+</body>
+</html>
