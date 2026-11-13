@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestión de publicaciones - Fundación Sangre Verde</title>
+
+    <style>
+        :root {
+            --verde-principal: #1f653f;
+            --verde-secundario: #2f7d54;
+            --verde-claro: #edf5f0;
+            --dorado: #d8ad2f;
+            --blanco: #ffffff;
+            --texto: #222222;
+            --gris: #666666;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background-color: #f5f7f6;
+            color: var(--texto);
+        }
+
+        header {
+            background-color: var(--verde-principal);
+            color: var(--blanco);
+            text-align: center;
+            padding: 35px 20px;
+        }
+
+        header h1 {
+            margin: 0 0 10px;
+        }
+
+        .contenedor {
+            max-width: 1100px;
+            margin: 35px auto;
+            padding: 0 20px;
+        }
+
+        .encabezado {
+            background-color: var(--blanco);
+            padding: 25px;
+            border-radius: 10px;
+            border-left: 6px solid var(--verde-principal);
+            margin-bottom: 25px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        }
+
+        .encabezado h2 {
+            color: var(--verde-principal);
+            margin-top: 0;
+        }
+
+        .boton-crear {
+            display: inline-block;
+            background-color: var(--verde-principal);
+            color: var(--blanco);
+            text-decoration: none;
+            padding: 12px 20px;
+            border-radius: 6px;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+
+        .boton-crear:hover {
+            background-color: var(--verde-secundario);
+        }
+
+        .publicacion {
+            background-color: var(--blanco);
+            padding: 22px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+            border-top: 4px solid var(--verde-principal);
+        }
+
+        .publicacion h3 {
+            margin-top: 0;
+            color: var(--verde-principal);
+        }
+
+        .estado {
+            display: inline-block;
+            background-color: var(--verde-claro);
+            color: var(--verde-principal);
+            padding: 6px 10px;
+            border-radius: 15px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .detalle {
+            color: var(--gris);
+            margin: 7px 0;
+        }
+
+        .acciones {
+            margin-top: 18px;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .acciones a,
+        .acciones button {
+            padding: 9px 14px;
+            border-radius: 5px;
+            border: none;
+            cursor: pointer;
+            font-weight: bold;
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        .editar {
+            background-color: var(--dorado);
+            color: #222;
+        }
+
+        .archivar {
+            background-color: #777;
+            color: white;
+        }
+
+        .eliminar {
+            background-color: #b33131;
+            color: white;
+        }
+
+        .vacio {
+            background-color: var(--blanco);
+            text-align: center;
+            padding: 35px;
+            border-radius: 10px;
+            color: var(--gris);
+        }
+
+        .volver {
+            display: inline-block;
+            margin-top: 20px;
+            color: var(--verde-principal);
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        footer {
+            margin-top: 40px;
+            background-color: var(--verde-principal);
+            color: var(--blanco);
+            text-align: center;
+            padding: 20px;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>Fundación Sangre Verde</h1>
+    <p>Gestión de publicaciones institucionales</p>
+</header>
+
+<main class="contenedor">
+
+    <div class="encabezado">
+        <h2>Publicaciones institucionales</h2>
+
+        <p>
+            En esta sección se pueden crear, editar, programar,
+            archivar y eliminar publicaciones de la Fundación.
+        </p>
+
+        <a
+            href="{% url 'core:crear_publicacion' %}"
+            class="boton-crear"
+        >
+            Crear nueva publicación
+        </a>
+    </div>
+
+    {% if publicaciones %}
+
+        {% for publicacion in publicaciones %}
+
+            <div class="publicacion">
+
+                <span class="estado">
+                    {{ publicacion.get_estado_display }}
+                </span>
+
+                <h3>{{ publicacion.titulo }}</h3>
+
+                <p>
+                    {{ publicacion.contenido|truncatewords:35 }}
+                </p>
+
+                {% if publicacion.fecha_publicacion %}
+                    <p class="detalle">
+                        Fecha de publicación:
+                        {{ publicacion.fecha_publicacion|date:"d/m/Y H:i" }}
+                    </p>
+                {% endif %}
+
+                <p class="detalle">
+                    Creada:
+                    {{ publicacion.creada_en|date:"d/m/Y H:i" }}
+                </p>
+
+                <div class="acciones">
+
+                    <a
+                        href="{% url 'core:editar_publicacion' publicacion.id %}"
+                        class="editar"
+                    >
+                        Editar
+                    </a>
+
+                    {% if publicacion.estado != "archivada" %}
+                        <form
+                            method="post"
+                            action="{% url 'core:archivar_publicacion' publicacion.id %}"
+                        >
+                            {% csrf_token %}
+                            <button
+                                type="submit"
+                                class="archivar"
+                            >
+                                Archivar
+                            </button>
+                        </form>
+                    {% endif %}
+
+                    <form
+                        method="post"
+                        action="{% url 'core:eliminar_publicacion' publicacion.id %}"
+                        onsubmit="return confirm('¿Seguro que deseas eliminar esta publicación?');"
+                    >
+                        {% csrf_token %}
+                        <button
+                            type="submit"
+                            class="eliminar"
+                        >
+                            Eliminar
+                        </button>
+                    </form>
+
+                </div>
+
+            </div>
+
+        {% endfor %}
+
+    {% else %}
+
+        <div class="vacio">
+            <h3>No hay publicaciones registradas</h3>
+            <p>Presiona Crear nueva publicación para agregar la primera.</p>
+        </div>
+
+    {% endif %}
+
+    <a
+        href="{% url 'core:contenidos_publicos' %}"
+        class="volver"
+    >
+        ← Volver a contenidos públicos
+    </a>
+
+</main>
+
+<footer>
+    Fundación Sangre Verde · Gestión de contenido institucional
+</footer>
+
+</body>
+</html>
