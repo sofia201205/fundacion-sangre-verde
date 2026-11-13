@@ -7,7 +7,7 @@ from django.http import FileResponse, Http404
 from django.shortcuts import get_object_or_404, redirect
 from django.views.generic import DetailView, ListView
 
-from .forms import RevisionSolicitudForm
+from .forms import EstadoSolicitudForm, RevisionSolicitudForm
 from .models import AccesoSolicitudes, RevisionSolicitud, Solicitud
 
 
@@ -157,6 +157,44 @@ class RegistrarRevisionView(SolicitudDetalleView):
             return redirect(
                 "solicitudes:solicitud_detalle",
                 pk=self.object.pk,
+            )
+
+        return self.render_to_response(
+            self.get_context_data(form=formulario)
+        )
+
+
+class ActualizarEstadoView(SolicitudDetalleView):
+    template_name = "solicitudes/actualizar_estado.html"
+    permission_required = (
+        "solicitudes.view_solicitud",
+        "solicitudes.change_solicitud",
+    )
+    http_method_names = ["get", "post", "head", "options"]
+
+    def obtener_formulario(self, datos=None):
+        return EstadoSolicitudForm(
+            data=datos,
+            instance=self.object,
+        )
+
+    def get_context_data(self, **kwargs):
+        contexto = super().get_context_data(**kwargs)
+        if "form" not in contexto:
+            contexto["form"] = self.obtener_formulario()
+        return contexto
+
+    def post(self, request, *args, **kwargs):
+        self.object = self.get_object()
+        formulario = self.obtener_formulario(request.POST)
+
+        if formulario.is_valid():
+            solicitud = formulario.save(commit=False)
+            solicitud.save(update_fields=["estado"])
+
+            return redirect(
+                "solicitudes:solicitud_detalle",
+                pk=solicitud.pk,
             )
 
         return self.render_to_response(

@@ -2,6 +2,7 @@ from django.contrib.auth.views import LoginView
 from django.urls import path
 
 from .views import (
+    ActualizarEstadoView,
     DocumentoDescargaView,
     RegistrarRevisionView,
     SolicitudDetalleView,
@@ -38,5 +39,10 @@ urlpatterns = [
         "<int:pk>/revision/",
         RegistrarRevisionView.as_view(),
         name="registrar_revision",
+    ),
+    path(
+        "<int:pk>/estado/",
+        ActualizarEstadoView.as_view(),
+        name="actualizar_estado",
     ),
 ]

@@ -1,6 +1,6 @@
 from django import forms
 
-from .models import RevisionSolicitud
+from .models import RevisionSolicitud, Solicitud
 
 
 class RevisionSolicitudForm(forms.ModelForm):
@@ -19,4 +19,16 @@ class RevisionSolicitudForm(forms.ModelForm):
                     "placeholder": "Escribe las observaciones de la revisión",
                 }
             ),
+        }
+
+
+class EstadoSolicitudForm(forms.ModelForm):
+    class Meta:
+        model = Solicitud
+        fields = ("estado",)
+        labels = {
+            "estado": "Estado de la solicitud",
+        }
+        widgets = {
+            "estado": forms.Select(),
         }

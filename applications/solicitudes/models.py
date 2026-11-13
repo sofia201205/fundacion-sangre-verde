@@ -3,8 +3,8 @@ from django.db import models
 
 class Solicitud(models.Model):
     class Estado(models.TextChoices):
-        PENDIENTE = "pendiente", "Pendiente"
-        EN_REVISION = "en_revision", "En revisión"
+        RECIBIDA = "recibida", "Recibida"
+        REVISADA = "revisada", "Revisada"
         APROBADA = "aprobada", "Aprobada"
         RECHAZADA = "rechazada", "Rechazada"
 
@@ -25,8 +25,7 @@ class Solicitud(models.Model):
     estado = models.CharField(
         max_length=20,
         choices=Estado.choices,
-        default=Estado.PENDIENTE,
-    )
+        default=Estado.RECIBIDA,    )
 
     class Meta:
         ordering = ["-fecha_solicitud"]

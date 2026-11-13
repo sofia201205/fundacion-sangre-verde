@@ -410,7 +410,22 @@
         </p>
     {% endif %}
 </section>
+{% if perms.solicitudes.change_solicitud %}
+<section class="tarjeta">
+    <h2>Estado de la solicitud</h2>
 
+    <p class="texto">
+        Estado actual: <strong>{{ solicitud.get_estado_display }}</strong>
+    </p>
+
+    <p>
+        <a class="descargar"
+           href="{% url 'solicitudes:actualizar_estado' solicitud.pk %}">
+            Actualizar estado
+        </a>
+    </p>
+</section>
+{% endif %}
         <p class="aviso">
             Consultar los antecedentes y descargar documentos no modifica
             el estado de la solicitud.
