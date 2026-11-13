@@ -1,145 +1,153 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Ingresar | Fundación Sangre Verde</title>
+{% extends "base_sangre_verde.html" %}
 
-    <style>
-        * {
-            box-sizing: border-box;
-        }
+{% block title %}Ingresar | Fundación Sangre Verde{% endblock %}
 
-        body {
-            margin: 0;
-            font-family: Arial, sans-serif;
-            background: #f4f7f5;
-            color: #24352d;
-        }
+{% block extra_css %}
+<style>
+    .login-contenedor {
+        min-height: 520px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 35px 0;
+    }
 
-        header {
-            background: #1f653f;
-            color: white;
-            padding: 35px 25px;
-            border-bottom: 5px solid #ffd600;
-        }
+    .login-card {
+        width: 100%;
+        max-width: 460px;
+        background: var(--blanco);
+        border: 1px solid var(--borde);
+        border-radius: 16px;
+        padding: 35px;
+        box-shadow: var(--sombra);
+        border-top: 5px solid var(--verde-principal);
+    }
 
-        header h1 {
-            margin: 0 0 8px;
-        }
+    .login-card h1 {
+        margin: 0 0 8px;
+        color: var(--verde-principal);
+        text-align: center;
+        font-size: 1.8rem;
+    }
 
-        header p {
-            margin: 0;
-        }
+    .login-subtitulo {
+        text-align: center;
+        color: var(--texto-suave);
+        margin-bottom: 28px;
+        line-height: 1.5;
+    }
 
-        main {
-            min-height: calc(100vh - 150px);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 40px 20px;
-        }
+    .login-card form p {
+        margin-bottom: 18px;
+    }
 
-        .login {
-            width: 100%;
-            max-width: 480px;
-            background: white;
-            padding: 35px;
-            border-radius: 16px;
-            box-shadow: 0 6px 22px rgba(0,0,0,0.10);
-            border-top: 5px solid #1f653f;
-        }
+    .login-card label {
+        display: block;
+        margin-bottom: 6px;
+        font-weight: 700;
+        color: var(--verde-oscuro);
+    }
 
-        .login h2 {
-            margin-top: 0;
-            color: #1f653f;
-        }
+    .login-card input {
+        width: 100%;
+    }
 
-        form p {
-            display: flex;
-            flex-direction: column;
-            gap: 7px;
-        }
+    .btn-ingresar {
+        width: 100%;
+        margin-top: 8px;
+        padding: 12px;
+        border: none;
+        border-radius: 8px;
+        background: var(--verde-principal);
+        color: white;
+        font-size: 1rem;
+        font-weight: 800;
+        cursor: pointer;
+    }
 
-        input {
-            width: 100%;
-            padding: 12px;
-            border: 1px solid #c7d2cc;
-            border-radius: 8px;
-            font-size: 16px;
-        }
+    .btn-ingresar:hover {
+        background: var(--verde-oscuro);
+    }
 
-        button {
-            width: 100%;
-            padding: 13px;
-            margin-top: 15px;
-            background: #1f653f;
-            color: white;
-            border: none;
-            border-radius: 8px;
-            font-size: 16px;
-            font-weight: bold;
-            cursor: pointer;
-        }
+    .login-error {
+        background: #FBE8E8;
+        color: #8E2C2C;
+        border-radius: 8px;
+        padding: 12px 14px;
+        margin-bottom: 18px;
+        text-align: center;
+    }
 
-        button:hover {
-            background: #174d31;
-        }
+    .crear-cuenta {
+        text-align: center;
+        margin-top: 22px;
+        padding-top: 20px;
+        border-top: 1px solid var(--borde);
+        color: var(--texto-suave);
+    }
 
-        .error {
-            background: #ffe8e8;
-            color: #9b1c1c;
-            padding: 12px;
-            border-radius: 8px;
-            margin-bottom: 15px;
-        }
-    </style>
-</head>
+    .crear-cuenta a {
+        color: var(--verde-principal);
+        font-weight: 800;
+        text-decoration: none;
+    }
 
-<body>
+    .crear-cuenta a:hover {
+        text-decoration: underline;
+    }
+</style>
+{% endblock %}
 
-<header>
-    <h1>Fundación Sangre Verde</h1>
-    <p>Ingreso al sistema</p>
-</header>
+{% block content %}
 
-<main>
+<div class="login-contenedor">
 
-    <section class="login">
+    <section class="login-card">
 
-        <h2>Iniciar sesión</h2>
+        <h1>Iniciar sesión</h1>
+
+        <p class="login-subtitulo">
+            Ingresa a la plataforma de Fundación Sangre Verde.
+        </p>
 
         {% if form.errors %}
-            <div class="error">
+            <div class="login-error">
                 Usuario o contraseña incorrectos.
             </div>
         {% endif %}
 
         <form method="post">
+
             {% csrf_token %}
 
             {{ form.as_p }}
 
             {% if next %}
-                <input type="hidden" name="next" value="{{ next }}">
+                <input
+                    type="hidden"
+                    name="next"
+                    value="{{ next }}"
+                >
             {% endif %}
 
-            <button type="submit">
+            <button
+                type="submit"
+                class="btn-ingresar"
+            >
                 Ingresar
             </button>
+
         </form>
 
-        <p style="text-align: center; margin-top: 20px;">
+        <div class="crear-cuenta">
             ¿No tienes una cuenta?
-            <a href="{% url 'usuarios:crear_usuario' %}"
-            style="color: #1f653f; font-weight: bold;">
+            <a href="{% url 'usuarios:crear_usuario' %}">
                 Crear cuenta
             </a>
-        </p>
+        </div>
 
     </section>
 
-</main>
+</div>
 
-</body>
-</html>
+{% endblock %}
