@@ -3,180 +3,1001 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>{% block title %}Fundación Sangre Verde{% endblock %}</title>
+
     <style>
         :root {
-            --verde-principal: #0B5A0B;
-            --verde-oliva: #536B39;
-            --amarillo-acento: #FFD600;
-            --amarillo-hover: #E6C000;
+            --verde-principal: #164F35;
+            --verde-oscuro: #103B29;
+            --verde-oliva: #667243;
+            --verde-suave: #DDE7D5;
+
+            --amarillo: #E7BE28;
+            --amarillo-hover: #D3AA15;
+
+            --crema: #F6F4EC;
             --blanco: #FFFFFF;
-            --fondo-suave: #F4F7F3;
-            --verde-banner: #E8F0E8;
-            --borde-suave: #D4DFD4;
-            --texto-oscuro: #1B261B;
-            --texto-secundario: #4A594A;
-        }
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
-        body { background-color: var(--fondo-suave); color: var(--texto-oscuro); display: flex; flex-direction: column; min-height: 100vh; }
 
-        /* Encabezado con verde principal y acento dorado */
-        header {
-            background-color: var(--verde-principal);
-            border-bottom: 3px solid var(--amarillo-acento);
-            padding: 0.9rem 5%;
+            --texto: #23322A;
+            --texto-suave: #647269;
+
+            --borde: #DDE3DC;
+
+            --sombra:
+                0 8px 25px rgba(16, 59, 41, 0.08);
+        }
+
+
+        * {
+            box-sizing: border-box;
+        }
+
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+
             display: flex;
-            flex-wrap: wrap;
+            flex-direction: column;
+
+            font-family:
+                "Segoe UI",
+                Arial,
+                sans-serif;
+
+            background: var(--crema);
+            color: var(--texto);
+        }
+
+
+        /* =========================================
+           ENCABEZADO
+        ========================================= */
+
+        .sitio-header {
+            background: var(--blanco);
+
+            border-bottom:
+                4px solid var(--amarillo);
+
+            box-shadow:
+                0 3px 12px rgba(0, 0, 0, 0.06);
+
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+
+        .header-contenido {
+            max-width: 1250px;
+            margin: 0 auto;
+
+            padding:
+                14px 24px;
+
+            display: flex;
+            align-items: center;
             justify-content: space-between;
+
+            gap: 25px;
+        }
+
+
+        .marca {
+            display: flex;
             align-items: center;
-            gap: 1rem;
-        }
-        .marca { display: flex; align-items: center; gap: 0.75rem; text-decoration: none; }
-        .icono-hoja {
-            width: 40px; height: 40px;
-            background-color: var(--blanco);
-            border: 2px solid var(--amarillo-acento);
-            border-radius: 50%;
-            display: flex; align-items: center; justify-content: center;
-            color: var(--verde-principal);
-        }
-        .marca-texto strong { display: block; color: var(--blanco); font-size: 1.08rem; letter-spacing: 0.5px; }
-        .marca-texto span { display: block; color: var(--amarillo-acento); font-size: 0.76rem; font-weight: 500; }
 
-        nav { display: flex; flex-wrap: wrap; gap: 1.3rem; align-items: center; }
-        nav a { text-decoration: none; color: var(--blanco); font-size: 0.93rem; font-weight: 500; transition: color 0.2s; }
-        nav a:hover { color: var(--amarillo-acento); }
+            gap: 12px;
 
-        /* Botón principal en amarillo/dorado con texto verde oscuro para alto contraste */
-        .btn-olivo {
-            background-color: var(--amarillo-acento);
-            color: var(--verde-principal) !important;
-            padding: 0.58rem 1.25rem;
-            border-radius: 6px;
             text-decoration: none;
-            font-weight: 700;
-            font-size: 0.92rem;
-            border: none;
-            cursor: pointer;
-            display: inline-flex;
+            flex-shrink: 0;
+        }
+
+
+        .marca-logo {
+            width: 46px;
+            height: 46px;
+
+            border-radius: 12px;
+
+            display: flex;
             align-items: center;
-            gap: 0.4rem;
-            transition: background 0.2s;
-        }
-        .btn-olivo:hover { background-color: var(--amarillo-hover); }
+            justify-content: center;
 
-        /* Botón secundario en verde oliva */
-        .btn-secundario {
-            background-color: var(--blanco);
-            color: var(--verde-oliva);
-            border: 1.5px solid var(--verde-oliva);
-            padding: 0.5rem 1.1rem;
-            border-radius: 6px;
+            background:
+                var(--verde-principal);
+
+            color:
+                var(--amarillo);
+
+            font-weight: 900;
+            font-size: 1.05rem;
+
+            letter-spacing: 1px;
+        }
+
+
+        .marca-texto strong {
+            display: block;
+
+            color:
+                var(--verde-principal);
+
+            font-size: 1rem;
+            letter-spacing: 0.4px;
+        }
+
+
+        .marca-texto span {
+            display: block;
+
+            color:
+                var(--texto-suave);
+
+            font-size: 0.73rem;
+
+            margin-top: 2px;
+        }
+
+
+        /* =========================================
+           MENÚ
+        ========================================= */
+
+        .nav-principal {
+            display: flex;
+            align-items: center;
+
+            gap: 4px;
+
+            flex-wrap: wrap;
+            justify-content: flex-end;
+        }
+
+
+        .nav-principal > a {
+            color:
+                var(--verde-oscuro);
+
             text-decoration: none;
+
+            padding:
+                9px 10px;
+
+            border-radius: 7px;
+
+            font-size: 0.87rem;
             font-weight: 600;
-            font-size: 0.9rem;
+
+            transition:
+                background 0.2s,
+                color 0.2s;
+        }
+
+
+        .nav-principal > a:hover {
+            background:
+                var(--verde-suave);
+
+            color:
+                var(--verde-principal);
+        }
+
+
+        .usuario-nav {
+            margin-left: 6px;
+
+            padding-left: 12px;
+
+            border-left:
+                1px solid var(--borde);
+
+            display: flex;
+            align-items: center;
+
+            gap: 10px;
+        }
+
+
+        .usuario-nombre {
+            color:
+                var(--verde-principal);
+
+            font-size: 0.8rem;
+            font-weight: 700;
+            max-width: 140px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+
+        .btn-login,
+        .btn-salir {
+            border: none;
+
+            background:
+                var(--amarillo);
+
+            color:
+                var(--verde-oscuro);
+
+            font-weight: 800;
+            font-size: 0.82rem;
+
+            padding:
+                9px 14px;
+
+            border-radius: 8px;
+
             cursor: pointer;
-            display: inline-block;
-            transition: all 0.2s;
-        }
-        .btn-secundario:hover { background-color: var(--verde-oliva); color: var(--blanco); }
 
-        /* Banner de sección */
+            text-decoration: none;
+
+            transition:
+                background 0.2s,
+                transform 0.2s;
+        }
+
+
+        .btn-login:hover,
+        .btn-salir:hover {
+            background:
+                var(--amarillo-hover);
+
+            transform:
+                translateY(-1px);
+        }
+
+
+        .logout-form {
+            margin: 0;
+        }
+
+
+        /* =========================================
+           BANNER DE PÁGINAS
+        ========================================= */
+
         .banner-seccion {
-            background-color: var(--verde-banner);
-            padding: 2rem 5%;
-            border-bottom: 1px solid var(--borde-suave);
-        }
-        .banner-contenido { max-width: 1100px; margin: 0 auto; }
-        .banner-contenido h1 { color: var(--verde-principal); font-size: 1.9rem; margin-bottom: 0.4rem; }
-        .banner-contenido p { color: var(--texto-secundario); font-size: 1rem; }
+            background:
+                linear-gradient(
+                    135deg,
+                    var(--verde-principal),
+                    var(--verde-oliva)
+                );
 
-        /* Contenedor principal */
-        main { flex: 1; max-width: 1100px; width: 100%; margin: 2rem auto; padding: 0 5%; }
+            color:
+                var(--blanco);
+
+            padding:
+                35px 24px;
+        }
+
+
+        .banner-contenido {
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+
+        .banner-contenido h1 {
+            margin:
+                0 0 7px;
+
+            font-size:
+                2rem;
+        }
+
+
+        .banner-contenido p {
+            margin: 0;
+
+            color:
+                rgba(255, 255, 255, 0.88);
+
+            line-height:
+                1.6;
+        }
+
+
+        /* =========================================
+           CONTENIDO
+        ========================================= */
+
+        main {
+            width:
+                min(1100px, calc(100% - 40px));
+
+            margin:
+                35px auto;
+
+            flex: 1;
+        }
+
 
         .tarjeta {
-            background: var(--blanco);
-            border: 1px solid var(--borde-suave);
-            border-top: 4px solid var(--verde-principal);
-            border-radius: 10px;
-            padding: 1.8rem;
-            margin-bottom: 1.5rem;
-            box-shadow: 0 2px 8px rgba(11, 90, 11, 0.06);
+            background:
+                var(--blanco);
+
+            border:
+                1px solid var(--borde);
+
+            border-radius:
+                14px;
+
+            padding:
+                24px;
+
+            margin-bottom:
+                22px;
+
+            box-shadow:
+                var(--sombra);
         }
 
-        /* Alertas */
-        .alerta { padding: 0.9rem 1.2rem; border-radius: 6px; margin-bottom: 1.5rem; font-size: 0.95rem; }
-        .alerta.success { background: #E3F3E3; color: var(--verde-principal); border: 1px solid #B5DFB5; }
-        .alerta.error { background: #FBEAEA; color: #8A1F1F; border: 1px solid #F3C6C6; }
-        .alerta.info { background: #FFFBE6; color: #665500; border: 1px solid var(--amarillo-acento); }
 
-        /* Tablas y formularios */
-        table { width: 100%; border-collapse: collapse; margin-top: 1rem; }
-        th, td { padding: 0.85rem 1rem; text-align: left; border-bottom: 1px solid var(--borde-suave); font-size: 0.93rem; }
-        th { background-color: var(--verde-oliva); color: var(--blanco); font-weight: 600; }
-        .grupo-form { margin-bottom: 1.1rem; }
-        .grupo-form label { display: block; font-weight: 600; margin-bottom: 0.35rem; font-size: 0.92rem; color: var(--verde-principal); }
-        .grupo-form input[type="text"], .grupo-form input[type="email"], .grupo-form input[type="file"] {
-            width: 100%; padding: 0.65rem 0.8rem; border: 1px solid #BFD0BF; border-radius: 6px; font-size: 0.95rem; background: #FAFDF9;
+        /* =========================================
+           BOTONES
+        ========================================= */
+
+        .btn-olivo {
+            display:
+                inline-flex;
+
+            align-items:
+                center;
+
+            justify-content:
+                center;
+
+            gap:
+                6px;
+
+            padding:
+                10px 17px;
+
+            border:
+                none;
+
+            border-radius:
+                8px;
+
+            background:
+                var(--verde-principal);
+
+            color:
+                var(--blanco) !important;
+
+            text-decoration:
+                none;
+
+            font-weight:
+                700;
+
+            font-size:
+                0.9rem;
+
+            cursor:
+                pointer;
+
+            transition:
+                background 0.2s,
+                transform 0.2s;
         }
-        .grupo-form input:focus { outline: none; border-color: var(--verde-principal); background: var(--blanco); }
 
-        footer {
-            background-color: var(--verde-principal);
-            border-top: 3px solid var(--amarillo-acento);
-            color: var(--blanco);
-            text-align: center;
-            padding: 1.3rem 5%;
-            font-size: 0.85rem;
-            margin-top: auto;
+
+        .btn-olivo:hover {
+            background:
+                var(--verde-oscuro);
+
+            transform:
+                translateY(-1px);
+        }
+
+
+        .btn-secundario {
+            display:
+                inline-flex;
+
+            align-items:
+                center;
+
+            justify-content:
+                center;
+
+            padding:
+                9px 16px;
+
+            border:
+                1.5px solid var(--verde-principal);
+
+            border-radius:
+                8px;
+
+            background:
+                var(--blanco);
+
+            color:
+                var(--verde-principal);
+
+            text-decoration:
+                none;
+
+            font-size:
+                0.9rem;
+
+            font-weight:
+                700;
+
+            cursor:
+                pointer;
+
+            transition:
+                all 0.2s;
+        }
+
+
+        .btn-secundario:hover {
+            background:
+                var(--verde-principal);
+
+            color:
+                var(--blanco);
+        }
+
+
+        /* =========================================
+           FORMULARIOS
+        ========================================= */
+
+        .grupo-form {
+            margin-bottom:
+                18px;
+        }
+
+
+        label {
+            display:
+                block;
+
+            margin-bottom:
+                6px;
+
+            color:
+                var(--verde-oscuro);
+
+            font-weight:
+                700;
+        }
+
+
+        input,
+        select,
+        textarea {
+            width:
+                100%;
+
+            padding:
+                11px 12px;
+
+            border:
+                1px solid #BCC9C0;
+
+            border-radius:
+                8px;
+
+            background:
+                var(--blanco);
+
+            color:
+                var(--texto);
+
+            font:
+                inherit;
+        }
+
+
+        input:focus,
+        select:focus,
+        textarea:focus {
+            outline:
+                3px solid rgba(231, 190, 40, 0.25);
+
+            border-color:
+                var(--verde-principal);
+        }
+
+
+        /* =========================================
+           TABLAS
+        ========================================= */
+
+        table {
+            width:
+                100%;
+
+            border-collapse:
+                collapse;
+
+            margin-top:
+                15px;
+
+            background:
+                var(--blanco);
+        }
+
+
+        th,
+        td {
+            padding:
+                12px 14px;
+
+            text-align:
+                left;
+
+            border-bottom:
+                1px solid var(--borde);
+        }
+
+
+        th {
+            background:
+                var(--verde-principal);
+
+            color:
+                var(--blanco);
+        }
+
+
+        tr:hover td {
+            background:
+                #F7FAF6;
+        }
+
+
+        /* =========================================
+           ALERTAS
+        ========================================= */
+
+        .alerta {
+            margin-bottom:
+                18px;
+
+            padding:
+                13px 16px;
+
+            border-radius:
+                8px;
+        }
+
+
+        .alerta.success {
+            background:
+                #E3F2E7;
+
+            color:
+                #235D35;
+        }
+
+
+        .alerta.error {
+            background:
+                #FBE8E8;
+
+            color:
+                #8E2C2C;
+        }
+
+
+        .alerta.info {
+            background:
+                #FFF5C8;
+
+            color:
+                #705A00;
+        }
+
+
+        /* =========================================
+           FOOTER
+        ========================================= */
+
+        .sitio-footer {
+            margin-top:
+                auto;
+
+            background:
+                var(--verde-oscuro);
+
+            color:
+                var(--blanco);
+
+            border-top:
+                4px solid var(--amarillo);
+        }
+
+
+        .footer-contenido {
+            max-width:
+                1100px;
+
+            margin:
+                0 auto;
+
+            padding:
+                38px 24px 28px;
+
+            display:
+                grid;
+
+            grid-template-columns:
+                2fr 1fr 1fr;
+
+            gap:
+                40px;
+        }
+
+
+        .footer-columna h3,
+        .footer-columna h4 {
+            margin:
+                0 0 12px;
+
+            color:
+                var(--amarillo);
+        }
+
+
+        .footer-columna p {
+            margin:
+                5px 0;
+
+            color:
+                #DDE6DF;
+
+            line-height:
+                1.6;
+
+            font-size:
+                0.9rem;
+        }
+
+
+        .footer-enlaces {
+            display:
+                flex;
+
+            flex-direction:
+                column;
+
+            gap:
+                7px;
+        }
+
+
+        .footer-enlaces a {
+            color:
+                #E8EFEA;
+
+            text-decoration:
+                none;
+
+            font-size:
+                0.88rem;
+        }
+
+
+        .footer-enlaces a:hover {
+            color:
+                var(--amarillo);
+        }
+
+
+        .footer-redes span {
+            display:
+                inline-block;
+
+            margin:
+                3px 7px 3px 0;
+
+            color:
+                #E8EFEA;
+
+            font-size:
+                0.86rem;
+        }
+
+
+        .footer-inferior {
+            border-top:
+                1px solid rgba(255, 255, 255, 0.15);
+
+            text-align:
+                center;
+
+            padding:
+                15px 20px;
+
+            color:
+                #C9D5CD;
+
+            font-size:
+                0.8rem;
+        }
+
+
+        /* =========================================
+           RESPONSIVE
+        ========================================= */
+
+        @media (max-width: 1050px) {
+
+            .header-contenido {
+                flex-direction:
+                    column;
+
+                align-items:
+                    flex-start;
+            }
+
+
+            .nav-principal {
+                width:
+                    100%;
+
+                justify-content:
+                    flex-start;
+            }
+
+
+            .usuario-nav {
+                border-left:
+                    none;
+
+                padding-left:
+                    0;
+            }
+        }
+
+
+        @media (max-width: 760px) {
+
+            .footer-contenido {
+                grid-template-columns:
+                    1fr;
+            }
+
+
+            .banner-contenido h1 {
+                font-size:
+                    1.6rem;
+            }
+
+
+            main {
+                width:
+                    min(100% - 24px, 1100px);
+
+                margin:
+                    24px auto;
+            }
         }
     </style>
+
     {% block extra_css %}{% endblock %}
 </head>
+
+
 <body>
-    <header>
-        <a href="/" class="marca">
-            <div class="icono-hoja">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
-                    <path d="M17,8C8,10 5.9,16.17 3.82,21.34L5.71,22L6.66,19.7C7.14,19.87 7.64,20 8,20C19,20 22,3 22,3C21,5 14,5.25 9,6.25C4,7.25 2,11.5 2,13.5C2,15.5 3.75,17.25 3.75,17.25C7,8 17,8 17,8Z"/>
-                </svg>
+
+<header class="sitio-header">
+
+    <div class="header-contenido">
+
+        <a href="{% url 'core:inicio' %}" class="marca">
+
+            <div class="marca-logo">
+                SV
             </div>
+
             <div class="marca-texto">
-                <strong>FUNDACIÓN SANGRE VERDE</strong>
-                <span>Apoyo a Carabineros y sus familias</span>
+
+                <strong>
+                    FUNDACIÓN SANGRE VERDE
+                </strong>
+
+                <span>
+                    Apoyo a Carabineros y sus familias
+                </span>
+
             </div>
+
         </a>
 
-        <nav>
-            <a href="/">Inicio</a>
-            <a href="{% url 'registrar_aportante_mensual' %}">Donaciones</a>
-            <a href="{% url 'lista_permutas' %}">Permutas</a>
-            {% if user.is_staff %}
-                <a href="{% url 'revisar_permutas_admin' %}">Revisión Admin</a>
-            {% endif %}
-            
-            {% if user.is_authenticated %}
-                <span style="font-size: 0.85rem; color: var(--amarillo-acento); font-weight: 600;">Hola, {{ user.first_name|default:user.username }}</span>
-            {% else %}
-                <a href="/admin/login/" class="btn-olivo">Iniciar sesión</a>
-            {% endif %}
+
+        <nav class="nav-principal">
+
+            <a href="{% url 'core:inicio' %}">
+                Inicio
+            </a>
+
+            <a href="{% url 'solicitudes:coordinador_lista' %}">
+                Solicitudes
+            </a>
+
+            <a href="{% url 'presentar_postulacion' %}">
+                Voluntariado
+            </a>
+
+            <a href="{% url 'registrar_aportante_mensual' %}">
+                Donaciones
+            </a>
+
+            <a href="{% url 'lista_permutas' %}">
+                Permutas
+            </a>
+
+            <a href="{% url 'core:contenidos_publicos' %}">
+                Contenidos
+            </a>
+
+            <a href="{% url 'usuarios:lista_usuarios' %}">
+                Usuarios
+            </a>
+
+
+            <div class="usuario-nav">
+
+                {% if user.is_authenticated %}
+
+                    <form
+                        method="post"
+                        action="{% url 'solicitudes:salir' %}"
+                        class="logout-form"
+                    >
+
+                        {% csrf_token %}
+
+                        <button
+                            type="submit"
+                            class="btn-salir"
+                        >
+                            Cerrar sesión
+                        </button>
+
+                    </form>
+
+                {% else %}
+
+                    <a
+                        href="{% url 'solicitudes:ingresar' %}"
+                        class="btn-login"
+                    >
+                        Iniciar sesión
+                    </a>
+
+                {% endif %}
+
+            </div>
+
         </nav>
-    </header>
 
-    {% block banner %}{% endblock %}
+    </div>
 
-    <main>
-        {% if messages %}
-            {% for message in messages %}
-                <div class="alerta {{ message.tags }}">{{ message }}</div>
-            {% endfor %}
-        {% endif %}
+</header>
 
-        {% block content %}{% endblock %}
-    </main>
 
-    <footer>
-        Fundación Sangre Verde • Apoyo, Compromiso y Bienestar para Carabineros y sus familias.
-    </footer>
+{% block banner %}{% endblock %}
+
+
+<main>
+
+    {% if messages %}
+
+        {% for message in messages %}
+
+            <div class="alerta {{ message.tags }}">
+                {{ message }}
+            </div>
+
+        {% endfor %}
+
+    {% endif %}
+
+
+    {% block content %}{% endblock %}
+
+</main>
+
+
+<footer class="sitio-footer">
+
+    <div class="footer-contenido">
+
+        <div class="footer-columna">
+
+            <h3>
+                Fundación Sangre Verde
+            </h3>
+
+            <p>
+                Plataforma de apoyo y gestión para Carabineros
+                y sus familias.
+            </p>
+
+            <p>
+                Compromiso, acompañamiento y bienestar.
+            </p>
+
+        </div>
+
+
+        <div class="footer-columna">
+
+            <h4>
+                Accesos
+            </h4>
+
+            <div class="footer-enlaces">
+
+                <a href="{% url 'core:inicio' %}">
+                    Inicio
+                </a>
+
+                <a href="{% url 'solicitudes:coordinador_lista' %}">
+                    Solicitudes
+                </a>
+
+                <a href="{% url 'presentar_postulacion' %}">
+                    Voluntariado
+                </a>
+
+                <a href="{% url 'core:haz_tu_aporte' %}">
+                    Haz tu aporte
+                </a>
+
+            </div>
+
+        </div>
+
+
+        <div class="footer-columna">
+
+            <h4>
+                Comunidad
+            </h4>
+
+            <p>
+                Redes sociales oficiales
+            </p>
+
+            <div class="footer-redes">
+
+                <span>Instagram</span>
+                <span>Facebook</span>
+                <span>TikTok</span>
+                <span>YouTube</span>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <div class="footer-inferior">
+        © 2026 Fundación Sangre Verde · Sistema de Gestión
+    </div>
+
+</footer>
+
 </body>
 </html>
