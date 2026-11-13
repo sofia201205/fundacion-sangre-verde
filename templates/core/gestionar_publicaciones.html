@@ -196,6 +196,17 @@
                     {{ publicacion.get_estado_display }}
                 </span>
 
+                <p class="detalle">
+                    Revisión: <strong>{{ publicacion.get_estado_revision_display }}</strong>
+                </p>
+
+                {% if publicacion.fecha_revision %}
+                    <p class="detalle">
+                        Fecha de revisión:
+                        {{ publicacion.fecha_revision|date:"d/m/Y H:i" }}
+                    </p>
+                {% endif %}
+
                 <h3>{{ publicacion.titulo }}</h3>
 
                 <p>
@@ -215,6 +226,37 @@
                 </p>
 
                 <div class="acciones">
+
+                    {% if user.is_staff and publicacion.estado_revision == "pendiente" %}
+
+                        <form
+                            method="post"
+                            action="{% url 'core:aprobar_publicacion' publicacion.id %}"
+                        >
+                            {% csrf_token %}
+                            <button
+                                type="submit"
+                                style="background-color: #1f653f; color: white;"
+                            >
+                                Aprobar
+                            </button>
+                        </form>
+
+                        <form
+                            method="post"
+                            action="{% url 'core:rechazar_publicacion' publicacion.id %}"
+                            onsubmit="return confirm('¿Seguro que deseas rechazar esta publicación?');"
+                        >
+                            {% csrf_token %}
+                            <button
+                                type="submit"
+                                style="background-color: #b33131; color: white;"
+                            >
+                                Rechazar
+                            </button>
+                        </form>
+
+                    {% endif %}
 
                     <a
                         href="{% url 'core:editar_publicacion' publicacion.id %}"
