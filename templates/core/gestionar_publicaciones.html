@@ -1,326 +1,352 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Gestión de publicaciones - Fundación Sangre Verde</title>
+{% extends "base_sangre_verde.html" %}
 
-    <style>
-        :root {
-            --verde-principal: #1f653f;
-            --verde-secundario: #2f7d54;
-            --verde-claro: #edf5f0;
-            --dorado: #d8ad2f;
-            --blanco: #ffffff;
-            --texto: #222222;
-            --gris: #666666;
-        }
+{% block title %}Gestión de publicaciones | Fundación Sangre Verde{% endblock %}
 
-        * {
-            box-sizing: border-box;
-        }
-
-        body {
-            margin: 0;
-            font-family: Arial, sans-serif;
-            background-color: #f5f7f6;
-            color: var(--texto);
-        }
-
-        header {
-            background-color: var(--verde-principal);
-            color: var(--blanco);
-            text-align: center;
-            padding: 35px 20px;
-        }
-
-        header h1 {
-            margin: 0 0 10px;
-        }
-
-        .contenedor {
-            max-width: 1100px;
-            margin: 35px auto;
-            padding: 0 20px;
-        }
-
-        .encabezado {
-            background-color: var(--blanco);
-            padding: 25px;
-            border-radius: 10px;
-            border-left: 6px solid var(--verde-principal);
-            margin-bottom: 25px;
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
-        }
-
-        .encabezado h2 {
-            color: var(--verde-principal);
-            margin-top: 0;
-        }
-
-        .boton-crear {
-            display: inline-block;
-            background-color: var(--verde-principal);
-            color: var(--blanco);
-            text-decoration: none;
-            padding: 12px 20px;
-            border-radius: 6px;
-            font-weight: bold;
-            margin-top: 10px;
-        }
-
-        .boton-crear:hover {
-            background-color: var(--verde-secundario);
-        }
-
-        .publicacion {
-            background-color: var(--blanco);
-            padding: 22px;
-            border-radius: 10px;
-            margin-bottom: 20px;
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
-            border-top: 4px solid var(--verde-principal);
-        }
-
-        .publicacion h3 {
-            margin-top: 0;
-            color: var(--verde-principal);
-        }
-
-        .estado {
-            display: inline-block;
-            background-color: var(--verde-claro);
-            color: var(--verde-principal);
-            padding: 6px 10px;
-            border-radius: 15px;
-            font-weight: bold;
-            margin-bottom: 10px;
-        }
-
-        .detalle {
-            color: var(--gris);
-            margin: 7px 0;
-        }
-
-        .acciones {
-            margin-top: 18px;
-            display: flex;
-            gap: 10px;
-            flex-wrap: wrap;
-        }
-
-        .acciones a,
-        .acciones button {
-            padding: 9px 14px;
-            border-radius: 5px;
-            border: none;
-            cursor: pointer;
-            font-weight: bold;
-            text-decoration: none;
-            font-size: 14px;
-        }
-
-        .editar {
-            background-color: var(--dorado);
-            color: #222;
-        }
-
-        .archivar {
-            background-color: #777;
-            color: white;
-        }
-
-        .eliminar {
-            background-color: #b33131;
-            color: white;
-        }
-
-        .vacio {
-            background-color: var(--blanco);
-            text-align: center;
-            padding: 35px;
-            border-radius: 10px;
-            color: var(--gris);
-        }
-
-        .volver {
-            display: inline-block;
-            margin-top: 20px;
-            color: var(--verde-principal);
-            text-decoration: none;
-            font-weight: bold;
-        }
-
-        footer {
-            margin-top: 40px;
-            background-color: var(--verde-principal);
-            color: var(--blanco);
-            text-align: center;
-            padding: 20px;
-        }
-    </style>
-</head>
-
-<body>
-
-<header>
-    <h1>Fundación Sangre Verde</h1>
-    <p>Gestión de publicaciones institucionales</p>
-</header>
-
-<main class="contenedor">
-
-    <div class="encabezado">
-        <h2>Publicaciones institucionales</h2>
-
+{% block banner %}
+<section class="banner-seccion">
+    <div class="banner-contenido">
+        <h1>Gestión de publicaciones</h1>
         <p>
-            En esta sección se pueden crear, editar, programar,
-            archivar y eliminar publicaciones de la Fundación.
+            Crea, revisa y administra las publicaciones institucionales
+            de Fundación Sangre Verde.
         </p>
-
-        <a
-            href="{% url 'core:crear_publicacion' %}"
-            class="boton-crear"
-        >
-            Crear nueva publicación
-        </a>
     </div>
+</section>
+{% endblock %}
 
-    {% if publicaciones %}
+{% block extra_css %}
+<style>
+    .publicaciones-cabecera {
+        background: var(--blanco);
+        border: 1px solid var(--borde);
+        border-radius: 14px;
+        box-shadow: var(--sombra);
+        padding: 24px;
+        margin-bottom: 24px;
+    }
 
-        {% for publicacion in publicaciones %}
+    .publicaciones-cabecera h2 {
+        margin: 0 0 8px;
+        color: var(--verde-principal);
+    }
 
-            <div class="publicacion">
+    .publicaciones-cabecera p {
+        margin: 0 0 18px;
+        color: var(--texto-suave);
+        line-height: 1.6;
+    }
 
-                <span class="estado">
-                    {{ publicacion.get_estado_display }}
-                </span>
+    .btn-crear-publicacion {
+        display: inline-block;
+        padding: 10px 16px;
+        border-radius: 8px;
+        background: var(--verde-principal);
+        color: white;
+        text-decoration: none;
+        font-size: 0.9rem;
+        font-weight: 700;
+    }
 
-                <p class="detalle">
-                    Revisión: <strong>{{ publicacion.get_estado_revision_display }}</strong>
+    .btn-crear-publicacion:hover {
+        background: var(--verde-oscuro);
+    }
+
+    .publicacion-card {
+        background: var(--blanco);
+        border: 1px solid var(--borde);
+        border-top: 4px solid var(--verde-principal);
+        border-radius: 14px;
+        box-shadow: var(--sombra);
+        padding: 24px;
+        margin-bottom: 20px;
+    }
+
+    .publicacion-card h3 {
+        margin: 14px 0 10px;
+        color: var(--verde-principal);
+        font-size: 1.25rem;
+    }
+
+    .publicacion-card > p {
+        line-height: 1.6;
+    }
+
+    .estado-publicacion {
+        display: inline-block;
+        padding: 5px 10px;
+        border-radius: 20px;
+        background: var(--verde-suave);
+        color: var(--verde-principal);
+        font-size: 0.78rem;
+        font-weight: 700;
+    }
+
+    .detalle-publicacion {
+        margin: 7px 0;
+        color: var(--texto-suave);
+        font-size: 0.88rem;
+    }
+
+    .acciones-publicacion {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-top: 20px;
+    }
+
+    .acciones-publicacion form {
+        margin: 0;
+    }
+
+    .acciones-publicacion a,
+    .acciones-publicacion button {
+        display: inline-block;
+        border: none;
+        border-radius: 7px;
+        padding: 9px 13px;
+        text-decoration: none;
+        font-family: inherit;
+        font-size: 0.82rem;
+        font-weight: 700;
+        cursor: pointer;
+    }
+
+    .btn-aprobar {
+        background: var(--verde-principal);
+        color: white;
+    }
+
+    .btn-aprobar:hover {
+        background: var(--verde-oscuro);
+    }
+
+    .btn-rechazar,
+    .btn-eliminar {
+        background: #A83B35;
+        color: white;
+    }
+
+    .btn-rechazar:hover,
+    .btn-eliminar:hover {
+        background: #852D28;
+    }
+
+    .btn-editar {
+        background: var(--amarillo);
+        color: var(--verde-oscuro);
+    }
+
+    .btn-editar:hover {
+        background: var(--amarillo-hover);
+    }
+
+    .btn-archivar {
+        background: #707872;
+        color: white;
+    }
+
+    .btn-archivar:hover {
+        background: #565D58;
+    }
+
+    .sin-publicaciones {
+        background: var(--blanco);
+        border: 1px solid var(--borde);
+        border-radius: 14px;
+        box-shadow: var(--sombra);
+        padding: 45px 25px;
+        text-align: center;
+    }
+
+    .sin-publicaciones h2 {
+        margin: 0 0 10px;
+        color: var(--verde-principal);
+    }
+
+    .sin-publicaciones p {
+        margin: 0;
+        color: var(--texto-suave);
+    }
+
+    .volver-contenidos {
+        margin-top: 24px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<section class="publicaciones-cabecera">
+
+    <h2>Publicaciones institucionales</h2>
+
+    <p>
+        En esta sección puedes crear, editar, revisar,
+        archivar y eliminar publicaciones de la fundación.
+    </p>
+
+    <a
+        href="{% url 'core:crear_publicacion' %}"
+        class="btn-crear-publicacion"
+    >
+        Crear nueva publicación
+    </a>
+
+</section>
+
+{% if publicaciones %}
+
+    {% for publicacion in publicaciones %}
+
+        <article class="publicacion-card">
+
+            <span class="estado-publicacion">
+                {{ publicacion.get_estado_display }}
+            </span>
+
+            <p class="detalle-publicacion">
+                Revisión:
+                <strong>
+                    {{ publicacion.get_estado_revision_display }}
+                </strong>
+            </p>
+
+            {% if publicacion.fecha_revision %}
+
+                <p class="detalle-publicacion">
+                    Fecha de revisión:
+                    {{ publicacion.fecha_revision|date:"d/m/Y H:i" }}
                 </p>
 
-                {% if publicacion.fecha_revision %}
-                    <p class="detalle">
-                        Fecha de revisión:
-                        {{ publicacion.fecha_revision|date:"d/m/Y H:i" }}
-                    </p>
-                {% endif %}
+            {% endif %}
 
-                <h3>{{ publicacion.titulo }}</h3>
+            <h3>
+                {{ publicacion.titulo }}
+            </h3>
 
-                <p>
-                    {{ publicacion.contenido|truncatewords:35 }}
+            <p>
+                {{ publicacion.contenido|truncatewords:35 }}
+            </p>
+
+            {% if publicacion.fecha_publicacion %}
+
+                <p class="detalle-publicacion">
+                    Fecha de publicación:
+                    {{ publicacion.fecha_publicacion|date:"d/m/Y H:i" }}
                 </p>
 
-                {% if publicacion.fecha_publicacion %}
-                    <p class="detalle">
-                        Fecha de publicación:
-                        {{ publicacion.fecha_publicacion|date:"d/m/Y H:i" }}
-                    </p>
-                {% endif %}
+            {% endif %}
 
-                <p class="detalle">
-                    Creada:
-                    {{ publicacion.creada_en|date:"d/m/Y H:i" }}
-                </p>
+            <p class="detalle-publicacion">
+                Creada:
+                {{ publicacion.creada_en|date:"d/m/Y H:i" }}
+            </p>
 
-                <div class="acciones">
+            <div class="acciones-publicacion">
 
-                    {% if user.is_staff and publicacion.estado_revision == "pendiente" %}
-
-                        <form
-                            method="post"
-                            action="{% url 'core:aprobar_publicacion' publicacion.id %}"
-                        >
-                            {% csrf_token %}
-                            <button
-                                type="submit"
-                                style="background-color: #1f653f; color: white;"
-                            >
-                                Aprobar
-                            </button>
-                        </form>
-
-                        <form
-                            method="post"
-                            action="{% url 'core:rechazar_publicacion' publicacion.id %}"
-                            onsubmit="return confirm('¿Seguro que deseas rechazar esta publicación?');"
-                        >
-                            {% csrf_token %}
-                            <button
-                                type="submit"
-                                style="background-color: #b33131; color: white;"
-                            >
-                                Rechazar
-                            </button>
-                        </form>
-
-                    {% endif %}
-
-                    <a
-                        href="{% url 'core:editar_publicacion' publicacion.id %}"
-                        class="editar"
-                    >
-                        Editar
-                    </a>
-
-                    {% if publicacion.estado != "archivada" %}
-                        <form
-                            method="post"
-                            action="{% url 'core:archivar_publicacion' publicacion.id %}"
-                        >
-                            {% csrf_token %}
-                            <button
-                                type="submit"
-                                class="archivar"
-                            >
-                                Archivar
-                            </button>
-                        </form>
-                    {% endif %}
+                {% if user.is_staff and publicacion.estado_revision == "pendiente" %}
 
                     <form
                         method="post"
-                        action="{% url 'core:eliminar_publicacion' publicacion.id %}"
-                        onsubmit="return confirm('¿Seguro que deseas eliminar esta publicación?');"
+                        action="{% url 'core:aprobar_publicacion' publicacion.id %}"
                     >
                         {% csrf_token %}
+
                         <button
                             type="submit"
-                            class="eliminar"
+                            class="btn-aprobar"
                         >
-                            Eliminar
+                            Aprobar
                         </button>
                     </form>
 
-                </div>
+                    <form
+                        method="post"
+                        action="{% url 'core:rechazar_publicacion' publicacion.id %}"
+                        onsubmit="return confirm('¿Seguro que deseas rechazar esta publicación?');"
+                    >
+                        {% csrf_token %}
+
+                        <button
+                            type="submit"
+                            class="btn-rechazar"
+                        >
+                            Rechazar
+                        </button>
+                    </form>
+
+                {% endif %}
+
+                <a
+                    href="{% url 'core:editar_publicacion' publicacion.id %}"
+                    class="btn-editar"
+                >
+                    Editar
+                </a>
+
+                {% if publicacion.estado != "archivada" %}
+
+                    <form
+                        method="post"
+                        action="{% url 'core:archivar_publicacion' publicacion.id %}"
+                    >
+                        {% csrf_token %}
+
+                        <button
+                            type="submit"
+                            class="btn-archivar"
+                        >
+                            Archivar
+                        </button>
+                    </form>
+
+                {% endif %}
+
+                <form
+                    method="post"
+                    action="{% url 'core:eliminar_publicacion' publicacion.id %}"
+                    onsubmit="return confirm('¿Seguro que deseas eliminar esta publicación?');"
+                >
+                    {% csrf_token %}
+
+                    <button
+                        type="submit"
+                        class="btn-eliminar"
+                    >
+                        Eliminar
+                    </button>
+                </form>
 
             </div>
 
-        {% endfor %}
+        </article>
 
-    {% else %}
+    {% endfor %}
 
-        <div class="vacio">
-            <h3>No hay publicaciones registradas</h3>
-            <p>Presiona Crear nueva publicación para agregar la primera.</p>
-        </div>
+{% else %}
 
-    {% endif %}
+    <section class="sin-publicaciones">
+
+        <h2>No hay publicaciones registradas</h2>
+
+        <p>
+            Utiliza Crear nueva publicación para agregar la primera.
+        </p>
+
+    </section>
+
+{% endif %}
+
+<div class="volver-contenidos">
 
     <a
         href="{% url 'core:contenidos_publicos' %}"
-        class="volver"
+        class="btn-secundario"
     >
-        ← Volver a contenidos públicos
+        Volver a contenidos
     </a>
 
-</main>
+</div>
 
-<footer>
-    Fundación Sangre Verde · Gestión de contenido institucional
-</footer>
-
-</body>
-</html>
+{% endblock %}
