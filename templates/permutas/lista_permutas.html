@@ -1,0 +1,63 @@
+{% extends 'base_sangre_verde.html' %}
+
+{% block title %}Banco de Permutas - Fundación Sangre Verde{% endblock %}
+
+{% block banner %}
+<div class="banner-seccion">
+    <div class="banner-contenido" style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem;">
+        <div>
+            <h1>Banco de Permutas Institucionales</h1>
+            <p>Explora destinaciones disponibles y conecta con funcionarios compatibles en todo Chile.</p>
+        </div>
+        <a href="{% url 'crear_solicitud_permuta' %}" class="btn-olivo">+ Publicar solicitud de permuta →</a>
+    </div>
+</div>
+{% endblock %}
+
+{% block content %}
+{% if permutas_compatibles %}
+<div class="tarjeta" style="border-left: 5px solid var(--amarillo-acento); background-color: #FAFDF9;">
+    <h2 style="color: var(--verde-principal); margin-bottom: 0.4rem;">¡Coincidencias Compatibles Detectadas!</h2>
+    <p style="color: var(--texto-secundario); font-size: 0.92rem; margin-bottom: 1.2rem;">
+        Estos funcionarios buscan exactamente tu ciudad actual y ofrecen el destino que necesitas:
+    </p>
+    {% for comp in permutas_compatibles %}
+        <div style="background: #FFFFFF; border: 1px solid var(--borde-suave); padding: 1rem 1.2rem; border-radius: 8px; margin-bottom: 0.8rem;">
+            <strong style="color: var(--verde-principal); font-size: 1.05rem;">{{ comp.solicitante.get_full_name }}</strong> ({{ comp.grado }})<br>
+            <span style="font-size: 0.92rem;"><strong>Ruta recíproca:</strong> {{ comp.ciudad_origen }} ⇄ {{ comp.ciudad_destino }}</span><br>
+            <span style="font-size: 0.92rem; color: var(--verde-oliva);"><strong>Correo:</strong> {{ comp.solicitante.email }}</span>
+        </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+<div class="tarjeta">
+    <h2 style="color: var(--verde-principal); margin-bottom: 0.5rem;">Solicitudes de Permuta Disponibles</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>Ciudad Actual (Origen)</th>
+                <th>Ciudad Destino Deseada</th>
+                <th>Grado</th>
+                <th>Fecha de Publicación</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for p in permutas_aprobadas %}
+            <tr>
+                <td><strong>{{ p.ciudad_origen }}</strong></td>
+                <td>{{ p.ciudad_destino }}</td>
+                <td>{{ p.grado }}</td>
+                <td>{{ p.fecha_creacion|date:"d/m/Y" }}</td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="4" style="text-align: center; color: var(--texto-secundario); padding: 2rem;">
+                    Aún no hay solicitudes de permuta aprobadas en el banco.
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}
