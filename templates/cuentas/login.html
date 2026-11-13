@@ -5,7 +5,7 @@
 {% block contenido %}
 <div class="tarjeta">
     <h2>Iniciar sesión</h2>
-    <form method="post">
+    <form method="post" action="{% url 'cuentas:perfil' %}">
         {% csrf_token %}
         <label for="correo">Correo</label>
         <input type="email" id="correo" name="correo" required>

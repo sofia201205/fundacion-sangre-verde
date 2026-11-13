@@ -11,3 +11,6 @@ def registro(request):
 
 def perfil(request):
     return render(request, "cuentas/perfil.html")
+
+def editar_perfil(request):
+    return render(request, "cuentas/editar_perfil.html")

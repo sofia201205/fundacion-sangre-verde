@@ -1,0 +1,29 @@
+{% extends "cuentas/base_cuentas.html" %}
+
+{% block titulo %}Editar perfil{% endblock %}
+
+{% block contenido %}
+<div class="tarjeta">
+    <h2>Editar mis datos</h2>
+    <form method="post" action="{% url 'cuentas:perfil' %}">
+        {% csrf_token %}
+        <label for="nombres">Nombres</label>
+        <input type="text" id="nombres" name="nombres" value="Nombre de ejemplo" required>
+
+        <label for="apellidos">Apellidos</label>
+        <input type="text" id="apellidos" name="apellidos" value="Apellido de ejemplo" required>
+
+        <label for="ciudad_residencia">Ciudad de residencia</label>
+        <input type="text" id="ciudad_residencia" name="ciudad_residencia" value="Coquimbo" required>
+
+        <label for="correo">Correo</label>
+        <input type="email" id="correo" name="correo" value="correo@ejemplo.cl" required>
+
+        <label for="telefono">Teléfono</label>
+        <input type="text" id="telefono" name="telefono" value="+56912345678" required>
+
+        <button type="submit" class="boton">Guardar cambios</button>
+        <a class="enlace" href="{% url 'cuentas:perfil' %}">Cancelar</a>
+    </form>
+</div>
+{% endblock %}

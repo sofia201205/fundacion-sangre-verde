@@ -10,7 +10,7 @@
     <p><strong>Correo:</strong> correo@ejemplo.cl</p>
     <p><strong>Teléfono:</strong> +56912345678</p>
     <p><strong>Ciudad:</strong> Coquimbo</p>
-    <a class="boton" href="#">Editar datos</a>
+    <a class="boton" href="{% url 'cuentas:editar_perfil' %}">Editar datos</a>
     <p><a class="enlace" href="{% url 'cuentas:login' %}">Cerrar sesión</a></p>
 </div>
 {% endblock %}
