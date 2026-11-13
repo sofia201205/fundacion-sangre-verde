@@ -1,93 +1,137 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Mis notificaciones</title>
+{% extends "base_sangre_verde.html" %}
 
-    <style>
-        body {
-            margin: 0;
-            font-family: Arial, sans-serif;
-            background-color: #f4f7f5;
-            color: #24352d;
-        }
+{% block title %}Mis notificaciones | Fundación Sangre Verde{% endblock %}
 
-        header {
-            background-color: #1f653f;
-            color: white;
-            padding: 28px 40px;
-        }
+{% block banner %}
+<section class="banner-seccion">
+    <div class="banner-contenido">
+        <h1>Mis notificaciones</h1>
+        <p>
+            Revisa las notificaciones relacionadas con tus solicitudes.
+        </p>
+    </div>
+</section>
+{% endblock %}
 
-        main {
-            max-width: 1100px;
-            margin: 40px auto;
-            padding: 0 25px;
-        }
+{% block extra_css %}
+<style>
+    .notificaciones-contenedor {
+        max-width: 900px;
+        margin: 0 auto;
+    }
 
-        .notificacion {
-            background: white;
-            padding: 22px;
-            margin-bottom: 18px;
-            border-radius: 12px;
-            border-left: 5px solid #1f653f;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
-        }
+    .notificaciones-cabecera {
+        margin-bottom: 20px;
+    }
 
-        .vacio {
-            background: white;
-            padding: 30px;
-            border-radius: 12px;
-            text-align: center;
-        }
+    .notificaciones-cabecera h2 {
+        margin: 0 0 6px;
+        color: var(--verde-principal);
+    }
 
-        h1, h2 {
-            margin-top: 0;
-        }
-    </style>
-</head>
+    .notificaciones-cabecera p {
+        margin: 0;
+        color: var(--texto-suave);
+    }
 
-<body>
+    .notificacion-card {
+        background: var(--blanco);
+        border: 1px solid var(--borde);
+        border-left: 4px solid var(--verde-principal);
+        border-radius: 12px;
+        box-shadow: var(--sombra);
+        padding: 20px;
+        margin-bottom: 16px;
+    }
 
-<header>
-    <h1>Fundación Sangre Verde</h1>
-    <p>Mis notificaciones</p>
-</header>
+    .notificacion-card strong {
+        display: block;
+        margin-bottom: 8px;
+        color: var(--verde-principal);
+        font-size: 1rem;
+    }
 
-<main>
+    .notificacion-card p {
+        margin: 0 0 10px;
+        color: var(--texto);
+        line-height: 1.5;
+    }
 
-    <h2>Notificaciones de solicitudes</h2>
+    .fecha-notificacion {
+        color: var(--texto-suave);
+        font-size: 0.82rem;
+    }
+
+    .sin-notificaciones {
+        background: var(--blanco);
+        border: 1px solid var(--borde);
+        border-radius: 14px;
+        box-shadow: var(--sombra);
+        padding: 50px 25px;
+        text-align: center;
+    }
+
+    .sin-notificaciones h2 {
+        margin: 0 0 10px;
+        color: var(--verde-principal);
+    }
+
+    .sin-notificaciones p {
+        margin: 0;
+        color: var(--texto-suave);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="notificaciones-contenedor">
+
+    <div class="notificaciones-cabecera">
+        <h2>Notificaciones de solicitudes</h2>
+
+        <p>
+            Aquí aparecerán los avisos asociados a tus solicitudes.
+        </p>
+    </div>
 
     {% if notificaciones %}
 
         {% for notificacion in notificaciones %}
-            <div class="notificacion">
+
+            <article class="notificacion-card">
 
                 <strong>
-                    Solicitud {{ notificacion.solicitud_id }}
+                    Solicitud #{{ notificacion.solicitud_id }}
                 </strong>
 
                 <p>
                     Tienes una notificación relacionada con esta solicitud.
                 </p>
 
-                <small>
+                <span class="fecha-notificacion">
                     {{ notificacion.fecha_creacion|date:"d/m/Y H:i" }}
-                </small>
+                </span>
 
-            </div>
+            </article>
+
         {% endfor %}
 
     {% else %}
 
-        <div class="vacio">
-            <h3>No tienes notificaciones</h3>
-            <p>Cuando exista una nueva notificación aparecerá aquí.</p>
-        </div>
+        <section class="sin-notificaciones">
+
+            <h2>No tienes notificaciones</h2>
+
+            <p>
+                Cuando exista una nueva notificación,
+                aparecerá en esta sección.
+            </p>
+
+        </section>
 
     {% endif %}
 
-</main>
+</div>
 
-</body>
-</html>
+{% endblock %}
