@@ -78,7 +78,7 @@ class AsignacionProfesional(models.Model):
     estado_asignacion = models.CharField(max_length=50)
 
     def __str__(self):
-        return f"Asignación {self.id_asignacion}"
+        return f"Asignacion {self.id_asignacion}"
 
 
 class Atencion(models.Model):
@@ -113,7 +113,7 @@ class Atencion(models.Model):
         ]
 
     def __str__(self):
-        return f"Atención {self.id_atencion}"
+        return f"Atencion {self.id_atencion}"
 
 
 class VinculoProfesional(models.Model):
