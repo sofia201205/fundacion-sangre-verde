@@ -1,0 +1,46 @@
+{% extends 'base_sangre_verde.html' %}
+
+{% block title %}Aportante Mensual - Fundación Sangre Verde{% endblock %}
+
+{% block banner %}
+<div class="banner-seccion">
+    <div class="banner-contenido">
+        <h1>Suscripción de Aporte Mensual</h1>
+        <p>Apoyo, compromiso y bienestar: recibe un recordatorio mensual con los datos de transferencia de la Fundación.</p>
+    </div>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="tarjeta" style="max-width: 560px; margin: 0 auto;">
+    <h2 style="color: var(--verde-principal); margin-bottom: 0.5rem;">Datos del aportante</h2>
+    <p style="color: var(--texto-secundario); font-size: 0.9rem; margin-bottom: 1.5rem;">
+        Esta plataforma no procesa pagos en línea. Solo te enviaremos un correo recordatorio cada mes.
+    </p>
+
+    <form method="POST">
+        {% csrf_token %}
+        <div class="grupo-form">
+            <label>Nombres *</label>
+            <input type="text" name="nombres" placeholder="Ingresa tus nombres" required>
+        </div>
+        <div class="grupo-form">
+            <label>Apellidos *</label>
+            <input type="text" name="apellidos" placeholder="Ingresa tus apellidos" required>
+        </div>
+        <div class="grupo-form">
+            <label>Correo electrónico *</label>
+            <input type="email" name="correo" placeholder="Ej: correo@ejemplo.cl" required>
+        </div>
+        <div class="grupo-form" style="margin-top: 1rem;">
+            <label style="font-weight: normal; display: flex; gap: 0.5rem; align-items: flex-start; cursor: pointer;">
+                <input type="checkbox" name="acepta_datos" required style="margin-top: 3px;">
+                <span>Acepto el tratamiento de mis datos personales y la recepción de recordatorios mensuales.</span>
+            </label>
+        </div>
+        <button type="submit" class="btn-olivo" style="width: 100%; justify-content: center; padding: 0.75rem; margin-top: 0.5rem;">
+            Registrarme como aportante →
+        </button>
+    </form>
+</div>
+{% endblock %}
