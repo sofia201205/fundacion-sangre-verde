@@ -2,7 +2,7 @@ from django import forms
 
 from applications.voluntarios.models import Profesional
 
-from .models import AsignacionSolicitud, RevisionSolicitud, Solicitud
+from .models import AsignacionSolicitud, RevisionSolicitud, Solicitud, Beneficiario
 
 
 class AtencionForm(forms.ModelForm):
@@ -49,6 +49,13 @@ class EstadoSolicitudForm(forms.ModelForm):
         }
         widgets = {
             "estado": forms.Select(),
+            "resultado": forms.Select(),
+            "observaciones": forms.Textarea(
+                attrs={
+                    "rows": 4,
+                    "placeholder": "Escribe las observaciones de la revisión",
+                }
+            ),
         }
 
 

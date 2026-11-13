@@ -288,20 +288,20 @@
 <body>
     <header class="cabecera">
         <div class="cabecera-interior">
-            <span class="marca">Fundaci&oacute;n Sangre Verde</span>
-            <span class="panel">Gesti&oacute;n de solicitudes</span>
+            <span class="marca">Fundación Sangre Verde</span>
+            <span class="panel">Gestión de solicitudes</span>
         </div>
     </header>
 
     <main>
         <a class="volver"
            href="{% url 'solicitudes:coordinador_lista' %}">
-            &iquest; Volver al listado
+            ¿ Volver al listado
         </a>
 
         <div class="encabezado">
             <div>
-                <p class="etiqueta">Detalle de atenci&oacute;n</p>
+                <p class="etiqueta">Detalle de atención</p>
                 <h1>Solicitud {{ solicitud.pk }}</h1>
             </div>
 
@@ -311,7 +311,7 @@
         </div>
 
         <section class="tarjeta">
-            <h2>Informaci&oacute;n de la solicitud</h2>
+            <h2>Información de la solicitud</h2>
 
             <dl class="datos">
                 <div>
@@ -323,7 +323,7 @@
                     <dd>{{ solicitante }}</dd>
                 </div>
                 <div>
-                    <dt>&Aacute;rea de atenci&oacute;n</dt>
+                    <dt>Área de atención</dt>
                     <dd>{{ solicitud.area }}</dd>
                 </div>
                 <div>
@@ -358,8 +358,7 @@
                         <a class="descargar"
                            href="{% url 'solicitudes:documento_descargar' solicitud.pk documento.pk %}"
                            aria-label="Descargar {{ documento.nombre }}">
-                            Descargar &
-aacute;
+                            Descargar
                         </a>
                     </li>
                 {% empty %}
@@ -370,7 +369,7 @@ aacute;
             </ul>
         </section>
 <section class="tarjeta">
-    <h2>Resultado de la revisi&oacute;n</h2>
+    <h2>Resultado de la revisión</h2>
 
     {% if solicitud.revision %}
         <dl class="datos">
@@ -385,7 +384,7 @@ aacute;
                 <dd>{{ solicitud.revision.revisado_por }}</dd>
             </div>
             <div>
-                <dt>&Uacute;ltima actualizaci&oacute;n</dt>
+                <dt>Última actualización</dt>
                 <dd>
                     {{ solicitud.revision.fecha_actualizacion|date:"d/m/Y H:i" }}
                 </dd>
@@ -395,7 +394,7 @@ aacute;
         <h3>Observaciones</h3>
         <p class="texto">{{ solicitud.revision.observaciones|default:"Sin observaciones." }}</p>
     {% else %}
-        <p class="texto">Todav&iacute;a no se ha registrado una revisi&oacute;n.</p>
+        <p class="texto">Todavía no se ha registrado una revisión.</p>
     {% endif %}
 
     {% if perms.solicitudes.change_solicitud %}
@@ -403,9 +402,9 @@ aacute;
             <a class="descargar"
                href="{% url 'solicitudes:registrar_revision' solicitud.pk %}">
                 {% if solicitud.revision %}
-                    Editar revisi&oacute;n
+                    Editar revisión
                 {% else %}
-                    Registrar revisi&oacute;n
+                    Registrar revisión
                 {% endif %}
             </a>
         </p>
@@ -442,7 +441,7 @@ aacute;
             </p>
 
             <p class="texto">
-                <strong>&Aacute;rea:</strong>
+                <strong>Área:</strong>
                 {{ solicitud.asignacion.profesional.area }}
             </p>
 
@@ -452,12 +451,12 @@ aacute;
             </p>
 
             <p class="texto">
-                <strong>&Uacute;ltima actualizaci&oacute;n:</strong>
+                <strong>Última actualización:</strong>
                 {{ solicitud.asignacion.fecha_actualizacion|date:"d/m/Y H:i" }}
             </p>
         {% else %}
             <p class="texto">
-                Todav&iacute;a no se ha asignado un profesional.
+                Todavía no se ha asignado un profesional.
             </p>
         {% endif %}
 
@@ -485,7 +484,7 @@ aacute;
             el estado de la solicitud.
         </p>
 
-        <footer>Fundaci&oacute;n Sangre Verde &iacute; Gesti&oacute;n de solicitudes</footer>
+        <footer>Fundación Sangre Verde • Gestión de solicitudes</footer>
     </main>
 </body>
 </html>

@@ -1,14 +1,72 @@
-from django.conf import settings
 from django.db import models
 from django.db.models import Q
 
-from applications.usuarios.models import AreaAtencion, Usuario
+
+class Solicitud(models.Model):
+    class Estado(models.TextChoices):
+        RECIBIDA = "recibida", "Recibida"
+        REVISADA = "revisada", "Revisada"
+        APROBADA = "aprobada", "Aprobada"
+        RECHAZADA = "rechazada", "Rechazada"
+
+    solicitante = models.ForeignKey(
+        "usuarios.Usuario",
+        on_delete=models.PROTECT,
+        related_name="solicitudes",
+    )
+    area = models.ForeignKey(
+        "usuarios.AreaAtencion",
+        on_delete=models.PROTECT,
+        related_name="solicitudes",
+    )
+    beneficiario = models.CharField(max_length=200)
+    fecha_solicitud = models.DateTimeField(auto_now_add=True)
+    motivo = models.TextField()
+    antecedentes = models.TextField(blank=True)
+    estado = models.CharField(
+        max_length=20,
+        choices=Estado.choices,
+        default=Estado.RECIBIDA,
+    )
+
+    class Meta:
+        ordering = ["-fecha_solicitud"]
+
+    def __str__(self):
+        return f"Solicitud {self.pk} - {self.beneficiario}"
+
+
+def almacenamiento_documentos():
+    from django.conf import settings
+    from django.core.files.storage import FileSystemStorage
+
+    return FileSystemStorage(
+        location=settings.BASE_DIR / "documentos_privados"
+    )
+
+
+class DocumentoSolicitud(models.Model):
+    solicitud = models.ForeignKey(
+        Solicitud,
+        on_delete=models.CASCADE,
+        related_name="documentos",
+    )
+    nombre = models.CharField(max_length=200)
+    archivo = models.FileField(
+        storage=almacenamiento_documentos,
+        upload_to="solicitudes/%Y/%m/",
+        max_length=255,
+    )
+    fecha_subida = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return self.nombre
 
 
 class Beneficiario(models.Model):
     id_beneficiario = models.AutoField(primary_key=True)
     usuario = models.ForeignKey(
-        Usuario,
+        "usuarios.Usuario",
         on_delete=models.CASCADE,
         null=True,
         blank=True,
@@ -20,7 +78,7 @@ class Beneficiario(models.Model):
     tipo_beneficiario = models.CharField(max_length=50)
     vinculo_funcionario = models.CharField(max_length=100)
     funcionario_titular = models.ForeignKey(
-        Usuario,
+        "usuarios.Usuario",
         on_delete=models.CASCADE,
         null=True,
         blank=True,
@@ -34,7 +92,7 @@ class Beneficiario(models.Model):
 class SolicitudAtencion(models.Model):
     id_solicitud = models.AutoField(primary_key=True)
     solicitante = models.ForeignKey(
-        Usuario,
+        "usuarios.Usuario",
         on_delete=models.CASCADE,
         related_name="solicitudes_realizadas",
     )
@@ -44,7 +102,7 @@ class SolicitudAtencion(models.Model):
         related_name="solicitudes_atencion",
     )
     area = models.ForeignKey(
-        AreaAtencion,
+        "usuarios.AreaAtencion",
         on_delete=models.CASCADE,
         related_name="solicitudes_atencion",
     )
@@ -65,12 +123,12 @@ class AsignacionProfesional(models.Model):
         related_name="asignaciones",
     )
     profesional = models.ForeignKey(
-        Usuario,
+        "usuarios.Usuario",
         on_delete=models.CASCADE,
         related_name="asignaciones_recibidas",
     )
     asignador = models.ForeignKey(
-        Usuario,
+        "usuarios.Usuario",
         on_delete=models.CASCADE,
         related_name="asignaciones_realizadas",
     )
@@ -89,7 +147,7 @@ class Atencion(models.Model):
         related_name="atenciones",
     )
     profesional = models.ForeignKey(
-        Usuario,
+        "usuarios.Usuario",
         on_delete=models.CASCADE,
         related_name="atenciones_registradas",
     )
@@ -118,12 +176,12 @@ class Atencion(models.Model):
 
 class VinculoProfesional(models.Model):
     user = models.OneToOneField(
-        settings.AUTH_USER_MODEL,
+        "settings.AUTH_USER_MODEL",
         on_delete=models.CASCADE,
         related_name="vinculo_profesional",
     )
     usuario = models.OneToOneField(
-        Usuario,
+        "usuarios.Usuario",
         on_delete=models.CASCADE,
         related_name="vinculo_profesional",
     )
