@@ -1,448 +1,346 @@
+{% extends "base_sangre_verde.html" %}
 
-<!DOCTYPE html>
-<html lang="es">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+{% block title %}Evaluar postulación | Fundación Sangre Verde{% endblock %}
 
-    <title>Evaluar postulación | Fundación Sangre Verde</title>
+{% block banner %}
+<section class="banner-seccion">
+    <div class="banner-contenido">
+        <h1>Evaluación de postulación</h1>
+        <p>
+            Revisa los antecedentes del postulante y registra
+            el resultado de su evaluación.
+        </p>
+    </div>
+</section>
+{% endblock %}
 
-    <style>
-        * {
-            box-sizing: border-box;
-        }
+{% block extra_css %}
+<style>
+    .evaluacion-contenedor {
+        max-width: 950px;
+        margin: 0 auto;
+    }
 
-        body {
-            margin: 0;
-            padding: 40px 20px;
-            font-family: Arial, Helvetica, sans-serif;
-            background-color: #f4f6f2;
-            color: #263326;
-        }
+    .seccion-evaluacion {
+        background: var(--blanco);
+        border: 1px solid var(--borde);
+        border-radius: 14px;
+        box-shadow: var(--sombra);
+        padding: 24px;
+        margin-bottom: 22px;
+    }
 
-        .contenedor {
-            max-width: 950px;
-            margin: 0 auto;
-            background-color: #FFFFFF;
-            border-radius: 12px;
-            overflow: hidden;
-            box-shadow: 0 4px 18px rgba(0, 0, 0, 0.08);
-        }
+    .seccion-evaluacion h2 {
+        margin: 0 0 20px;
+        padding-bottom: 10px;
+        border-bottom: 2px solid var(--verde-suave);
+        color: var(--verde-principal);
+        font-size: 1.2rem;
+    }
 
-        .encabezado {
-            background-color: #0B5A0B;
-            color: #FFFFFF;
-            padding: 35px 40px;
-            border-bottom: 5px solid #FFD600;
-        }
+    .datos-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 15px;
+    }
 
-        .encabezado h1 {
-            margin: 0 0 12px;
-            font-size: 30px;
-        }
+    .dato {
+        background: #F7F9F6;
+        border: 1px solid var(--borde);
+        border-radius: 9px;
+        padding: 15px;
+        overflow-wrap: anywhere;
+    }
 
-        .encabezado p {
-            margin: 0;
-            font-size: 15px;
-            line-height: 1.6;
-        }
+    .dato strong {
+        display: block;
+        margin-bottom: 6px;
+        color: var(--verde-oliva);
+        font-size: 0.78rem;
+        text-transform: uppercase;
+        letter-spacing: 0.3px;
+    }
 
-        .contenido {
-            padding: 35px 40px;
-        }
+    .dato span {
+        color: var(--texto);
+        font-size: 0.95rem;
+    }
 
-        .seccion {
-            margin-bottom: 30px;
-        }
+    .texto-detalle {
+        background: #F7F9F6;
+        border: 1px solid var(--borde);
+        border-radius: 9px;
+        padding: 18px;
+        color: var(--texto);
+        line-height: 1.6;
+        white-space: pre-line;
+    }
 
-        .titulo-seccion {
-            color: #0B5A0B;
-            font-size: 21px;
-            margin: 0 0 20px;
-            padding-bottom: 10px;
-            border-bottom: 2px solid #536B39;
-        }
+    .lista-documentos {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+    }
 
+    .lista-documentos li {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 15px;
+        padding: 15px;
+        margin-bottom: 10px;
+        background: #F7F9F6;
+        border: 1px solid var(--borde);
+        border-radius: 9px;
+    }
+
+    .btn-documento {
+        display: inline-block;
+        padding: 8px 12px;
+        border-radius: 7px;
+        background: var(--verde-oliva);
+        color: white;
+        text-decoration: none;
+        font-size: 0.8rem;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    .btn-documento:hover {
+        background: var(--verde-principal);
+    }
+
+    .sin-documentos {
+        background: #FFF7D9;
+        border: 1px solid #E9D98A;
+        border-radius: 9px;
+        padding: 15px;
+        color: #765900;
+    }
+
+    .formulario-evaluacion form p {
+        margin: 0 0 18px;
+    }
+
+    .formulario-evaluacion label {
+        display: block;
+        margin-bottom: 6px;
+        color: var(--verde-oliva);
+        font-size: 0.82rem;
+        font-weight: 700;
+    }
+
+    .formulario-evaluacion select,
+    .formulario-evaluacion textarea,
+    .formulario-evaluacion input {
+        width: 100%;
+        padding: 10px 12px;
+        border: 1px solid var(--borde);
+        border-radius: 8px;
+        background: white;
+        color: var(--texto);
+        font-family: inherit;
+        font-size: 0.95rem;
+    }
+
+    .formulario-evaluacion textarea {
+        min-height: 110px;
+        resize: vertical;
+    }
+
+    .formulario-evaluacion select:focus,
+    .formulario-evaluacion textarea:focus,
+    .formulario-evaluacion input:focus {
+        outline: none;
+        border-color: var(--verde-oliva);
+        box-shadow: 0 0 0 3px rgba(102, 114, 67, 0.12);
+    }
+
+    .errorlist {
+        color: #A33232;
+        font-size: 0.85rem;
+    }
+
+    .acciones-evaluacion {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-top: 24px;
+    }
+
+    .btn-guardar {
+        border: none;
+        border-radius: 8px;
+        padding: 10px 16px;
+        background: var(--verde-principal);
+        color: white;
+        font-family: inherit;
+        font-size: 0.9rem;
+        font-weight: 700;
+        cursor: pointer;
+    }
+
+    .btn-guardar:hover {
+        background: var(--verde-oscuro);
+    }
+
+    @media (max-width: 700px) {
         .datos-grid {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 15px;
-        }
-
-        .dato {
-            background-color: #f4f6f2;
-            padding: 15px;
-            border-radius: 7px;
-            border-left: 4px solid #536B39;
-            overflow-wrap: anywhere;
-        }
-
-        .dato strong {
-            display: block;
-            color: #536B39;
-            font-size: 13px;
-            margin-bottom: 7px;
-        }
-
-        .dato span {
-            font-size: 14px;
-        }
-
-        .texto-detalle {
-            background-color: #f4f6f2;
-            border-radius: 7px;
-            padding: 18px;
-            line-height: 1.7;
-            font-size: 14px;
-            white-space: pre-line;
-        }
-
-        .lista-documentos {
-            list-style: none;
-            padding: 0;
-            margin: 0;
+            grid-template-columns: 1fr;
         }
 
         .lista-documentos li {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 15px;
-            padding: 15px;
-            margin-bottom: 12px;
-            background-color: #f4f6f2;
-            border-radius: 7px;
-            border: 1px solid #e0e7dc;
+            align-items: flex-start;
+            flex-direction: column;
         }
+    }
+</style>
+{% endblock %}
 
-        .boton-documento {
-            display: inline-block;
-            padding: 9px 13px;
-            background-color: #536B39;
-            color: #FFFFFF;
-            text-decoration: none;
-            border-radius: 5px;
-            font-size: 12px;
-            font-weight: bold;
-            white-space: nowrap;
-        }
+{% block content %}
 
-        .boton-documento:hover {
-            background-color: #0B5A0B;
-        }
+<div class="evaluacion-contenedor">
 
-        .sin-documentos {
-            padding: 18px;
-            background-color: #fff4cc;
-            border-radius: 7px;
-            color: #765900;
-            font-size: 14px;
-        }
+    <section class="seccion-evaluacion">
 
-        .formulario-evaluacion {
-            background-color: #f4f6f2;
-            padding: 22px;
-            border-radius: 8px;
-            border: 1px solid #e0e7dc;
-        }
+        <h2>Información del postulante</h2>
 
-        .formulario-evaluacion p {
-            margin-bottom: 20px;
-        }
+        <div class="datos-grid">
 
-        .formulario-evaluacion label {
-            display: block;
-            font-weight: bold;
-            font-size: 14px;
-            margin-bottom: 8px;
-            color: #263326;
-        }
+            <div class="dato">
+                <strong>Nombre completo</strong>
+                <span>
+                    {{ postulacion.nombres }}
+                    {{ postulacion.apellidos }}
+                </span>
+            </div>
 
-        .formulario-evaluacion select,
-        .formulario-evaluacion textarea {
-            width: 100%;
-            padding: 12px;
-            border: 1px solid #cbd3c5;
-            border-radius: 6px;
-            background-color: #FFFFFF;
-            font-family: Arial, sans-serif;
-            font-size: 14px;
-        }
+            <div class="dato">
+                <strong>RUT</strong>
+                <span>{{ postulacion.rut }}</span>
+            </div>
 
-        .formulario-evaluacion textarea {
-            min-height: 110px;
-            resize: vertical;
-        }
+            <div class="dato">
+                <strong>Correo electrónico</strong>
+                <span>{{ postulacion.correo }}</span>
+            </div>
 
-        .formulario-evaluacion select:focus,
-        .formulario-evaluacion textarea:focus {
-            outline: none;
-            border-color: #0B5A0B;
-            box-shadow: 0 0 0 3px rgba(11, 90, 11, 0.12);
-        }
+            <div class="dato">
+                <strong>Teléfono</strong>
+                <span>{{ postulacion.telefono }}</span>
+            </div>
 
-        .errorlist {
-            color: #b42318;
-            font-size: 13px;
-        }
+            <div class="dato">
+                <strong>Área de interés</strong>
+                <span>{{ postulacion.area_interes }}</span>
+            </div>
 
-        .botones {
-            display: flex;
-            gap: 12px;
-            margin-top: 25px;
-            flex-wrap: wrap;
-        }
+            <div class="dato">
+                <strong>Estado actual</strong>
+                <span>{{ postulacion.get_estado_display }}</span>
+            </div>
 
-        .boton-guardar {
-            padding: 13px 22px;
-            background-color: #0B5A0B;
-            color: #FFFFFF;
-            border: none;
-            border-radius: 6px;
-            font-size: 14px;
-            font-weight: bold;
-            cursor: pointer;
-            text-decoration: none;
-        }
+        </div>
 
-        .boton-guardar:hover {
-            background-color: #536B39;
-        }
+    </section>
 
-        .boton-volver {
-            padding: 13px 22px;
-            background-color: #FFFFFF;
-            color: #536B39;
-            border: 1px solid #536B39;
-            border-radius: 6px;
-            font-size: 14px;
-            font-weight: bold;
-            text-decoration: none;
-        }
+    <section class="seccion-evaluacion">
 
-        .boton-volver:hover {
-            background-color: #f4f6f2;
-        }
+        <h2>Antecedentes generales</h2>
 
-        .pie {
-            text-align: center;
-            padding: 18px;
-            background-color: #f4f6f2;
-            color: #536B39;
-            font-size: 12px;
-        }
+        <div class="texto-detalle">
+            {{ postulacion.antecedentes_generales|default:"Sin información registrada." }}
+        </div>
 
-        @media (max-width: 600px) {
-            body {
-                padding: 15px 10px;
-            }
+    </section>
 
-            .encabezado {
-                padding: 25px 20px;
-            }
+    <section class="seccion-evaluacion">
 
-            .encabezado h1 {
-                font-size: 23px;
-            }
+        <h2>Motivación para postular</h2>
 
-            .contenido {
-                padding: 25px 20px;
-            }
+        <div class="texto-detalle">
+            {{ postulacion.motivacion|default:"Sin información registrada." }}
+        </div>
 
-            .datos-grid {
-                grid-template-columns: 1fr;
-            }
+    </section>
 
-            .lista-documentos li {
-                align-items: flex-start;
-                flex-direction: column;
-            }
+    <section class="seccion-evaluacion">
 
-            .botones {
-                flex-direction: column;
-            }
+        <h2>Documentos adjuntos</h2>
 
-            .botones a,
-            .botones button {
-                width: 100%;
-                text-align: center;
-            }
-        }
-    </style>
-</head>
+        {% if postulacion.documentos.all %}
 
-<body>
+            <ul class="lista-documentos">
 
-    <div class="contenedor">
+                {% for documento in postulacion.documentos.all %}
 
-        <header class="encabezado">
-            <h1>Evaluación de postulación</h1>
+                    <li>
 
-            <p>
-                Fundación Sangre Verde
-                <br>
-                Revisa los antecedentes del postulante y registra
-                el resultado de su evaluación.
-            </p>
-        </header>
+                        <strong>
+                            {{ documento.get_tipo_documento_display }}
+                        </strong>
 
-        <main class="contenido">
+                        <a
+                            href="{% url 'ver_documento_postulacion' documento.id_documento_postulacion %}"
+                            class="btn-documento"
+                        >
+                            Consultar documento
+                        </a>
 
-            <section class="seccion">
+                    </li>
 
-                <h2 class="titulo-seccion">
-                    Información del postulante
-                </h2>
+                {% endfor %}
 
-                <div class="datos-grid">
+            </ul>
 
-                    <div class="dato">
-                        <strong>Nombre completo</strong>
-                        <span>
-                            {{ postulacion.nombres }}
-                            {{ postulacion.apellidos }}
-                        </span>
-                    </div>
+        {% else %}
 
-                    <div class="dato">
-                        <strong>RUT</strong>
-                        <span>{{ postulacion.rut }}</span>
-                    </div>
+            <div class="sin-documentos">
+                No hay documentos adjuntos para esta postulación.
+            </div>
 
-                    <div class="dato">
-                        <strong>Correo electrónico</strong>
-                        <span>{{ postulacion.correo }}</span>
-                    </div>
+        {% endif %}
 
-                    <div class="dato">
-                        <strong>Teléfono</strong>
-                        <span>{{ postulacion.telefono }}</span>
-                    </div>
+    </section>
 
-                    <div class="dato">
-                        <strong>Área de interés</strong>
-                        <span>{{ postulacion.area_interes }}</span>
-                    </div>
+    <section class="seccion-evaluacion">
 
-                    <div class="dato">
-                        <strong>Estado actual</strong>
-                        <span>{{ postulacion.get_estado_display }}</span>
-                    </div>
+        <h2>Registrar resultado de evaluación</h2>
+
+        <div class="formulario-evaluacion">
+
+            <form method="POST">
+
+                {% csrf_token %}
+
+                {{ form.non_field_errors }}
+
+                {{ form.as_p }}
+
+                <div class="acciones-evaluacion">
+
+                    <button
+                        type="submit"
+                        class="btn-guardar"
+                    >
+                        Guardar evaluación
+                    </button>
+
+                    <a
+                        href="{% url 'consultar_postulaciones' %}"
+                        class="btn-secundario"
+                    >
+                        Volver a las postulaciones
+                    </a>
 
                 </div>
 
-            </section>
+            </form>
 
-            <section class="seccion">
+        </div>
 
-                <h2 class="titulo-seccion">
-                    Antecedentes generales
-                </h2>
+    </section>
 
-                <div class="texto-detalle">
-                    {{ postulacion.antecedentes_generales|default:"Sin información registrada." }}
-                </div>
+</div>
 
-            </section>
-
-            <section class="seccion">
-
-                <h2 class="titulo-seccion">
-                    Motivación para postular
-                </h2>
-
-                <div class="texto-detalle">
-                    {{ postulacion.motivacion|default:"Sin información registrada." }}
-                </div>
-
-            </section>
-
-            <section class="seccion">
-
-                <h2 class="titulo-seccion">
-                    Documentos adjuntos
-                </h2>
-
-                {% if postulacion.documentos.all %}
-
-                    <ul class="lista-documentos">
-
-                        {% for documento in postulacion.documentos.all %}
-
-                            <li>
-                                <strong>
-                                    {{ documento.get_tipo_documento_display }}
-                                </strong>
-
-                                <a
-                                    class="boton-documento"
-                                    href="{% url 'ver_documento_postulacion' documento.id_documento_postulacion %}"
-                                >
-                                    Consultar documento
-                                </a>
-                            </li>
-
-                        {% endfor %}
-
-                    </ul>
-
-                {% else %}
-
-                    <div class="sin-documentos">
-                        No hay documentos adjuntos para esta postulación.
-                    </div>
-
-                {% endif %}
-
-            </section>
-
-            <section class="seccion">
-
-                <h2 class="titulo-seccion">
-                    Registrar resultado de evaluación
-                </h2>
-
-                <div class="formulario-evaluacion">
-
-                    <form method="POST">
-
-                        {% csrf_token %}
-
-                        {{ form.non_field_errors }}
-
-                        {{ form.as_p }}
-
-                        <div class="botones">
-
-                            <button
-                                type="submit"
-                                class="boton-guardar"
-                            >
-                                Guardar evaluación
-                            </button>
-
-                            <a
-                                class="boton-volver"
-                                href="{% url 'consultar_postulaciones' %}"
-                            >
-                                Volver a las postulaciones
-                            </a>
-
-                        </div>
-
-                    </form>
-
-                </div>
-
-            </section>
-
-        </main>
-
-        <footer class="pie">
-            Fundación Sangre Verde
-        </footer>
-
-    </div>
-
-</body>
-</html>
+{% endblock %}
