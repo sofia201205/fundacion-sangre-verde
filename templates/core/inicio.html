@@ -1,0 +1,102 @@
+{% extends "base_sangre_verde.html" %}
+
+{% block title %}Inicio | Fundación Sangre Verde{% endblock %}
+
+{% block extra_css %}
+<style>
+    .hero {
+        background: linear-gradient(135deg, #0B5A0B, #536B39);
+        color: white;
+        padding: 55px 45px;
+        border-radius: 18px;
+        margin-bottom: 35px;
+    }
+
+    .hero h1 {
+        font-size: 2.4rem;
+        margin-bottom: 12px;
+    }
+
+    .hero p {
+        max-width: 700px;
+        line-height: 1.7;
+    }
+
+    .modulos {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 20px;
+    }
+
+    .modulo {
+        background: white;
+        padding: 25px;
+        border-radius: 14px;
+        border-top: 5px solid var(--verde-principal);
+        text-decoration: none;
+        color: var(--texto-oscuro);
+        box-shadow: 0 4px 14px rgba(0,0,0,0.06);
+    }
+
+    .modulo:hover {
+        transform: translateY(-3px);
+    }
+
+    .modulo h3 {
+        color: var(--verde-principal);
+        margin-bottom: 8px;
+    }
+
+    @media (max-width: 800px) {
+        .modulos {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<section class="hero">
+    <h1>Fundación Sangre Verde</h1>
+    <p>
+        Plataforma de apoyo y gestión para Carabineros y sus familias.
+        Accede desde aquí a los principales servicios de la Fundación.
+    </p>
+</section>
+
+<div class="modulos">
+
+    <a href="{% url 'solicitudes:coordinador_lista' %}" class="modulo">
+        <h3>📋 Solicitudes</h3>
+        <p>Gestión y seguimiento de solicitudes de atención.</p>
+    </a>
+
+    <a href="{% url 'presentar_postulacion' %}" class="modulo">
+        <h3>🤝 Voluntariado</h3>
+        <p>Postulación y consulta de voluntarios.</p>
+    </a>
+
+    <a href="{% url 'registrar_aportante_mensual' %}" class="modulo">
+        <h3>💛 Donaciones</h3>
+        <p>Aportes y colaboración con la Fundación.</p>
+    </a>
+
+    <a href="{% url 'lista_permutas' %}" class="modulo">
+        <h3>🔄 Permutas</h3>
+        <p>Consulta y gestión del banco de permutas.</p>
+    </a>
+
+    <a href="{% url 'core:contenidos_publicos' %}" class="modulo">
+        <h3>📢 Contenidos</h3>
+        <p>Noticias y publicaciones institucionales.</p>
+    </a>
+
+    <a href="{% url 'usuarios:lista_usuarios' %}" class="modulo">
+        <h3>👥 Usuarios</h3>
+        <p>Administración de usuarios y roles.</p>
+    </a>
+
+</div>
+
+{% endblock %}
