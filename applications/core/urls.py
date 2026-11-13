@@ -13,4 +13,6 @@ urlpatterns = [
     path("publicaciones/<int:publicacion_id>/editar/", views.editar_publicacion, name="editar_publicacion"),
     path("publicaciones/<int:publicacion_id>/archivar/", views.archivar_publicacion, name="archivar_publicacion"),
     path("publicaciones/<int:publicacion_id>/eliminar/", views.eliminar_publicacion, name="eliminar_publicacion"),
+    path("publicaciones/<int:publicacion_id>/aprobar/", views.aprobar_publicacion, name="aprobar_publicacion"),
+    path("publicaciones/<int:publicacion_id>/rechazar/", views.rechazar_publicacion, name="rechazar_publicacion"),
 ]
