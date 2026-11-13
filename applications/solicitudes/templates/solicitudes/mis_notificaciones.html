@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mis notificaciones</title>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background-color: #f4f7f5;
+            color: #24352d;
+        }
+
+        header {
+            background-color: #1f653f;
+            color: white;
+            padding: 28px 40px;
+        }
+
+        main {
+            max-width: 1100px;
+            margin: 40px auto;
+            padding: 0 25px;
+        }
+
+        .notificacion {
+            background: white;
+            padding: 22px;
+            margin-bottom: 18px;
+            border-radius: 12px;
+            border-left: 5px solid #1f653f;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+
+        .vacio {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            text-align: center;
+        }
+
+        h1, h2 {
+            margin-top: 0;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>Fundación Sangre Verde</h1>
+    <p>Mis notificaciones</p>
+</header>
+
+<main>
+
+    <h2>Notificaciones de solicitudes</h2>
+
+    {% if notificaciones %}
+
+        {% for notificacion in notificaciones %}
+            <div class="notificacion">
+
+                <strong>
+                    Solicitud {{ notificacion.solicitud_id }}
+                </strong>
+
+                <p>
+                    Tienes una notificación relacionada con esta solicitud.
+                </p>
+
+                <small>
+                    {{ notificacion.fecha_creacion|date:"d/m/Y H:i" }}
+                </small>
+
+            </div>
+        {% endfor %}
+
+    {% else %}
+
+        <div class="vacio">
+            <h3>No tienes notificaciones</h3>
+            <p>Cuando exista una nueva notificación aparecerá aquí.</p>
+        </div>
+
+    {% endif %}
+
+</main>
+
+</body>
+</html>

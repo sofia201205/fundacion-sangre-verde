@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.db import models
 from django.db.models import Q
 
@@ -176,7 +177,7 @@ class Atencion(models.Model):
 
 class VinculoProfesional(models.Model):
     user = models.OneToOneField(
-        "settings.AUTH_USER_MODEL",
+        settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,
         related_name="vinculo_profesional",
     )
@@ -188,3 +189,68 @@ class VinculoProfesional(models.Model):
 
     def __str__(self):
         return f"{self.user} - {self.usuario}"
+
+
+class AsignacionSolicitud(models.Model):
+    solicitud = models.OneToOneField(
+        Solicitud,
+        on_delete=models.CASCADE,
+        related_name="asignacion",
+    )
+    profesional = models.ForeignKey(
+        "voluntarios.Profesional",
+        on_delete=models.PROTECT,
+        related_name="asignaciones",
+    )
+    asignado_por = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        related_name="asignaciones_realizadas",
+    )
+    fecha_asignacion = models.DateTimeField(auto_now_add=True)
+    fecha_actualizacion = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return f"Solicitud {self.solicitud_id} asignada a {self.profesional}"
+
+
+class RevisionSolicitud(models.Model):
+    solicitud = models.OneToOneField(
+        Solicitud,
+        on_delete=models.CASCADE,
+        related_name="revision",
+    )
+    resultado = models.CharField(
+        max_length=20,
+        choices=[("aprobada", "Aprobada"), ("rechazada", "Rechazada")],
+    )
+    observaciones = models.TextField(blank=True)
+    fecha_evaluacion = models.DateTimeField(auto_now_add=True)
+    revisado_por = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        related_name="solicitudes_revision_evaluador",
+    )
+
+    def __str__(self):
+        return f"Notificación de solicitud {self.solicitud_id}"
+
+class NotificacionSolicitud(models.Model):
+    solicitud = models.OneToOneField(
+        Solicitud,
+        on_delete=models.CASCADE,
+        related_name='notificacion',
+    )
+    destinatario = models.ForeignKey(
+        'usuarios.Usuario',
+        on_delete=models.PROTECT,
+        related_name='notificaciones_solicitud',
+    )
+    fecha_creacion = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        verbose_name = 'Notificación de solicitud'
+        verbose_name_plural = 'Notificaciones de solicitud'
+
+    def __str__(self):
+        return f'Notificación de solicitud {self.solicitud_id}'
