@@ -2,6 +2,9 @@ from django.shortcuts import render, redirect, get_object_or_404
 
 from .models import InformacionInstitucional, Publicacion
 from .forms import InformacionInstitucionalForm, PublicacionForm
+from django.utils import timezone
+from django.contrib.admin.views.decorators import staff_member_required
+from django.views.decorators.http import require_POST
 
 
 def informacion_institucional(request):
@@ -63,7 +66,13 @@ def crear_publicacion(request):
         form = PublicacionForm(request.POST)
 
         if form.is_valid():
-            form.save()
+            publicacion = form.save(commit=False)
+            publicacion.estado_revision = "pendiente"
+
+            if publicacion.estado in ["publicada", "programada"]:
+                publicacion.estado = "borrador"
+
+            publicacion.save()
             return redirect("core:gestionar_publicaciones")
     else:
         form = PublicacionForm()
@@ -91,7 +100,14 @@ def editar_publicacion(request, publicacion_id):
         )
 
         if form.is_valid():
-            form.save()
+            publicacion = form.save(commit=False)
+            publicacion.estado_revision = "pendiente"
+            publicacion.fecha_revision = None
+
+            if publicacion.estado in ["publicada", "programada"]:
+                publicacion.estado = "borrador"
+
+            publicacion.save()
             return redirect("core:gestionar_publicaciones")
     else:
         form = PublicacionForm(instance=publicacion)
@@ -105,6 +121,41 @@ def editar_publicacion(request, publicacion_id):
         },
     )
 
+@staff_member_required
+@require_POST
+def aprobar_publicacion(request, publicacion_id):
+    publicacion = get_object_or_404(
+        Publicacion,
+        id=publicacion_id,
+    )
+
+    publicacion.estado_revision = "aprobada"
+    publicacion.fecha_revision = timezone.now()
+
+    if publicacion.fecha_publicacion and publicacion.fecha_publicacion > timezone.now():
+        publicacion.estado = "programada"
+    else:
+        publicacion.estado = "publicada"
+
+    publicacion.save()
+
+    return redirect("core:gestionar_publicaciones")
+
+
+@staff_member_required
+@require_POST
+def rechazar_publicacion(request, publicacion_id):
+    publicacion = get_object_or_404(
+        Publicacion,
+        id=publicacion_id,
+    )
+
+    publicacion.estado_revision = "rechazada"
+    publicacion.fecha_revision = timezone.now()
+    publicacion.estado = "borrador"
+    publicacion.save()
+
+    return redirect("core:gestionar_publicaciones")
 
 def archivar_publicacion(request, publicacion_id):
     publicacion = get_object_or_404(
