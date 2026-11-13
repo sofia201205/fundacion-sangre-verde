@@ -48,3 +48,7 @@ def editar_informacion_institucional(request):
 
 def contenidos_publicos(request):
     return render(request, "core/contenidos_publicos.html")
+
+
+def haz_tu_aporte(request):
+    return render(request, "core/haz_tu_aporte.html")
