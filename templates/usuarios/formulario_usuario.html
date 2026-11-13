@@ -1,22 +1,117 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{ titulo }}</title>
-</head>
-<body>
+{% extends "base_sangre_verde.html" %}
 
-    <h1>{{ titulo }}</h1>
+{% block title %}{{ titulo }} | Fundación Sangre Verde{% endblock %}
 
-    <form method="post">
-        {% csrf_token %}
+{% block banner %}
+<section class="banner-seccion">
+    <div class="banner-contenido">
+        <h1>{{ titulo }}</h1>
+        <p>Completa los datos requeridos para gestionar la cuenta de usuario.</p>
+    </div>
+</section>
+{% endblock %}
 
-        {{ form.as_p }}
+{% block extra_css %}
+<style>
+    .usuario-form-contenedor {
+        max-width: 760px;
+        margin: 0 auto;
+    }
 
-        <button type="submit">Guardar</button>
-        <a href="{% url 'usuarios:lista_usuarios' %}">Cancelar</a>
-    </form>
+    .usuario-form-card {
+        background: var(--blanco);
+        border: 1px solid var(--borde);
+        border-radius: 14px;
+        padding: 30px;
+        box-shadow: var(--sombra);
+    }
 
-</body>
-</html>
+    .usuario-form-card form p {
+        margin-bottom: 18px;
+    }
+
+    .usuario-form-card label {
+        display: block;
+        margin-bottom: 6px;
+        font-weight: 700;
+        color: var(--verde-oscuro);
+    }
+
+    .usuario-form-card input,
+    .usuario-form-card select,
+    .usuario-form-card textarea {
+        width: 100%;
+    }
+
+    .usuario-form-card .helptext {
+        display: block;
+        margin-top: 5px;
+        color: var(--texto-suave);
+        font-size: 0.82rem;
+    }
+
+    .usuario-form-card ul.errorlist {
+        margin: 6px 0 10px 20px;
+        color: #A73434;
+    }
+
+    .acciones-formulario {
+        display: flex;
+        gap: 12px;
+        margin-top: 25px;
+        flex-wrap: wrap;
+    }
+
+    .btn-guardar {
+        border: none;
+        background: var(--verde-principal);
+        color: white;
+        padding: 11px 20px;
+        border-radius: 8px;
+        font-weight: 800;
+        cursor: pointer;
+    }
+
+    .btn-guardar:hover {
+        background: var(--verde-oscuro);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="usuario-form-contenedor">
+
+    <section class="usuario-form-card">
+
+        <form method="post">
+
+            {% csrf_token %}
+
+            {{ form.as_p }}
+
+            <div class="acciones-formulario">
+
+                <button
+                    type="submit"
+                    class="btn-guardar"
+                >
+                    Guardar
+                </button>
+
+                <a
+                    href="{% url 'usuarios:lista_usuarios' %}"
+                    class="btn-secundario"
+                >
+                    Cancelar
+                </a>
+
+            </div>
+
+        </form>
+
+    </section>
+
+</div>
+
+{% endblock %}
