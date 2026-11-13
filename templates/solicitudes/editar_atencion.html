@@ -1,184 +1,173 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Editar atención - Fundación Sangre Verde</title>
-    <style>
-        :root {
-            --verde-oscuro: #0B5A0B;
-            --verde-oliva: #536B39;
-            --amarillo: #FFD600;
-            --blanco: #ffffff;
-            --fondo: #f4f7f4;
-            --texto: #243024;
-            --borde: #e2e8e2;
-        }
+{% extends "base_sangre_verde.html" %}
 
-        * { box-sizing: border-box; }
+{% block title %}Editar atención | Fundación Sangre Verde{% endblock %}
 
-        body {
-            margin: 0;
-            font-family: "Segoe UI", Arial, sans-serif;
-            background-color: var(--fondo);
-            color: var(--texto);
-            line-height: 1.5;
-        }
+{% block banner %}
+<section class="banner-seccion">
+    <div class="banner-contenido">
+        <h1>Editar atención</h1>
+        <p>
+            Modifica los datos de la atención registrada para la solicitud seleccionada.
+        </p>
+    </div>
+</section>
+{% endblock %}
 
-        header {
-            background: linear-gradient(135deg, var(--verde-oscuro), var(--verde-oliva));
-            color: var(--blanco);
-            padding: 28px 20px;
-            border-bottom: 4px solid var(--amarillo);
-        }
+{% block extra_css %}
+<style>
+    .atencion-card {
+        max-width: 760px;
+        margin: 0 auto;
+        background: var(--blanco);
+        border: 1px solid var(--borde);
+        border-radius: 14px;
+        box-shadow: var(--sombra);
+        overflow: hidden;
+    }
 
-        .header-inner { max-width: 1100px; margin: 0 auto; }
+    .atencion-cabecera {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+        flex-wrap: wrap;
+        padding: 20px 24px;
+        border-bottom: 1px solid var(--borde);
+    }
 
-        .brand {
-            font-size: 14px;
-            letter-spacing: 1px;
-            text-transform: uppercase;
-            opacity: 0.95;
-            margin-bottom: 6px;
-        }
+    .atencion-cabecera h2 {
+        margin: 0;
+        color: var(--verde-principal);
+        font-size: 1.2rem;
+    }
 
-        header h1 { margin: 0 0 8px; font-size: 32px; font-weight: 700; }
-        header p { margin: 0; max-width: 720px; font-size: 16px; opacity: 0.95; }
+    .numero-solicitud {
+        display: inline-block;
+        background: var(--verde-principal);
+        color: white;
+        padding: 6px 12px;
+        border-radius: 20px;
+        font-size: 0.82rem;
+        font-weight: 700;
+    }
 
-        main { max-width: 760px; margin: 30px auto; padding: 0 20px 40px; }
+    .atencion-contenido {
+        padding: 24px;
+    }
 
-        .card {
-            background-color: var(--blanco);
-            border: 1px solid var(--borde);
-            border-radius: 14px;
-            box-shadow: 0 8px 24px rgba(11, 90, 11, 0.08);
-            overflow: hidden;
-        }
+    .atencion-contenido form p {
+        margin: 0 0 18px;
+    }
 
-        .card-header {
-            padding: 18px 22px;
-            border-bottom: 1px solid var(--borde);
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 12px;
-            flex-wrap: wrap;
-        }
+    .atencion-contenido label {
+        display: block;
+        margin-bottom: 6px;
+        color: var(--verde-oliva);
+        font-size: 0.82rem;
+        font-weight: 700;
+    }
 
-        .card-header h2 { margin: 0; font-size: 18px; color: var(--verde-oscuro); }
+    .atencion-contenido input,
+    .atencion-contenido select,
+    .atencion-contenido textarea {
+        width: 100%;
+        padding: 10px 12px;
+        border: 1px solid var(--borde);
+        border-radius: 8px;
+        background: white;
+        color: var(--texto);
+        font-family: inherit;
+        font-size: 0.95rem;
+    }
 
-        .id-pill {
-            display: inline-block;
-            background-color: var(--verde-oscuro);
-            color: var(--blanco);
-            padding: 4px 10px;
-            border-radius: 999px;
-            font-weight: 600;
-            font-size: 13px;
-        }
+    .atencion-contenido input:focus,
+    .atencion-contenido select:focus,
+    .atencion-contenido textarea:focus {
+        outline: none;
+        border-color: var(--verde-oliva);
+        box-shadow: 0 0 0 3px rgba(102, 114, 67, 0.12);
+    }
 
-        .card-body { padding: 22px; }
+    .atencion-contenido .helptext {
+        display: block;
+        margin-top: 5px;
+        color: var(--texto-suave);
+        font-size: 0.78rem;
+    }
 
-        form p { margin: 0 0 16px; }
+    .atencion-contenido .errorlist {
+        margin: 6px 0;
+        padding-left: 18px;
+        color: #A33232;
+        font-size: 0.85rem;
+    }
 
-        label {
-            display: block;
-            font-size: 13px;
-            text-transform: uppercase;
-            letter-spacing: 0.4px;
-            color: var(--verde-oliva);
-            margin-bottom: 6px;
-            font-weight: 600;
-        }
+    .acciones-atencion {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-top: 24px;
+    }
 
-        input[type="text"],
-        input[type="date"],
-        input[type="time"],
-        select {
-            width: 100%;
-            padding: 10px 12px;
-            border: 1px solid var(--borde);
-            border-radius: 8px;
-            font-size: 15px;
-            font-family: inherit;
-            color: var(--texto);
-            background-color: #fff;
-        }
+    .btn-guardar {
+        border: none;
+        border-radius: 8px;
+        padding: 10px 16px;
+        background: var(--verde-principal);
+        color: white;
+        font-family: inherit;
+        font-size: 0.9rem;
+        font-weight: 700;
+        cursor: pointer;
+    }
 
-        input:focus, select:focus {
-            outline: none;
-            border-color: var(--verde-oliva);
-            box-shadow: 0 0 0 3px rgba(83, 107, 57, 0.15);
-        }
+    .btn-guardar:hover {
+        background: var(--verde-oscuro);
+    }
+</style>
+{% endblock %}
 
-        .helptext { display: block; font-size: 13px; color: var(--verde-oliva); margin-top: 4px; }
-        .errorlist { margin: 6px 0 0; padding-left: 18px; color: #a11; font-size: 14px; }
+{% block content %}
 
-        .acciones {
-            margin-top: 22px;
-            display: flex;
-            gap: 10px;
-            flex-wrap: wrap;
-        }
+<section class="atencion-card">
 
-        .btn {
-            display: inline-block;
-            background-color: var(--verde-oscuro);
-            color: var(--blanco);
-            text-decoration: none;
-            padding: 10px 16px;
-            border-radius: 8px;
-            font-size: 14px;
-            font-weight: 600;
-            border: none;
-            cursor: pointer;
-            transition: background-color 0.2s ease;
-        }
+    <div class="atencion-cabecera">
 
-        .btn:hover { background-color: var(--verde-oliva); }
+        <h2>Atención registrada</h2>
 
-        .btn-secundario {
-            background-color: #eef5ee;
-            color: var(--verde-oscuro);
-            border: 1px solid var(--borde);
-        }
+        <span class="numero-solicitud">
+            Solicitud #{{ solicitud.id }}
+        </span>
 
-        .btn-secundario:hover { background-color: #e2ede2; }
+    </div>
 
-        @media (max-width: 768px) {
-            header h1 { font-size: 26px; }
-            main { margin-top: 20px; padding: 0 14px 28px; }
-        }
-    </style>
-</head>
-<body>
+    <div class="atencion-contenido">
 
-    <header>
-        <div class="header-inner">
-            <div class="brand">Fundación Sangre Verde</div>
-            <h1>Editar atención</h1>
-            <p>Modifica la fecha, hora y tipo de atención registrada para la solicitud seleccionada.</p>
-        </div>
-    </header>
+        <form method="post">
 
-    <main>
-        <section class="card">
-            <div class="card-header">
-                <h2>Atención registrada</h2>
-                <span class="id-pill">Solicitud #{{ solicitud.id_solicitud }}</span>
+            {% csrf_token %}
+
+            {{ form.as_p }}
+
+            <div class="acciones-atencion">
+
+                <button type="submit" class="btn-guardar">
+                    Guardar cambios
+                </button>
+
+                <a
+                    href="{% url 'solicitudes:historial_atenciones' %}"
+                    class="btn-secundario"
+                >
+                    Cancelar
+                </a>
+
             </div>
-            <div class="card-body">
-                <form method="post">
-                    {% csrf_token %}
-                    {{ form.as_p }}
-                    <div class="acciones">
-                        <button type="submit" class="btn">Guardar cambios</button>
-                        <a class="btn btn-secundario" href="{% url 'solicitudes:historial_atenciones' %}">Cancelar</a>
-                    </div>
-                </form>
-            </div>
-        </section>
-    </main>
 
-</body>
-</html>
+        </form>
+
+    </div>
+
+</section>
+
+{% endblock %}
