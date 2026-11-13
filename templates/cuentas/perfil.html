@@ -1,0 +1,16 @@
+{% extends "cuentas/base_cuentas.html" %}
+
+{% block titulo %}Mi perfil{% endblock %}
+
+{% block contenido %}
+<div class="tarjeta">
+    <h2>Mi perfil</h2>
+    <p><strong>Nombre:</strong> Nombre de ejemplo</p>
+    <p><strong>RUT:</strong> 12345678-9</p>
+    <p><strong>Correo:</strong> correo@ejemplo.cl</p>
+    <p><strong>Teléfono:</strong> +56912345678</p>
+    <p><strong>Ciudad:</strong> Coquimbo</p>
+    <a class="boton" href="#">Editar datos</a>
+    <p><a class="enlace" href="{% url 'cuentas:login' %}">Cerrar sesión</a></p>
+</div>
+{% endblock %}
