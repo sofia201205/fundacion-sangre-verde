@@ -1,0 +1,98 @@
+
+{% extends 'base_sangre_verde.html' %}
+
+{% block title %}Solicitud de Atención - Fundación Sangre Verde{% endblock %}
+
+{% block banner %}
+<div class="banner-seccion">
+    <div class="banner-contenido">
+        <h1>Solicitud de atención</h1>
+        <p>Estamos aquí para apoyarte. Completa el siguiente formulario para solicitar atención de la Fundación.</p>
+    </div>
+</div>
+{% endblock %}
+
+{% block content %}
+
+<div class="tarjeta" style="max-width: 750px; margin: 2rem auto;">
+
+    <h2 style="color: var(--verde-principal); margin-bottom: 0.5rem;">
+        Datos de la solicitud
+    </h2>
+
+    <p style="color: var(--texto-secundario); margin-bottom: 1.5rem;">
+        Completa los campos para que podamos conocer tu necesidad y brindarte la orientación correspondiente.
+    </p>
+
+    <form enctype="multipart/form-data">
+
+        <div class="grupo-form">
+            <label for="area">Área de atención *</label>
+            <select id="area" name="area" required
+                style="width:100%; padding:0.75rem; border:1px solid #BFD0BF; border-radius:6px; background:#FAFDF9;">
+                <option value="">Selecciona un área de atención</option>
+                <option value="social">Apoyo social</option>
+                <option value="psicologica">Orientación psicológica</option>
+                <option value="legal">Orientación legal</option>
+                <option value="salud">Orientación en salud</option>
+                <option value="otra">Otra consulta</option>
+            </select>
+        </div>
+
+        <div class="grupo-form">
+            <label>¿Para quién es esta solicitud? *</label>
+
+            <div style="display:flex; gap:1.5rem; flex-wrap:wrap; margin-top:0.7rem;">
+                <label style="font-weight:normal; display:flex; align-items:center; gap:0.5rem;">
+                    <input type="radio" name="destinatario" value="propia" required>
+                    Para mí
+                </label>
+
+                <label style="font-weight:normal; display:flex; align-items:center; gap:0.5rem;">
+                    <input type="radio" name="destinatario" value="familiar">
+                    Para un familiar
+                </label>
+            </div>
+        </div>
+
+        <div class="grupo-form">
+            <label for="nombre_familiar">Nombre del familiar (si corresponde)</label>
+            <input type="text" id="nombre_familiar" name="nombre_familiar"
+                placeholder="Ingresa el nombre del familiar">
+        </div>
+
+        <div class="grupo-form">
+            <label for="motivo">Motivo de la solicitud *</label>
+            <textarea id="motivo" name="motivo" rows="5" required
+                placeholder="Describe brevemente el motivo por el que necesitas atención..."
+                style="width:100%; padding:0.8rem; border:1px solid #BFD0BF; border-radius:6px; font-family:inherit; font-size:0.95rem; resize:vertical;"></textarea>
+        </div>
+
+        <div class="grupo-form">
+            <label for="documentos">Adjuntar documentos (opcional)</label>
+            <input type="file" id="documentos" name="documentos"
+                accept=".pdf,.jpg,.jpeg,.png,.doc,.docx">
+
+            <p style="font-size:0.82rem; color:var(--texto-secundario); margin-top:0.4rem;">
+                Puedes adjuntar documentos que ayuden a explicar tu solicitud.
+            </p>
+        </div>
+
+        <p style="font-size:0.85rem; color:var(--texto-secundario); margin-bottom:1.3rem;">
+            * Los campos marcados son obligatorios.
+        </p>
+
+        <div style="display:flex; gap:1rem; flex-wrap:wrap;">
+            <button type="button" class="btn-olivo">
+                Enviar solicitud
+            </button>
+
+            <a href="/" class="btn-secundario">
+                Cancelar
+            </a>
+        </div>
+
+    </form>
+</div>
+
+{% endblock %}

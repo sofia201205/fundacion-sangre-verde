@@ -1,3 +1,4 @@
 from django.shortcuts import render
 
-# Create your views here.
+def solicitud_atencion(request):
+    return render(request, 'solicitudes/solicitud_atencion.html')
