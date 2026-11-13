@@ -1,490 +1,489 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Solicitud {{ solicitud.pk }} | Sangre Verde</title>
+{% extends "base_sangre_verde.html" %}
 
-    <style>
-        :root {
-            --principal: #0B5A0B;
-            --oliva: #536B39;
-            --dorado: #FFD600;
-            --blanco: #FFFFFF;
+{% block title %}Solicitud #{{ solicitud.pk }} | Fundación Sangre Verde{% endblock %}
+
+{% block banner %}
+<section class="banner-seccion">
+    <div class="banner-contenido">
+        <h1>Solicitud #{{ solicitud.pk }}</h1>
+        <p>
+            Revisa los antecedentes, documentos, estado y asignación
+            profesional de la solicitud.
+        </p>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .detalle-solicitud-contenedor {
+        max-width: 1000px;
+        margin: 0 auto;
+    }
+
+    .detalle-superior {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+        flex-wrap: wrap;
+        margin-bottom: 22px;
+    }
+
+    .estado-solicitud {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 7px 13px;
+        border-radius: 20px;
+        background: var(--verde-principal);
+        color: white;
+        font-size: 0.82rem;
+        font-weight: 700;
+    }
+
+    .estado-solicitud::before {
+        content: "";
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: var(--amarillo);
+    }
+
+    .detalle-card {
+        background: var(--blanco);
+        border: 1px solid var(--borde);
+        border-radius: 14px;
+        box-shadow: var(--sombra);
+        padding: 24px;
+        margin-bottom: 20px;
+    }
+
+    .detalle-card h2 {
+        margin: 0 0 20px;
+        padding-bottom: 10px;
+        border-bottom: 2px solid var(--verde-suave);
+        color: var(--verde-principal);
+        font-size: 1.15rem;
+    }
+
+    .detalle-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 18px;
+    }
+
+    .dato {
+        background: #F7F9F6;
+        border: 1px solid var(--borde);
+        border-radius: 9px;
+        padding: 15px;
+    }
+
+    .dato-label {
+        display: block;
+        margin-bottom: 5px;
+        color: var(--verde-oliva);
+        font-size: 0.76rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.3px;
+    }
+
+    .dato-valor {
+        color: var(--texto);
+        font-size: 0.95rem;
+        font-weight: 600;
+        overflow-wrap: anywhere;
+    }
+
+    .texto-detalle {
+        margin: 0;
+        color: var(--texto);
+        line-height: 1.65;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+    }
+
+    .documentos-lista {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+    }
+
+    .documento-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+        padding: 14px 0;
+        border-bottom: 1px solid var(--borde);
+    }
+
+    .documento-item:last-child {
+        border-bottom: none;
+    }
+
+    .documento-nombre {
+        color: var(--texto);
+        font-weight: 600;
+        overflow-wrap: anywhere;
+    }
+
+    .btn-accion {
+        display: inline-block;
+        padding: 9px 14px;
+        border-radius: 7px;
+        background: var(--verde-principal);
+        color: white;
+        text-decoration: none;
+        font-size: 0.82rem;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    .btn-accion:hover {
+        background: var(--verde-oscuro);
+    }
+
+    .acciones-card {
+        margin-top: 18px;
+    }
+
+    .mensaje-info {
+        margin-top: 15px;
+        padding: 14px 16px;
+        border-radius: 9px;
+        background: var(--verde-suave);
+        color: var(--texto);
+        line-height: 1.5;
+    }
+
+    .mensaje-aviso {
+        margin-top: 20px;
+        padding: 14px 16px;
+        border-radius: 9px;
+        background: #FFF7D9;
+        border: 1px solid #E9D98A;
+        color: #685400;
+        line-height: 1.5;
+    }
+
+    .subtitulo {
+        margin: 18px 0 8px;
+        color: var(--verde-principal);
+        font-size: 0.95rem;
+    }
+
+    @media (max-width: 700px) {
+        .detalle-grid {
+            grid-template-columns: 1fr;
         }
 
-        * {
-            box-sizing: border-box;
-        }
-
-        body {
-            margin: 0;
-            background: var(--blanco);
-            color: var(--principal);
-            font-family: "Segoe UI", Arial, sans-serif;
-            line-height: 1.6;
-        }
-
-        .cabecera {
-            background: var(--principal);
-            color: var(--blanco);
-            border-bottom: 4px solid var(--dorado);
-        }
-
-        .cabecera-interior {
-            max-width: 1040px;
-            margin: auto;
-            padding: 22px 28px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 16px;
-        }
-
-        .marca {
-            font-size: 18px;
-            font-weight: 700;
-        }
-
-        .panel {
-            font-size: 14px;
-        }
-
-        main {
-            max-width: 1040px;
-            margin: auto;
-            padding: 32px 28px 56px;
-        }
-
-        .volver {
-            display: inline-block;
-            margin-bottom: 28px;
-            color: var(--oliva);
-            font-size: 14px;
-            font-weight: 600;
-            text-decoration: none;
-        }
-
-        .volver:hover {
-            color: var(--principal);
-            text-decoration: underline;
-        }
-
-        .encabezado {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 20px;
-            margin-bottom: 28px;
-        }
-
-        .etiqueta {
-            margin: 0 0 6px;
-            color: var(--oliva);
-            font-size: 12px;
-            font-weight: 700;
-            letter-spacing: 1.5px;
-            text-transform: uppercase;
-        }
-
-        h1 {
-            margin: 0;
-            font-size: clamp(28px, 5vw, 38px);
-            line-height: 1.2;
-            letter-spacing: -1px;
-        }
-
-        .estado {
-            display: inline-flex;
-            align-items: center;
-            gap: 9px;
-            flex-shrink: 0;
-            padding: 8px 16px;
-            background: var(--principal);
-            color: var(--blanco);
-            border-radius: 30px;
-            font-size: 14px;
-            font-weight: 600;
-        }
-
-        .estado::before {
-            content: "";
-            width: 8px;
-            height: 8px;
-            background: var(--dorado);
-            border-radius: 50%;
-        }
-
-        .tarjeta {
-            margin-bottom: 22px;
-            padding: 28px;
-            background: var(--blanco);
-            border: 1px solid rgb(83 107 57 / 18%);
-            border-radius: 18px;
-            box-shadow: 0 8px 30px rgb(11 90 11 / 6%);
-        }
-
-        h2 {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            margin: 0 0 22px;
-            font-size: 19px;
-            font-weight: 650;
-        }
-
-        h2::before {
-            content: "";
-            width: 4px;
-            height: 20px;
-            background: var(--dorado);
-            border-radius: 4px;
-            flex-shrink: 0;
-        }
-
-        .datos {
-            display: grid;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 24px 40px;
-            margin: 0;
-        }
-
-        .datos dt {
-            margin-bottom: 5px;
-            color: var(--oliva);
-            font-size: 13px;
-        }
-
-        .datos dd {
-            margin: 0;
-            font-size: 16px;
-            font-weight: 600;
-            overflow-wrap: anywhere;
-        }
-
-        .texto {
-            margin: 0;
-            color: var(--oliva);
-            white-space: pre-wrap;
-            overflow-wrap: anywhere;
-        }
-
-        .documentos {
-            padding: 0;
-            margin: 0;
-            list-style: none;
-        }
-
-        .documento {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 20px;
-            padding: 18px 0;
-            border-top: 1px solid rgb(83 107 57 / 16%);
-        }
-
-        .documento:first-child {
-            padding-top: 0;
-            border-top: 0;
-        }
-
-        .documento:last-child {
-            padding-bottom: 0;
-        }
-
-        .documento-nombre {
-            font-size: 15px;
-            font-weight: 600;
-            overflow-wrap: anywhere;
-        }
-
-        .descargar {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            flex-shrink: 0;
-            padding: 10px 18px;
-            background: var(--principal);
-            color: var(--blanco);
-            border-radius: 9px;
-            font-size: 14px;
-            font-weight: 600;
-            text-decoration: none;
-            transition: background 0.2s;
-        }
-
-        .descargar:hover {
-            background: var(--oliva);
-        }
-
-        a:focus-visible {
-            outline: 3px solid var(--dorado);
-            outline-offset: 4px;
-        }
-
-        .aviso {
-            display: flex;
+        .documento-item {
             align-items: flex-start;
-            gap: 10px;
-            margin: 28px 0 0;
-            color: var(--oliva);
-            font-size: 13px;
+            flex-direction: column;
         }
+    }
+</style>
+{% endblock %}
 
-        .aviso::before {
-            content: "¡";
-            color: var(--principal);
-            font-weight: 700;
-        }
+{% block content %}
 
-        footer {
-            margin-top: 36px;
-            color: var(--oliva);
-            text-align: center;
-            font-size: 12px;
-        }
+<div class="detalle-solicitud-contenedor">
 
-        @media (max-width: 600px) {
-            .cabecera-interior {
-                padding: 18px 20px;
-                align-items: flex-start;
-                flex-direction: column;
-                gap: 2px;
-            }
+    <div class="detalle-superior">
 
-            main {
-                padding: 24px 16px 36px;
-            }
-
-            .encabezado {
-                align-items: flex-start;
-                flex-direction: column;
-                gap: 16px;
-            }
-
-            .tarjeta {
-                padding: 22px;
-            }
-
-            .datos {
-                grid-template-columns: 1fr;
-                gap: 20px;
-            }
-
-            .documento {
-                align-items: flex-start;
-                flex-direction: column;
-                gap: 12px;
-            }
-
-            .descargar {
-                width: 100%;
-            }
-        }
-    </style>
-</head>
-
-<body>
-    <header class="cabecera">
-        <div class="cabecera-interior">
-            <span class="marca">Fundación Sangre Verde</span>
-            <span class="panel">Gestión de solicitudes</span>
-        </div>
-    </header>
-
-    <main>
-        <a class="volver"
-           href="{% url 'solicitudes:coordinador_lista' %}">
-            ¿ Volver al listado
+        <a
+            href="{% url 'solicitudes:coordinador_lista' %}"
+            class="btn-secundario"
+        >
+            Volver al listado
         </a>
 
-        <div class="encabezado">
-            <div>
-                <p class="etiqueta">Detalle de atención</p>
-                <h1>Solicitud {{ solicitud.pk }}</h1>
+        <span class="estado-solicitud">
+            {{ solicitud.get_estado_display }}
+        </span>
+
+    </div>
+
+    <section class="detalle-card">
+
+        <h2>Información de la solicitud</h2>
+
+        <div class="detalle-grid">
+
+            <div class="dato">
+                <span class="dato-label">Beneficiario</span>
+                <span class="dato-valor">
+                    {{ solicitud.beneficiario }}
+                </span>
             </div>
 
-            <span class="estado">
-                {{ solicitud.get_estado_display }}
-            </span>
+            <div class="dato">
+                <span class="dato-label">Solicitante</span>
+                <span class="dato-valor">
+                    {{ solicitante }}
+                </span>
+            </div>
+
+            <div class="dato">
+                <span class="dato-label">Área de atención</span>
+                <span class="dato-valor">
+                    {{ solicitud.area }}
+                </span>
+            </div>
+
+            <div class="dato">
+                <span class="dato-label">Fecha de solicitud</span>
+                <span class="dato-valor">
+                    {{ solicitud.fecha_solicitud|date:"d/m/Y H:i" }}
+                </span>
+            </div>
+
         </div>
 
-        <section class="tarjeta">
-            <h2>Información de la solicitud</h2>
-
-            <dl class="datos">
-                <div>
-                    <dt>Beneficiario</dt>
-                    <dd>{{ solicitud.beneficiario }}</dd>
-                </div>
-                <div>
-                    <dt>Solicitante</dt>
-                    <dd>{{ solicitante }}</dd>
-                </div>
-                <div>
-                    <dt>Área de atención</dt>
-                    <dd>{{ solicitud.area }}</dd>
-                </div>
-                <div>
-                    <dt>Fecha de solicitud</dt>
-                    <dd>
-                        {{ solicitud.fecha_solicitud|date:"d/m/Y H:i" }}
-                    </dd>
-                </div>
-            </dl>
-        </section>
-
-        <section class="tarjeta">
-            <h2>Motivo de la solicitud</h2>
-            <p class="texto">{{ solicitud.motivo }}</p>
-        </section>
-
-        <section class="tarjeta">
-            <h2>Antecedentes</h2>
-            <p class="texto">{{ solicitud.antecedentes|default:"Sin antecedentes registrados." }}</p>
-        </section>
-
-        <section class="tarjeta">
-            <h2>Documentos adjuntos</h2>
-
-            <ul class="documentos">
-                {% for documento in solicitud.documentos.all %}
-                    <li class="documento">
-                        <span class="documento-nombre">
-                            {{ documento.nombre }}
-                        </span>
-
-                        <a class="descargar"
-                           href="{% url 'solicitudes:documento_descargar' solicitud.pk documento.pk %}"
-                           aria-label="Descargar {{ documento.nombre }}">
-                            Descargar
-                        </a>
-                    </li>
-                {% empty %}
-                    <li class="texto">
-                        Esta solicitud no tiene documentos adjuntos.
-                    </li>
-                {% endfor %}
-            </ul>
-        </section>
-<section class="tarjeta">
-    <h2>Resultado de la revisión</h2>
-
-    {% if solicitud.revision %}
-        <dl class="datos">
-            <div>
-                <dt>Resultado</dt>
-                <dd>
-                    {{ solicitud.revision.get_resultado_display }}
-                </dd>
-            </div>
-            <div>
-                <dt>Revisado por</dt>
-                <dd>{{ solicitud.revision.revisado_por }}</dd>
-            </div>
-            <div>
-                <dt>Última actualización</dt>
-                <dd>
-                    {{ solicitud.revision.fecha_actualizacion|date:"d/m/Y H:i" }}
-                </dd>
-            </div>
-        </dl>
-
-        <h3>Observaciones</h3>
-        <p class="texto">{{ solicitud.revision.observaciones|default:"Sin observaciones." }}</p>
-    {% else %}
-        <p class="texto">Todavía no se ha registrado una revisión.</p>
-    {% endif %}
-
-    {% if perms.solicitudes.change_solicitud %}
-        <p>
-            <a class="descargar"
-               href="{% url 'solicitudes:registrar_revision' solicitud.pk %}">
-                {% if solicitud.revision %}
-                    Editar revisión
-                {% else %}
-                    Registrar revisión
-                {% endif %}
-            </a>
-        </p>
-    {% endif %}
-
-    {% if solicitud.estado == "aprobada" %}
-    <section class="tarjeta">
-        <h2>Estado de la solicitud</h2>
-
-        <p class="texto">
-            Estado actual: <strong>{{ solicitud.get_estado_display }}</strong>
-        </p>
-
-        <p>
-            <a class="descargar"
-               href="{% url 'solicitudes:actualizar_estado' solicitud.pk %}">
-                Actualizar estado
-            </a>
-        </p>
     </section>
-    {% else %}
-        <p class="texto">
-            La solicitud debe estar aprobada para actualizar el estado.
+
+    <section class="detalle-card">
+
+        <h2>Motivo de la solicitud</h2>
+
+        <p class="texto-detalle">
+            {{ solicitud.motivo }}
         </p>
-    {% endif %}
+
     </section>
-    <section class="tarjeta">
-        <h2>Profesional asignado</h2>
 
-        {% if solicitud.asignacion %}
-            <p class="texto">
-                <strong>Profesional:</strong>
-                {{ solicitud.asignacion.profesional.usuario }}
+    <section class="detalle-card">
+
+        <h2>Antecedentes</h2>
+
+        <p class="texto-detalle">
+            {{ solicitud.antecedentes|default:"Sin antecedentes registrados." }}
+        </p>
+
+    </section>
+
+    <section class="detalle-card">
+
+        <h2>Documentos adjuntos</h2>
+
+        <ul class="documentos-lista">
+
+            {% for documento in solicitud.documentos.all %}
+
+                <li class="documento-item">
+
+                    <span class="documento-nombre">
+                        {{ documento.nombre }}
+                    </span>
+
+                    <a
+                        href="{% url 'solicitudes:documento_descargar' solicitud.pk documento.pk %}"
+                        class="btn-accion"
+                    >
+                        Descargar
+                    </a>
+
+                </li>
+
+            {% empty %}
+
+                <li class="texto-detalle">
+                    Esta solicitud no tiene documentos adjuntos.
+                </li>
+
+            {% endfor %}
+
+        </ul>
+
+    </section>
+
+    <section class="detalle-card">
+
+        <h2>Resultado de la revisión</h2>
+
+        {% if solicitud.revision %}
+
+            <div class="detalle-grid">
+
+                <div class="dato">
+                    <span class="dato-label">Resultado</span>
+                    <span class="dato-valor">
+                        {{ solicitud.revision.get_resultado_display }}
+                    </span>
+                </div>
+
+                <div class="dato">
+                    <span class="dato-label">Revisado por</span>
+                    <span class="dato-valor">
+                        {{ solicitud.revision.revisado_por }}
+                    </span>
+                </div>
+
+                <div class="dato">
+                    <span class="dato-label">Fecha de evaluación</span>
+                    <span class="dato-valor">
+                        {{ solicitud.revision.fecha_evaluacion|date:"d/m/Y H:i" }}
+                    </span>
+                </div>
+
+            </div>
+
+            <h3 class="subtitulo">Observaciones</h3>
+
+            <p class="texto-detalle">
+                {{ solicitud.revision.observaciones|default:"Sin observaciones." }}
             </p>
 
-            <p class="texto">
-                <strong>Área:</strong>
-                {{ solicitud.asignacion.profesional.area }}
-            </p>
-
-            <p class="texto">
-                <strong>Asignado por:</strong>
-                {{ solicitud.asignacion.asignado_por }}
-            </p>
-
-            <p class="texto">
-                <strong>Última actualización:</strong>
-                {{ solicitud.asignacion.fecha_actualizacion|date:"d/m/Y H:i" }}
-            </p>
         {% else %}
-            <p class="texto">
-                Todavía no se ha asignado un profesional.
+
+            <p class="texto-detalle">
+                Todavía no se ha registrado una revisión.
             </p>
+
         {% endif %}
 
         {% if perms.solicitudes.change_solicitud %}
+
+            <div class="acciones-card">
+
+                <a
+                    href="{% url 'solicitudes:registrar_revision' solicitud.pk %}"
+                    class="btn-accion"
+                >
+                    {% if solicitud.revision %}
+                        Editar revisión
+                    {% else %}
+                        Registrar revisión
+                    {% endif %}
+                </a>
+
+            </div>
+
+        {% endif %}
+
+    </section>
+
+    <section class="detalle-card">
+
+        <h2>Estado de la solicitud</h2>
+
+        <p class="texto-detalle">
+            Estado actual:
+            <strong>{{ solicitud.get_estado_display }}</strong>
+        </p>
+
+        {% if solicitud.estado == "aprobada" %}
+
+            {% if perms.solicitudes.change_solicitud %}
+
+                <div class="acciones-card">
+
+                    <a
+                        href="{% url 'solicitudes:actualizar_estado' solicitud.pk %}"
+                        class="btn-accion"
+                    >
+                        Actualizar estado
+                    </a>
+
+                </div>
+
+            {% endif %}
+
+        {% else %}
+
+            <div class="mensaje-info">
+                La solicitud debe estar aprobada para actualizar su estado.
+            </div>
+
+        {% endif %}
+
+    </section>
+
+    <section class="detalle-card">
+
+        <h2>Profesional asignado</h2>
+
+        {% if solicitud.asignacion %}
+
+            <div class="detalle-grid">
+
+                <div class="dato">
+                    <span class="dato-label">Profesional</span>
+                    <span class="dato-valor">
+                        {{ solicitud.asignacion.profesional.usuario }}
+                    </span>
+                </div>
+
+                <div class="dato">
+                    <span class="dato-label">Área</span>
+                    <span class="dato-valor">
+                        {{ solicitud.asignacion.profesional.area }}
+                    </span>
+                </div>
+
+                <div class="dato">
+                    <span class="dato-label">Asignado por</span>
+                    <span class="dato-valor">
+                        {{ solicitud.asignacion.asignado_por }}
+                    </span>
+                </div>
+
+                <div class="dato">
+                    <span class="dato-label">Última actualización</span>
+                    <span class="dato-valor">
+                        {{ solicitud.asignacion.fecha_actualizacion|date:"d/m/Y H:i" }}
+                    </span>
+                </div>
+
+            </div>
+
+        {% else %}
+
+            <p class="texto-detalle">
+                Todavía no se ha asignado un profesional.
+            </p>
+
+        {% endif %}
+
+        {% if perms.solicitudes.change_solicitud %}
+
             {% if solicitud.estado == "aprobada" %}
-                <p>
-                    <a class="descargar"
-                       href="{% url 'solicitudes:asignar_profesional' solicitud.pk %}">
+
+                <div class="acciones-card">
+
+                    <a
+                        href="{% url 'solicitudes:asignar_profesional' solicitud.pk %}"
+                        class="btn-accion"
+                    >
                         {% if solicitud.asignacion %}
                             Cambiar profesional
                         {% else %}
                             Asignar profesional
                         {% endif %}
                     </a>
-                </p>
-            {% else %}
-                <p class="texto">
-                    La solicitud debe estar aprobada para asignar un profesional.
-                </p>
-            {% endif %}
-        {% endif %}
-    </section>
-        <p class="aviso">
-            Consultar los antecedentes y descargar documentos no modifica
-            el estado de la solicitud.
-        </p>
 
-        <footer>Fundación Sangre Verde • Gestión de solicitudes</footer>
-    </main>
-</body>
-</html>
+                </div>
+
+            {% else %}
+
+                <div class="mensaje-info">
+                    La solicitud debe estar aprobada para asignar un profesional.
+                </div>
+
+            {% endif %}
+
+        {% endif %}
+
+    </section>
+
+    <div class="mensaje-aviso">
+        Consultar los antecedentes y descargar documentos no modifica
+        el estado de la solicitud.
+    </div>
+
+</div>
+
+{% endblock %}
