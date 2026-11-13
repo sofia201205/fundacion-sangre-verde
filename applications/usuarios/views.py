@@ -1,6 +1,9 @@
 from django.shortcuts import render, redirect, get_object_or_404
+from django.contrib.auth import get_user_model
+
 from .models import Usuario
 from .forms import UsuarioForm
+
 
 def lista_usuarios(request):
     usuarios = Usuario.objects.select_related("rol").all()
@@ -10,13 +13,33 @@ def lista_usuarios(request):
         "usuarios/lista_usuarios.html",
         {"usuarios": usuarios},
     )
+
+
 def crear_usuario(request):
     if request.method == "POST":
         form = UsuarioForm(request.POST)
 
         if form.is_valid():
-            form.save()
-            return redirect("usuarios:lista_usuarios")
+            usuario = form.save()
+
+            # Contraseña que escribió la persona al registrarse
+            contrasena = form.cleaned_data.get("contrasena_hash")
+
+            # Crear también la cuenta que usa Django para iniciar sesión
+            User = get_user_model()
+
+            cuenta, creada = User.objects.get_or_create(
+                username=usuario.correo,
+                defaults={
+                    "email": usuario.correo,
+                },
+            )
+
+            if creada and contrasena:
+                cuenta.set_password(contrasena)
+                cuenta.save()
+
+            return redirect("solicitudes:ingresar")
     else:
         form = UsuarioForm()
 

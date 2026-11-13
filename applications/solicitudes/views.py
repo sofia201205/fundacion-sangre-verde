@@ -6,12 +6,13 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.views.generic import DetailView, ListView, TemplateView
 from django.views.generic.edit import FormMixin
 from django.http import Http404, FileResponse
+from django.contrib.auth import get_user_model
 
 from django.contrib.auth.mixins import LoginRequiredMixin, PermissionRequiredMixin
 from applications.voluntarios.models import Profesional
 
 from .forms import AtencionForm, AsignacionSolicitudForm, EstadoSolicitudForm, RevisionSolicitudForm
-from .models import AsignacionProfesional, Atencion, Beneficiario, SolicitudAtencion, VinculoProfesional, Solicitud
+from .models import AsignacionProfesional, Atencion, Beneficiario, NotificacionSolicitud, SolicitudAtencion, VinculoProfesional, Solicitud
 
 
 def _obtener_profesional(request):
@@ -308,9 +309,18 @@ class MisNotificacionesView(LoginRequiredMixin, ListView):
     paginate_by = 20
 
     def get_queryset(self):
+        from applications.usuarios.models import Usuario
+
+        usuario = Usuario.objects.filter(
+            correo=self.request.user.email
+        ).first()
+
+        if usuario is None:
+            return NotificacionSolicitud.objects.none()
+
         return (
             NotificacionSolicitud.objects.filter(
-                destinatario__cuenta=self.request.user,
+                destinatario=usuario,
                 destinatario__estado_cuenta=True,
             )
             .select_related("solicitud")
