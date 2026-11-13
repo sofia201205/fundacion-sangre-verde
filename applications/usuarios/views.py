@@ -3,6 +3,7 @@ from django.contrib.auth import get_user_model
 
 from .models import Usuario
 from .forms import UsuarioForm
+from applications.solicitudes.models import VinculoProfesional
 
 
 def lista_usuarios(request):
@@ -35,11 +36,26 @@ def crear_usuario(request):
                 },
             )
 
-            if creada and contrasena:
+            # Guardar la contraseña en la cuenta Django
+            if contrasena:
                 cuenta.set_password(contrasena)
+                cuenta.email = usuario.correo
                 cuenta.save()
 
+            # Si el usuario es Profesional, crear su vínculo automáticamente
+            if (
+                usuario.rol
+                and usuario.rol.nombre_rol.strip().lower() == "profesional"
+            ):
+                VinculoProfesional.objects.get_or_create(
+                    user=cuenta,
+                    defaults={
+                        "usuario": usuario,
+                    },
+                )
+
             return redirect("solicitudes:ingresar")
+
     else:
         form = UsuarioForm()
 
@@ -54,14 +70,21 @@ def crear_usuario(request):
 
 
 def editar_usuario(request, usuario_id):
-    usuario = get_object_or_404(Usuario, id_usuario=usuario_id)
+    usuario = get_object_or_404(
+        Usuario,
+        id_usuario=usuario_id,
+    )
 
     if request.method == "POST":
-        form = UsuarioForm(request.POST, instance=usuario)
+        form = UsuarioForm(
+            request.POST,
+            instance=usuario,
+        )
 
         if form.is_valid():
             form.save()
             return redirect("usuarios:lista_usuarios")
+
     else:
         form = UsuarioForm(instance=usuario)
 
