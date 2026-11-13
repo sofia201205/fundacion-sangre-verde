@@ -137,3 +137,27 @@ class NotificacionSolicitud(models.Model):
 
     def __str__(self):
         return f"Notificación de solicitud {self.solicitud_id}"
+class AsignacionSolicitud(models.Model):
+    solicitud = models.OneToOneField(
+        Solicitud,
+        on_delete=models.CASCADE,
+        related_name="asignacion",
+    )
+    profesional = models.ForeignKey(
+        "voluntarios.Profesional",
+        on_delete=models.PROTECT,
+        related_name="asignaciones",
+    )
+    asignado_por = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        related_name="asignaciones_realizadas",
+    )
+    fecha_asignacion = models.DateTimeField(auto_now_add=True)
+    fecha_actualizacion = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return (
+            f"Solicitud {self.solicitud_id} "
+            f"asignada a {self.profesional}"
+        )

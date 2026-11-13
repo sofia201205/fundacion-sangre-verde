@@ -3,11 +3,13 @@ from django.urls import path
 
 from .views import (
     ActualizarEstadoView,
+    AsignarProfesionalView,
     DocumentoDescargaView,
     MisNotificacionesView,
     RegistrarRevisionView,
     SolicitudDetalleView,
     SolicitudesCoordinadorView,
+    SolicitudesParaAsignarView,
 )
 
 app_name = "solicitudes"
@@ -32,6 +34,11 @@ urlpatterns = [
         name="mis_notificaciones",
     ),
     path(
+        "para-asignar/",
+        SolicitudesParaAsignarView.as_view(),
+        name="para_asignar",
+    ),
+    path(
         "<int:pk>/",
         SolicitudDetalleView.as_view(),
         name="solicitud_detalle",
@@ -50,5 +57,10 @@ urlpatterns = [
         "<int:pk>/estado/",
         ActualizarEstadoView.as_view(),
         name="actualizar_estado",
+    ),
+    path(
+        "<int:pk>/asignar/",
+        AsignarProfesionalView.as_view(),
+        name="asignar_profesional",
     ),
 ]

@@ -7,13 +7,21 @@ from django.http import FileResponse, Http404
 from django.shortcuts import get_object_or_404, redirect
 from django.views.generic import DetailView, ListView
 
-from .forms import EstadoSolicitudForm, RevisionSolicitudForm
+from applications.voluntarios.models import Profesional
+
+from .forms import (
+    AsignacionSolicitudForm,
+    EstadoSolicitudForm,
+    RevisionSolicitudForm,
+)
 from .models import (
     AccesoSolicitudes,
+    AsignacionSolicitud,
     NotificacionSolicitud,
     RevisionSolicitud,
     Solicitud,
 )
+
 
 class AccesoPorAreaMixin:
     def get_queryset(self):
@@ -67,6 +75,18 @@ class SolicitudesCoordinadorView(
     ordering = ["-fecha_solicitud"]
 
 
+class SolicitudesParaAsignarView(SolicitudesCoordinadorView):
+    permission_required = (
+        "solicitudes.view_solicitud",
+        "solicitudes.change_solicitud",
+    )
+
+    def get_queryset(self):
+        return super().get_queryset().filter(
+            estado=Solicitud.Estado.APROBADA,
+        )
+
+
 class SolicitudDetalleView(
     LoginRequiredMixin,
     PermissionRequiredMixin,
@@ -84,7 +104,12 @@ class SolicitudDetalleView(
         return (
             super()
             .get_queryset()
-            .select_related("revision__revisado_por")
+            .select_related(
+                "revision__revisado_por",
+                "asignacion__profesional__usuario",
+                "asignacion__profesional__area",
+                "asignacion__asignado_por",
+            )
             .prefetch_related("documentos")
         )
 
@@ -132,8 +157,10 @@ class RegistrarRevisionView(SolicitudDetalleView):
 
     def get_context_data(self, **kwargs):
         contexto = super().get_context_data(**kwargs)
+
         if "form" not in contexto:
             contexto["form"] = self.obtener_formulario()
+
         return contexto
 
     def post(self, request, *args, **kwargs):
@@ -143,7 +170,9 @@ class RegistrarRevisionView(SolicitudDetalleView):
         if formulario.is_valid():
             with transaction.atomic():
                 solicitud = get_object_or_404(
-                    Solicitud.objects.select_for_update(),
+                    self.get_queryset().select_for_update(
+                        of=("self",)
+                    ),
                     pk=self.object.pk,
                 )
 
@@ -199,7 +228,9 @@ class ActualizarEstadoView(SolicitudDetalleView):
 
             with transaction.atomic():
                 solicitud = get_object_or_404(
-                    self.get_queryset().select_for_update(of=("self",)),
+                    self.get_queryset().select_for_update(
+                        of=("self",)
+                    ),
                     pk=self.object.pk,
                 )
 
@@ -226,6 +257,8 @@ class ActualizarEstadoView(SolicitudDetalleView):
         return self.render_to_response(
             self.get_context_data(form=formulario)
         )
+
+
 class MisNotificacionesView(LoginRequiredMixin, ListView):
     model = NotificacionSolicitud
     template_name = "solicitudes/mis_notificaciones.html"
@@ -236,8 +269,7 @@ class MisNotificacionesView(LoginRequiredMixin, ListView):
 
     def get_queryset(self):
         return (
-            NotificacionSolicitud.objects
-            .filter(
+            NotificacionSolicitud.objects.filter(
                 destinatario__cuenta=self.request.user,
                 destinatario__estado_cuenta=True,
             )
@@ -249,3 +281,89 @@ class MisNotificacionesView(LoginRequiredMixin, ListView):
         respuesta = super().dispatch(request, *args, **kwargs)
         respuesta["Cache-Control"] = "private, no-store"
         return respuesta
+
+
+class AsignarProfesionalView(SolicitudDetalleView):
+    template_name = "solicitudes/asignar_profesional.html"
+    permission_required = (
+        "solicitudes.view_solicitud",
+        "solicitudes.change_solicitud",
+    )
+    http_method_names = ["get", "post", "head", "options"]
+
+    def get_queryset(self):
+        return super().get_queryset().filter(
+            estado=Solicitud.Estado.APROBADA,
+        )
+
+    def obtener_formulario(self, datos=None):
+        asignacion = AsignacionSolicitud.objects.filter(
+            solicitud=self.object,
+        ).first()
+
+        return AsignacionSolicitudForm(
+            data=datos,
+            instance=asignacion,
+            solicitud=self.object,
+        )
+
+    def get_context_data(self, **kwargs):
+        contexto = super().get_context_data(**kwargs)
+
+        if "form" not in contexto:
+            contexto["form"] = self.obtener_formulario()
+
+        return contexto
+
+    def post(self, request, *args, **kwargs):
+        with transaction.atomic():
+            self.object = get_object_or_404(
+                self.get_queryset().select_for_update(
+                    of=("self",)
+                ),
+                pk=kwargs["pk"],
+            )
+            formulario = self.obtener_formulario(request.POST)
+
+            if formulario.is_valid():
+                profesional_elegido = formulario.cleaned_data[
+                    "profesional"
+                ]
+
+                profesional = (
+                    Profesional.objects.select_for_update(
+                        of=("self",)
+                    )
+                    .filter(
+                        pk=profesional_elegido.pk,
+                        area_id=self.object.area_id,
+                        activo=True,
+                        usuario__estado_cuenta=True,
+                        area__estado_area=True,
+                    )
+                    .first()
+                )
+
+                if profesional is None:
+                    formulario.add_error(
+                        "profesional",
+                        "El profesional ya no está disponible "
+                        "para esta área.",
+                    )
+                else:
+                    AsignacionSolicitud.objects.update_or_create(
+                        solicitud=self.object,
+                        defaults={
+                            "profesional": profesional,
+                            "asignado_por": request.user,
+                        },
+                    )
+
+                    return redirect(
+                        "solicitudes:solicitud_detalle",
+                        pk=self.object.pk,
+                    )
+
+        return self.render_to_response(
+            self.get_context_data(form=formulario)
+        )

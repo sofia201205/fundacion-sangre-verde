@@ -426,6 +426,54 @@
     </p>
 </section>
 {% endif %}
+<section class="tarjeta">
+    <h2>Profesional asignado</h2>
+
+    {% if solicitud.asignacion %}
+        <p class="texto">
+            <strong>Profesional:</strong>
+            {{ solicitud.asignacion.profesional.usuario }}
+        </p>
+
+        <p class="texto">
+            <strong>Área:</strong>
+            {{ solicitud.asignacion.profesional.area }}
+        </p>
+
+        <p class="texto">
+            <strong>Asignado por:</strong>
+            {{ solicitud.asignacion.asignado_por }}
+        </p>
+
+        <p class="texto">
+            <strong>Última actualización:</strong>
+            {{ solicitud.asignacion.fecha_actualizacion|date:"d/m/Y H:i" }}
+        </p>
+    {% else %}
+        <p class="texto">
+            Todavía no se ha asignado un profesional.
+        </p>
+    {% endif %}
+
+    {% if perms.solicitudes.change_solicitud %}
+        {% if solicitud.estado == "aprobada" %}
+            <p>
+                <a class="descargar"
+                   href="{% url 'solicitudes:asignar_profesional' solicitud.pk %}">
+                    {% if solicitud.asignacion %}
+                        Cambiar profesional
+                    {% else %}
+                        Asignar profesional
+                    {% endif %}
+                </a>
+            </p>
+        {% else %}
+            <p class="texto">
+                La solicitud debe estar aprobada para asignar un profesional.
+            </p>
+        {% endif %}
+    {% endif %}
+</section>
         <p class="aviso">
             Consultar los antecedentes y descargar documentos no modifica
             el estado de la solicitud.

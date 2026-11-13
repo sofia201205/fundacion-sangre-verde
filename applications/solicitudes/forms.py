@@ -1,6 +1,8 @@
 from django import forms
 
-from .models import RevisionSolicitud, Solicitud
+from applications.voluntarios.models import Profesional
+
+from .models import AsignacionSolicitud, RevisionSolicitud, Solicitud
 
 
 class RevisionSolicitudForm(forms.ModelForm):
@@ -32,3 +34,43 @@ class EstadoSolicitudForm(forms.ModelForm):
         widgets = {
             "estado": forms.Select(),
         }
+
+
+class AsignacionSolicitudForm(forms.ModelForm):
+    class Meta:
+        model = AsignacionSolicitud
+        fields = ("profesional",)
+        labels = {
+            "profesional": "Profesional del área",
+        }
+        widgets = {
+            "profesional": forms.Select(),
+        }
+
+    def __init__(self, *args, solicitud, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.solicitud = solicitud
+
+        self.fields["profesional"].queryset = (
+            Profesional.objects.filter(
+                area_id=solicitud.area_id,
+                activo=True,
+                usuario__estado_cuenta=True,
+                area__estado_area=True,
+            )
+            .select_related("usuario", "area")
+            .order_by("usuario__nombres", "usuario__apellidos")
+        )
+        self.fields["profesional"].empty_label = (
+            "Selecciona un profesional"
+        )
+
+    def clean(self):
+        datos = super().clean()
+
+        if self.solicitud.estado != Solicitud.Estado.APROBADA:
+            raise forms.ValidationError(
+                "Solo se pueden asignar solicitudes aprobadas."
+            )
+
+        return datos
