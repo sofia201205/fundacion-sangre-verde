@@ -1,240 +1,160 @@
+{% extends "base_sangre_verde.html" %}
 
-<!DOCTYPE html>
-<html lang="es">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+{% block title %}Postulación de Voluntariado | Fundación Sangre Verde{% endblock %}
 
-    <title>Postulación de Voluntariado | Fundación Sangre Verde</title>
+{% block banner %}
+<section class="banner-seccion">
+    <div class="banner-contenido">
+        <h1>Postulación de Voluntariado</h1>
+        <p>
+            Completa tus datos personales y adjunta los documentos solicitados
+            para presentar tu postulación.
+        </p>
+    </div>
+</section>
+{% endblock %}
 
-    <style>
-        * {
-            box-sizing: border-box;
+{% block extra_css %}
+<style>
+    .voluntariado-contenedor {
+        max-width: 850px;
+        margin: 0 auto;
+    }
+
+    .formulario-voluntariado {
+        background: var(--blanco);
+        border: 1px solid var(--borde);
+        border-radius: 14px;
+        padding: 30px;
+        box-shadow: var(--sombra);
+    }
+
+    .formulario-voluntariado h2 {
+        color: var(--verde-principal);
+        font-size: 1.2rem;
+        margin-top: 28px;
+        margin-bottom: 18px;
+        padding-bottom: 8px;
+        border-bottom: 2px solid var(--verde-suave);
+    }
+
+    .formulario-voluntariado h2:first-of-type {
+        margin-top: 0;
+    }
+
+    .formulario-voluntariado p {
+        margin-bottom: 18px;
+    }
+
+    .formulario-voluntariado label {
+        display: block;
+        margin-bottom: 6px;
+        font-weight: 700;
+        color: var(--verde-oscuro);
+    }
+
+    .formulario-voluntariado input,
+    .formulario-voluntariado select,
+    .formulario-voluntariado textarea {
+        width: 100%;
+    }
+
+    .formulario-voluntariado input[type="file"] {
+        padding: 12px;
+        border: 1px dashed var(--verde-oliva);
+        background: #F7F9F5;
+        border-radius: 8px;
+    }
+
+    .ayuda {
+        background: #F4F7F0;
+        border-left: 4px solid var(--verde-oliva);
+        padding: 16px 18px;
+        margin: 20px 0;
+        border-radius: 8px;
+        color: var(--texto-suave);
+        line-height: 1.6;
+    }
+
+    .ayuda ul {
+        margin: 10px 0 10px 20px;
+    }
+
+    .errores,
+    .errorlist {
+        color: #A73434;
+    }
+
+    .errorlist {
+        margin: 6px 0 10px 20px;
+    }
+
+    .boton-enviar {
+        width: 100%;
+        margin-top: 20px;
+        padding: 13px 18px;
+        border: none;
+        border-radius: 8px;
+        background: var(--verde-principal);
+        color: white;
+        font-size: 1rem;
+        font-weight: 800;
+        cursor: pointer;
+    }
+
+    .boton-enviar:hover {
+        background: var(--verde-oscuro);
+    }
+
+    @media (max-width: 600px) {
+        .formulario-voluntariado {
+            padding: 22px 18px;
         }
+    }
+</style>
+{% endblock %}
 
-        body {
-            margin: 0;
-            padding: 40px 20px;
-            font-family: Arial, Helvetica, sans-serif;
-            background-color: #f4f6f2;
-            color: #263326;
-        }
+{% block content %}
 
-        .contenedor {
-            max-width: 850px;
-            margin: 0 auto;
-            background-color: #FFFFFF;
-            border-radius: 12px;
-            overflow: hidden;
-            box-shadow: 0 4px 18px rgba(0, 0, 0, 0.08);
-        }
+<div class="voluntariado-contenedor">
 
-        .encabezado {
-            background-color: #0B5A0B;
-            color: #FFFFFF;
-            padding: 35px 40px;
-            border-bottom: 5px solid #FFD600;
-        }
+    <div class="formulario-voluntariado">
 
-        .encabezado h1 {
-            margin: 0 0 12px;
-            font-size: 30px;
-        }
+        <form method="POST" enctype="multipart/form-data">
 
-        .encabezado p {
-            margin: 0;
-            font-size: 15px;
-            line-height: 1.6;
-        }
+            {% csrf_token %}
 
-        .contenido {
-            padding: 35px 40px;
-        }
+            <div class="errores">
+                {{ form.non_field_errors }}
+            </div>
 
-        h2 {
-            color: #0B5A0B;
-            font-size: 21px;
-            margin-top: 25px;
-            margin-bottom: 22px;
-            padding-bottom: 10px;
-            border-bottom: 2px solid #536B39;
-        }
+            <h2>Datos personales</h2>
 
-        form p {
-            margin-bottom: 22px;
-        }
+            {{ form.as_p }}
 
-        form label {
-            display: block;
-            margin-bottom: 8px;
-            font-weight: bold;
-            font-size: 14px;
-            color: #263326;
-        }
+            <h2>Documentos obligatorios</h2>
 
-        input[type="text"],
-        input[type="email"],
-        input[type="number"],
-        input[type="tel"],
-        select,
-        textarea {
-            width: 100%;
-            padding: 12px;
-            border: 1px solid #cbd3c5;
-            border-radius: 6px;
-            font-family: Arial, sans-serif;
-            font-size: 14px;
-            background-color: #FFFFFF;
-        }
+            <div class="ayuda">
+                Adjunta los siguientes documentos para completar tu postulación:
 
-        input:focus,
-        select:focus,
-        textarea:focus {
-            outline: none;
-            border-color: #0B5A0B;
-            box-shadow: 0 0 0 3px rgba(11, 90, 11, 0.12);
-        }
+                <ul>
+                    <li>Certificado de antecedentes.</li>
+                    <li>Certificado de título profesional.</li>
+                    <li>Currículum vitae.</li>
+                </ul>
 
-        textarea {
-            min-height: 110px;
-            resize: vertical;
-        }
+                Formatos permitidos: PDF, JPG, PNG, DOC y DOCX.<br>
+                Tamaño máximo: 10 MB por archivo.
+            </div>
 
-        input[type="file"] {
-            width: 100%;
-            padding: 12px;
-            background-color: #f4f6f2;
-            border: 1px dashed #536B39;
-            border-radius: 6px;
-            font-size: 13px;
-        }
+            <button type="submit" class="boton-enviar">
+                Enviar postulación
+            </button>
 
-        .ayuda {
-            background-color: #f3f6ef;
-            border-left: 4px solid #536B39;
-            padding: 15px;
-            margin: 20px 0;
-            border-radius: 5px;
-            font-size: 14px;
-            line-height: 1.6;
-        }
-
-        .errorlist {
-            color: #b42318;
-            font-size: 13px;
-            padding-left: 20px;
-        }
-
-        .errores {
-            color: #b42318;
-            margin-bottom: 15px;
-        }
-
-        .boton-enviar {
-            width: 100%;
-            padding: 15px;
-            margin-top: 20px;
-            background-color: #0B5A0B;
-            color: #FFFFFF;
-            border: none;
-            border-radius: 7px;
-            font-size: 16px;
-            font-weight: bold;
-            cursor: pointer;
-            transition: background-color 0.2s;
-        }
-
-        .boton-enviar:hover {
-            background-color: #536B39;
-        }
-
-        .pie {
-            text-align: center;
-            padding: 18px;
-            background-color: #f4f6f2;
-            color: #536B39;
-            font-size: 12px;
-        }
-
-        @media (max-width: 600px) {
-            body {
-                padding: 15px 10px;
-            }
-
-            .encabezado {
-                padding: 25px 20px;
-            }
-
-            .encabezado h1 {
-                font-size: 23px;
-            }
-
-            .contenido {
-                padding: 25px 20px;
-            }
-        }
-    </style>
-</head>
-
-<body>
-
-    <div class="contenedor">
-
-        <header class="encabezado">
-            <h1>Postulación de Voluntariado</h1>
-
-            <p>
-                Fundación Sangre Verde
-                <br>
-                Completa tus datos personales y adjunta
-                los documentos solicitados para presentar
-                tu postulación.
-            </p>
-        </header>
-
-        <main class="contenido">
-
-            <form method="POST" enctype="multipart/form-data">
-
-                {% csrf_token %}
-
-                <div class="errores">
-                    {{ form.non_field_errors }}
-                </div>
-
-                <h2>Datos personales</h2>
-
-                {{ form.as_p }}
-
-                <h2>Documentos obligatorios</h2>
-
-                <div class="ayuda">
-                    Adjunta los siguientes documentos para completar
-                    tu postulación:
-
-                    <ul>
-                        <li>Certificado de antecedentes.</li>
-                        <li>Certificado de título profesional.</li>
-                        <li>Currículum vitae.</li>
-                    </ul>
-
-                    Formatos permitidos: PDF, JPG, PNG, DOC y DOCX.
-                    Tamaño máximo: 10 MB por archivo.
-                </div>
-
-                <button type="submit" class="boton-enviar">
-                    Enviar postulación
-                </button>
-
-            </form>
-
-        </main>
-
-        <footer class="pie">
-            Fundación Sangre Verde
-        </footer>
+        </form>
 
     </div>
 
-</body>
-</html>
+</div>
+
+{% endblock %}
