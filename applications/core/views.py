@@ -51,6 +51,8 @@ def editar_informacion_institucional(request):
 
 def contenidos_publicos(request):
     return render(request, "core/contenidos_publicos.html")
+
+
 def gestionar_publicaciones(request):
     publicaciones = Publicacion.objects.all().order_by("-creada_en")
 
@@ -82,7 +84,7 @@ def crear_publicacion(request):
         "core/formulario_publicacion.html",
         {
             "form": form,
-            "titulo": "Crear publicación",
+            "titulo": "Crear publicacion",
         },
     )
 
@@ -117,9 +119,10 @@ def editar_publicacion(request, publicacion_id):
         "core/formulario_publicacion.html",
         {
             "form": form,
-            "titulo": "Editar publicación",
+            "titulo": "Editar publicacion",
         },
     )
+
 
 @staff_member_required
 @require_POST
@@ -157,6 +160,7 @@ def rechazar_publicacion(request, publicacion_id):
 
     return redirect("core:gestionar_publicaciones")
 
+
 def archivar_publicacion(request, publicacion_id):
     publicacion = get_object_or_404(
         Publicacion,
@@ -180,3 +184,7 @@ def eliminar_publicacion(request, publicacion_id):
         publicacion.delete()
 
     return redirect("core:gestionar_publicaciones")
+
+
+def haz_tu_aporte(request):
+    return render(request, "core/haz_tu_aporte.html")

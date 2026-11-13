@@ -7,6 +7,7 @@ urlpatterns = [
     path('donaciones/', include('applications.donaciones.urls')),
     path('permutas/', include('applications.permutas.urls')),
     path("usuarios/", include("applications.usuarios.urls")),
+    path("solicitudes/", include("applications.solicitudes.urls")),
     path("", include("applications.core.urls")),
     # Módulo de voluntariado
     path(
