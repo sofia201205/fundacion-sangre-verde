@@ -1,12 +1,41 @@
 from django.shortcuts import render, redirect, get_object_or_404
+from django.contrib.auth.decorators import login_required
 from django.contrib.auth import get_user_model
+from django.http import HttpResponseForbidden
 
 from .models import Usuario
 from .forms import UsuarioForm
 from applications.solicitudes.models import VinculoProfesional
 
 
+def _es_administrador_general(user):
+    """Verifica si el usuario autenticado es Administrador general.
+    Primero busca el perfil Usuario vinculado por correo electronico.
+    Si no hay perfil, cae back a is_superuser (convención Django).
+    """
+    if not user or not getattr(user, "is_authenticated", False):
+        return False
+    # Intento 1: por correo y perfil Usuario
+    try:
+        correo = getattr(user, "email", None)
+        if correo:
+            usuario = Usuario.objects.get(correo=correo)
+            if usuario.rol.nombre_rol.strip().lower() == "administrador general":
+                return True
+    except Usuario.DoesNotExist:
+        pass
+    except Exception:
+        pass
+    # Intento 2: usuario superusuario (Django admin convention)
+    if user.is_superuser:
+        return True
+    return False
+
+
+@login_required
 def lista_usuarios(request):
+    if not _es_administrador_general(request.user):
+        return HttpResponseForbidden("Acceso denegado. Solo el Administrador general puede consultar usuarios.")
     usuarios = Usuario.objects.select_related("rol").all()
 
     return render(
@@ -16,7 +45,10 @@ def lista_usuarios(request):
     )
 
 
+@login_required
 def crear_usuario(request):
+    if not _es_administrador_general(request.user):
+        return HttpResponseForbidden("Acceso denegado. Solo el Administrador general puede crear usuarios.")
     if request.method == "POST":
         form = UsuarioForm(request.POST)
 
@@ -69,7 +101,10 @@ def crear_usuario(request):
     )
 
 
+@login_required
 def editar_usuario(request, usuario_id):
+    if not _es_administrador_general(request.user):
+        return HttpResponseForbidden("Acceso denegado. Solo el Administrador general puede editar usuarios.")
     usuario = get_object_or_404(
         Usuario,
         id_usuario=usuario_id,
