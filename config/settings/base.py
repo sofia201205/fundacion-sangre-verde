@@ -69,6 +69,7 @@ TEMPLATES = [
                 'django.template.context_processors.request',
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
+                'applications.usuarios.context_processors.usuario_admin',
             ],
         },
     },
@@ -136,3 +137,5 @@ JAZZMIN_SETTINGS = {
     "welcome_sign": "Bienvenido al sistema de Fundación Sangre Verde",
     "copyright": "Fundación Sangre Verde",
 }
+
+LOGIN_URL = "solicitudes:ingresar"
