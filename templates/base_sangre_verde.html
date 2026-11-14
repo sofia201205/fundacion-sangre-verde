@@ -849,9 +849,11 @@
                 Contenidos
             </a>
 
+            {% if es_admin %}
             <a href="{% url 'usuarios:lista_usuarios' %}">
                 Usuarios
             </a>
+            {% endif %}
 
 
             <div class="usuario-nav">

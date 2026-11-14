@@ -92,10 +92,12 @@
         <p>Noticias y publicaciones institucionales.</p>
     </a>
 
+    {% if es_admin %}
     <a href="{% url 'usuarios:lista_usuarios' %}" class="modulo">
         <h3>👥 Usuarios</h3>
         <p>Administración de usuarios y roles.</p>
     </a>
+    {% endif %}
 
 </div>
 
