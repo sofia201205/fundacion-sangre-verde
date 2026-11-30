@@ -2,6 +2,7 @@ from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth import get_user_model
 from django.http import HttpResponseForbidden
+from django.views.decorators.http import require_POST
 
 from .models import Usuario
 from .forms import UsuarioForm
@@ -131,3 +132,30 @@ def editar_usuario(request, usuario_id):
             "titulo": "Editar usuario",
         },
     )
+@login_required
+@require_POST
+def deshabilitar_usuario(request, usuario_id):
+    if not _es_administrador_general(request.user):
+        return HttpResponseForbidden(
+            "Acceso denegado. Solo el Administrador general puede deshabilitar usuarios."
+        )
+
+    usuario = get_object_or_404(
+        Usuario,
+        id_usuario=usuario_id,
+    )
+
+    # Deshabilitar el usuario interno sin borrar su historial
+    usuario.estado_cuenta = False
+    usuario.save(update_fields=["estado_cuenta"])
+
+    # Deshabilitar también su cuenta Django para impedir el inicio de sesión
+    User = get_user_model()
+    cuentas = User.objects.filter(username=usuario.correo)
+
+    if not cuentas.exists():
+        cuentas = User.objects.filter(email=usuario.correo)
+
+    cuentas.update(is_active=False)
+
+    return redirect("usuarios:lista_usuarios")

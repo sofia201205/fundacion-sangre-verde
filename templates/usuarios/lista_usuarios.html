@@ -151,14 +151,20 @@
                         </a>
 
                         {% if usuario.estado_cuenta %}
-                            <button
-                                type="button"
-                                class="btn-deshabilitar"
-                                disabled
-                                title="Pendiente de conectar a la función de deshabilitar"
+                            <form
+                                method="post"
+                                action="{% url 'usuarios:deshabilitar_usuario' usuario.id_usuario %}"
+                                style="display: inline;"
                             >
-                                Deshabilitar
-                            </button>
+                                {% csrf_token %}
+                                <button
+                                    type="submit"
+                                    class="btn-deshabilitar"
+                                    onclick="return confirm('¿Seguro que deseas deshabilitar esta cuenta?');"
+                                >
+                                    Deshabilitar
+                                </button>
+                            </form>
                         {% endif %}
                     </div>
                 </td>

@@ -87,6 +87,12 @@ class AccesoUsuariosTests(TestCase):
 
     def _url_editar(self):
         return reverse("usuarios:editar_usuario", args=[self.usuario_admin.id_usuario])
+    
+    def _url_deshabilitar(self):
+        return reverse(
+            "usuarios:deshabilitar_usuario",
+            args=[self.usuario_profesional.id_usuario],
+        )
 
     def test_sin_login_redirige_a_login(self):
         """1. Usuario sin iniciar sesión debe ser redirigido a login."""
@@ -150,3 +156,16 @@ class AccesoUsuariosTests(TestCase):
         # El enlace debe estar presente para admin (renderizado como /usuarios/)
         self.assertIn('href="/usuarios/"', html)
         self.assertIn('Administración de usuarios y roles', html)
+
+    def test_admin_puede_deshabilitar_usuario(self):
+        self._login(self.user_admin_django)
+
+        response = self.client.post(self._url_deshabilitar())
+
+        self.assertEqual(response.status_code, 302)
+
+        self.usuario_profesional.refresh_from_db()
+        self.user_profesional_django.refresh_from_db()
+
+        self.assertFalse(self.usuario_profesional.estado_cuenta)
+        self.assertFalse(self.user_profesional_django.is_active)
