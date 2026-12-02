@@ -1,6 +1,7 @@
-from django.contrib.auth.views import LoginView, LogoutView
+from django.contrib.auth.views import LogoutView
 from django.urls import path
 from .views import (
+    LoginPorRolView,
     ActualizarEstadoView,
     AsignarProfesionalView,
     DocumentoDescargaView,
@@ -33,7 +34,7 @@ urlpatterns = [
         name="editar_atencion",
     ),
     path("historial/", historial_atenciones, name="historial_atenciones"),
-    path("ingresar/", LoginView.as_view(template_name="solicitudes/ingresar.html", next_page="solicitudes:coordinador_lista"), name="ingresar"),
+    path("ingresar/", LoginPorRolView.as_view(), name="ingresar"),
     path("salir/", LogoutView.as_view(next_page="core:inicio"), name="salir"),
     path("mis-notificaciones/", MisNotificacionesView.as_view(), name="mis_notificaciones"),
     path("para-asignar/", SolicitudesParaAsignarView.as_view(), name="para_asignar"),
