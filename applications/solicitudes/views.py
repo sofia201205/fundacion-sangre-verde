@@ -7,9 +7,12 @@ from django.views.generic import DetailView, ListView, TemplateView
 from django.views.generic.edit import FormMixin
 from django.http import Http404, FileResponse
 from django.contrib.auth import get_user_model
+from django.contrib.auth.views import LoginView
+from django.urls import reverse
 
 from django.contrib.auth.mixins import LoginRequiredMixin, PermissionRequiredMixin
 from applications.voluntarios.models import Profesional
+from applications.usuarios.models import Usuario
 
 from .forms import AtencionForm, AsignacionSolicitudForm, EstadoSolicitudForm, RevisionSolicitudForm
 from .models import AsignacionProfesional, Atencion, Beneficiario, NotificacionSolicitud, SolicitudAtencion, VinculoProfesional, Solicitud
@@ -25,6 +28,44 @@ def _obtener_profesional(request):
     if usuario_actual.rol.nombre_rol.strip().lower() != "profesional":
         raise PermissionDenied
     return usuario_actual
+
+def _es_coordinador_o_admin(user):
+    if not user or not user.is_authenticated:
+        return False
+
+    if user.is_superuser:
+        return True
+
+    correo = user.email or user.username
+
+    try:
+        usuario = Usuario.objects.select_related("rol").get(correo=correo)
+    except Usuario.DoesNotExist:
+        return False
+
+    if not usuario.estado_cuenta or not usuario.rol:
+        return False
+
+    rol = usuario.rol.nombre_rol.strip().lower()
+
+    return rol in ["coordinador de área", "administrador general"]
+
+class LoginPorRolView(LoginView):
+    template_name = "solicitudes/ingresar.html"
+
+    def get_success_url(self):
+        user = self.request.user
+
+        if _es_coordinador_o_admin(user):
+            return reverse("solicitudes:coordinador_lista")
+
+        try:
+            _obtener_profesional(self.request)
+            return reverse("solicitudes:solicitudes_asignadas")
+        except PermissionDenied:
+            return reverse("core:inicio")
+
+
 
 
 @login_required
@@ -181,12 +222,22 @@ class SolicitudesCoordinadorView(LoginRequiredMixin, ListView):
     context_object_name = "solicitudes"
     login_url = "/solicitudes/ingresar/"
 
+    def dispatch(self, request, *args, **kwargs):
+        if not request.user.is_authenticated:
+            return self.handle_no_permission()
+
+        if not _es_coordinador_o_admin(request.user):
+            raise PermissionDenied
+
+        return super().dispatch(request, *args, **kwargs)
+
     def get_queryset(self):
         return (
             Solicitud.objects
             .select_related("solicitante", "area")
             .order_by("-fecha_solicitud", "-id")
         )
+
 
 
 class SolicitudesParaAsignarView(SolicitudesCoordinadorView):
