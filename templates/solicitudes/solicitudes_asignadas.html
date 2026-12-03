@@ -1,346 +1,86 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Solicitudes asignadas - Fundación Sangre Verde</title>
-    <style>
-        :root {
-            --verde-oscuro: #0B5A0B;
-            --verde-oliva: #536B39;
-            --amarillo: #FFD600;
-            --blanco: #ffffff;
-            --fondo: #f4f7f4;
-            --texto: #243024;
-            --borde: #e2e8e2;
-        }
+{% extends "solicitudes/base_profesional.html" %}
 
-        * {
-            box-sizing: border-box;
-        }
+{% block title %}Solicitudes asignadas - Fundación Sangre Verde{% endblock %}
 
-        body {
-            margin: 0;
-            font-family: "Segoe UI", Arial, sans-serif;
-            background-color: var(--fondo);
-            color: var(--texto);
-            line-height: 1.5;
-        }
+{% block nav_solicitudes %} aria-current="page"{% endblock %}
 
-        header {
-            background: linear-gradient(135deg, var(--verde-oscuro), var(--verde-oliva));
-            color: var(--blanco);
-            padding: 28px 20px;
-            border-bottom: 4px solid var(--amarillo);
-        }
+{% block page_title %}Solicitudes asignadas{% endblock %}
 
-        .header-inner {
-            max-width: 1100px;
-            margin: 0 auto;
-        }
+{% block page_description %}Revisa y gestiona las solicitudes de atención que tienes a cargo.{% endblock %}
 
-        .brand {
-            font-size: 14px;
-            letter-spacing: 1px;
-            text-transform: uppercase;
-            opacity: 0.95;
-            margin-bottom: 6px;
-        }
+{% block content %}
+<div class="resumen">
+    <div class="stat">
+        <span class="stat-numero">{{ asignaciones|length }}</span>
+        <span class="stat-etiqueta">Solicitudes asignadas</span>
+    </div>
+    <div class="leyenda" aria-label="Significado de los colores de estado">
+        <span>Estados:</span>
+        <span class="badge badge-amarillo">Asignada</span>
+        <span class="badge badge-verde">En atención</span>
+        <span class="badge badge-gris">Otro</span>
+    </div>
+</div>
 
-        header h1 {
-            margin: 0 0 8px;
-            font-size: 32px;
-            font-weight: 700;
-        }
+<section class="tarjeta" aria-label="Listado de solicitudes asignadas">
+    {% if asignaciones %}
+    <div class="tabla-envoltorio">
+        <table>
+            <thead>
+                <tr>
+                    <th>N° solicitud</th>
+                    <th>Recepción</th>
+                    <th>Área</th>
+                    <th>Beneficiario</th>
+                    <th>Motivo</th>
+                    <th>Estado</th>
+                    <th><span class="sr-only">Acciones</span></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for asignacion in asignaciones %}
+                <tr>
+                    <td data-label="N° solicitud"><span class="id-pill">#{{ asignacion.solicitud.id_solicitud }}</span></td>
+                    <td class="celda-fecha" data-label="Recepción">{{ asignacion.solicitud.fecha_hora_recepcion|date:"d/m/Y H:i" }}</td>
+                    <td data-label="Área">{{ asignacion.solicitud.area.nombre_area }}</td>
+                    <td data-label="Beneficiario">{{ asignacion.solicitud.beneficiario.nombres }} {{ asignacion.solicitud.beneficiario.apellidos }}</td>
+                    <td class="celda-motivo" data-label="Motivo">
+                        <div class="motivo-texto" title="{{ asignacion.solicitud.motivo_consulta }}">{{ asignacion.solicitud.motivo_consulta }}</div>
+                    </td>
+                    <td data-label="Estado">
+                        {% with estado=asignacion.solicitud.estado_actual|lower %}
+                        {% if 'asignada' in estado %}
+                        <span class="badge badge-amarillo">{{ asignacion.solicitud.estado_actual }}</span>
+                        {% elif 'atencion' in estado or 'atención' in estado %}
+                        <span class="badge badge-verde">{{ asignacion.solicitud.estado_actual }}</span>
+                        {% else %}
+                        <span class="badge badge-gris">{{ asignacion.solicitud.estado_actual }}</span>
+                        {% endif %}
+                        {% endwith %}
+                    </td>
+                    <td class="celda-acciones" data-label="Acciones">
+                        <div class="acciones-fila">
+                            <a class="btn btn-sm btn-secundario" href="{% url 'solicitudes:detalle_solicitud' asignacion.solicitud.id_solicitud %}"><span class="btn-icono" aria-hidden="true">›</span> Ver detalle</a>
+                            {% with atencion_activa=asignacion.solicitud.atenciones_activas|first %}
+                            {% if atencion_activa and atencion_activa.profesional_id == asignacion.profesional_id and asignacion.estado_asignacion|lower == "asignada" %}
+                            <a class="btn btn-sm btn-secundario" href="{% url 'solicitudes:editar_atencion' atencion_activa.id_atencion %}"><span class="btn-icono" aria-hidden="true">✎</span> Editar atención</a>
+                            {% elif not atencion_activa %}
+                            <a class="btn btn-sm btn-suave" href="{% url 'solicitudes:registrar_atencion' asignacion.solicitud.id_solicitud %}"><span class="btn-icono" aria-hidden="true">+</span> Registrar atención</a>
+                            {% endif %}
+                            {% endwith %}
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="estado-vacio">
+        <h3>No tienes solicitudes asignadas</h3>
+        <p>Cuando se te asigne una nueva solicitud de atención, aparecerá aquí para que puedas revisarla.</p>
+    </div>
+    {% endif %}
+</section>
 
-        header p {
-            margin: 0;
-            max-width: 720px;
-            font-size: 16px;
-            opacity: 0.95;
-        }
-
-        main {
-            max-width: 1100px;
-            margin: 30px auto;
-            padding: 0 20px 40px;
-        }
-
-        .card {
-            background-color: var(--blanco);
-            border: 1px solid var(--borde);
-            border-radius: 14px;
-            box-shadow: 0 8px 24px rgba(11, 90, 11, 0.08);
-            overflow: hidden;
-        }
-
-        .card-header {
-            padding: 18px 22px;
-            border-bottom: 1px solid var(--borde);
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 12px;
-            flex-wrap: wrap;
-        }
-
-        .card-header-actions {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            flex-wrap: wrap;
-        }
-
-        .card-header h2 {
-            margin: 0;
-            font-size: 18px;
-            color: var(--verde-oscuro);
-        }
-
-        .badge-count {
-            background-color: var(--amarillo);
-            color: #3a3300;
-            padding: 6px 12px;
-            border-radius: 999px;
-            font-size: 13px;
-            font-weight: 600;
-            white-space: nowrap;
-        }
-
-        .table-wrap {
-            width: 100%;
-            overflow-x: auto;
-        }
-
-        table {
-            width: 100%;
-            border-collapse: separate;
-            border-spacing: 0;
-            min-width: 760px;
-        }
-
-        thead th {
-            background-color: #f0f5f0;
-            color: var(--verde-oscuro);
-            text-align: left;
-            padding: 14px 16px;
-            font-size: 13px;
-            text-transform: uppercase;
-            letter-spacing: 0.4px;
-            border-bottom: 2px solid var(--verde-oliva);
-        }
-
-        tbody td {
-            padding: 16px;
-            border-bottom: 1px solid var(--borde);
-            vertical-align: top;
-            font-size: 15px;
-        }
-
-        tbody tr:last-child td {
-            border-bottom: none;
-        }
-
-        tbody tr:hover {
-            background-color: #f8fbf8;
-        }
-
-        .id-pill {
-            display: inline-block;
-            background-color: var(--verde-oscuro);
-            color: var(--blanco);
-            padding: 4px 10px;
-            border-radius: 999px;
-            font-weight: 600;
-            font-size: 13px;
-        }
-
-        .fecha {
-            color: var(--verde-oliva);
-            font-weight: 500;
-            white-space: nowrap;
-        }
-
-        .motivo {
-            max-width: 420px;
-        }
-
-        .estado {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            padding: 6px 12px;
-            border-radius: 999px;
-            font-size: 13px;
-            font-weight: 600;
-            background-color: #eef5ee;
-            color: var(--verde-oscuro);
-            border: 1px solid #d7e4d7;
-            white-space: nowrap;
-        }
-
-        .estado::before {
-            content: "";
-            width: 8px;
-            height: 8px;
-            border-radius: 50%;
-            background-color: var(--amarillo);
-            box-shadow: 0 0 0 3px rgba(255, 214, 0, 0.25);
-            flex-shrink: 0;
-        }
-
-        .acciones-celda {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 8px;
-        }
-
-        .btn-detalle,
-        .btn-registrar {
-            display: inline-block;
-            background-color: var(--verde-oscuro);
-            color: var(--blanco);
-            text-decoration: none;
-            padding: 8px 14px;
-            border-radius: 8px;
-            font-size: 13px;
-            font-weight: 600;
-            transition: background-color 0.2s ease, transform 0.1s ease;
-            white-space: nowrap;
-        }
-
-        .btn-detalle:hover,
-        .btn-registrar:hover {
-            background-color: var(--verde-oliva);
-        }
-
-        .btn-registrar {
-            background-color: var(--verde-oliva);
-        }
-
-        .btn-registrar:hover {
-            background-color: var(--verde-oscuro);
-        }
-
-        .empty-state {
-            text-align: center;
-            padding: 48px 24px;
-            color: var(--verde-oliva);
-        }
-
-        .empty-icon {
-            width: 64px;
-            height: 64px;
-            margin: 0 auto 14px;
-            border-radius: 50%;
-            background-color: #f0f5f0;
-            border: 2px dashed var(--verde-oliva);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 28px;
-            color: var(--verde-oscuro);
-        }
-
-        .empty-state h3 {
-            margin: 0 0 6px;
-            color: var(--verde-oscuro);
-            font-size: 20px;
-        }
-
-        .empty-state p {
-            margin: 0;
-            font-size: 15px;
-        }
-
-        @media (max-width: 768px) {
-            header h1 {
-                font-size: 26px;
-            }
-
-            main {
-                margin-top: 20px;
-                padding: 0 14px 28px;
-            }
-
-            .card-header {
-                flex-direction: column;
-                align-items: flex-start;
-            }
-
-            table {
-                min-width: 640px;
-            }
-        }
-    </style>
-</head>
-<body>
-
-    <header>
-        <div class="header-inner">
-            <div class="brand">Fundación Sangre Verde</div>
-            <h1>Solicitudes asignadas</h1>
-            <p>Revisa las solicitudes de atención que tienes asignadas, con su fecha de recepción, área responsable, motivo de consulta y estado actual.</p>
-        </div>
-    </header>
-
-    <main>
-        <section class="card">
-            <div class="card-header">
-                <h2>Mis asignaciones</h2>
-                <div class="card-header-actions">
-                    <a class="btn-registrar" href="{% url 'solicitudes:historial_atenciones' %}">Historial de atenciones</a>
-                    <span class="badge-count">{{ asignaciones|length }} solicitud(es)</span>
-                </div>
-            </div>
-
-            {% if asignaciones %}
-            <div class="table-wrap">
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Número de solicitud</th>
-                            <th>Fecha de recepción</th>
-                            <th>Área</th>
-                            <th>Motivo</th>
-                            <th>Estado</th>
-                            <th>Acciones</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {% for asignacion in asignaciones %}
-                        <tr>
-                            <td><span class="id-pill">#{{ asignacion.solicitud.id_solicitud }}</span></td>
-                            <td class="fecha">{{ asignacion.solicitud.fecha_hora_recepcion }}</td>
-                            <td>{{ asignacion.solicitud.area.nombre_area }}</td>
-                            <td class="motivo">{{ asignacion.solicitud.motivo_consulta }}</td>
-                            <td><span class="estado">{{ asignacion.solicitud.estado_actual }}</span></td>
-                            <td>
-                                <div class="acciones-celda">
-                                    <a class="btn-detalle" href="{% url 'solicitudes:detalle_solicitud' asignacion.solicitud.id_solicitud %}">Ver detalles</a>
-                                    {% with atencion_activa=asignacion.solicitud.atenciones_activas|first %}
-                                    {% if atencion_activa %}
-                                    <a class="btn-registrar" href="{% url 'solicitudes:editar_atencion' atencion_activa.id_atencion %}">Editar atención</a>
-                                    {% else %}
-                                    <a class="btn-registrar" href="{% url 'solicitudes:registrar_atencion' asignacion.solicitud.id_solicitud %}">Registrar atención</a>
-                                    {% endif %}
-                                    {% endwith %}
-                                </div>
-                            </td>
-                        </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
-            </div>
-            {% else %}
-            <div class="empty-state">
-                <div class="empty-icon">&#10003;</div>
-                <h3>No tienes solicitudes asignadas</h3>
-                <p>Cuando se te asigne una nueva solicitud de atención, aparecerá aquí para que puedas revisarla.</p>
-            </div>
-            {% endif %}
-        </section>
-    </main>
-
-</body>
-</html>
+{% endblock %}

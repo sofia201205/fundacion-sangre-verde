@@ -1,211 +1,80 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Detalle de solicitud - Fundación Sangre Verde</title>
-    <style>
-        :root {
-            --verde-oscuro: #0B5A0B;
-            --verde-oliva: #536B39;
-            --amarillo: #FFD600;
-            --blanco: #ffffff;
-            --fondo: #f4f7f4;
-            --texto: #243024;
-            --borde: #e2e8e2;
-        }
+{% extends "solicitudes/base_profesional.html" %}
 
-        * {
-            box-sizing: border-box;
-        }
+{% block title %}Solicitud #{{ solicitud.id_solicitud }} - Fundación Sangre Verde{% endblock %}
 
-        body {
-            margin: 0;
-            font-family: "Segoe UI", Arial, sans-serif;
-            background-color: var(--fondo);
-            color: var(--texto);
-            line-height: 1.5;
-        }
+{% block nav_solicitudes %} aria-current="page"{% endblock %}
 
-        header {
-            background: linear-gradient(135deg, var(--verde-oscuro), var(--verde-oliva));
-            color: var(--blanco);
-            padding: 28px 20px;
-            border-bottom: 4px solid var(--amarillo);
-        }
+{% block migas %}
+<nav class="migas" aria-label="Migas de pan">
+    <ol class="migas-lista">
+        <li><a href="{% url 'solicitudes:solicitudes_asignadas' %}">Solicitudes asignadas</a></li>
+        <li aria-current="page">Solicitud #{{ solicitud.id_solicitud }}</li>
+    </ol>
+</nav>
+{% endblock %}
 
-        .header-inner {
-            max-width: 1100px;
-            margin: 0 auto;
-        }
+{% block page_title %}Solicitud #{{ solicitud.id_solicitud }}{% endblock %}
 
-        .brand {
-            font-size: 14px;
-            letter-spacing: 1px;
-            text-transform: uppercase;
-            opacity: 0.95;
-            margin-bottom: 6px;
-        }
+{% block page_description %}Datos de la solicitud y contacto del solicitante para coordinar la atención.{% endblock %}
 
-        header h1 {
-            margin: 0 0 8px;
-            font-size: 32px;
-            font-weight: 700;
-        }
-
-        header p {
-            margin: 0;
-            max-width: 720px;
-            font-size: 16px;
-            opacity: 0.95;
-        }
-
-        main {
-            max-width: 1100px;
-            margin: 30px auto;
-            padding: 0 20px 40px;
-        }
-
-        .card {
-            background-color: var(--blanco);
-            border: 1px solid var(--borde);
-            border-radius: 14px;
-            box-shadow: 0 8px 24px rgba(11, 90, 11, 0.08);
-            overflow: hidden;
-        }
-
-        .card-header {
-            padding: 18px 22px;
-            border-bottom: 1px solid var(--borde);
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 12px;
-            flex-wrap: wrap;
-        }
-
-        .card-header h2 {
-            margin: 0;
-            font-size: 18px;
-            color: var(--verde-oscuro);
-        }
-
-        .id-pill {
-            display: inline-block;
-            background-color: var(--verde-oscuro);
-            color: var(--blanco);
-            padding: 4px 10px;
-            border-radius: 999px;
-            font-weight: 600;
-            font-size: 13px;
-        }
-
-        .card-body {
-            padding: 22px;
-        }
-
-        .detalle-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-            gap: 16px;
-        }
-
-        .detalle-item {
-            background-color: #f8fbf8;
-            border: 1px solid var(--borde);
-            border-radius: 10px;
-            padding: 14px 16px;
-        }
-
-        .detalle-label {
-            font-size: 12px;
-            text-transform: uppercase;
-            letter-spacing: 0.4px;
-            color: var(--verde-oliva);
-            margin-bottom: 4px;
-            font-weight: 600;
-        }
-
-        .detalle-valor {
-            font-size: 16px;
-            color: var(--texto);
-            font-weight: 500;
-            word-break: break-word;
-        }
-
-        .acciones {
-            margin-top: 20px;
-        }
-
-        .btn-volver {
-            display: inline-block;
-            background-color: var(--verde-oscuro);
-            color: var(--blanco);
-            text-decoration: none;
-            padding: 10px 16px;
-            border-radius: 8px;
-            font-size: 14px;
-            font-weight: 600;
-            transition: background-color 0.2s ease;
-        }
-
-        .btn-volver:hover {
-            background-color: var(--verde-oliva);
-        }
-
-        @media (max-width: 768px) {
-            header h1 {
-                font-size: 26px;
-            }
-
-            main {
-                margin-top: 20px;
-                padding: 0 14px 28px;
-            }
-        }
-    </style>
-</head>
-<body>
-
-    <header>
-        <div class="header-inner">
-            <div class="brand">Fundación Sangre Verde</div>
-            <h1>Detalle de solicitud</h1>
-            <p>Información de contacto del solicitante asociado a la solicitud seleccionada.</p>
+{% block content %}
+<section class="tarjeta">
+    <div class="tarjeta-cabecera">
+        <h2>Resumen de la solicitud</h2>
+        {% with estado=solicitud.estado_actual|lower %}
+        {% if 'asignada' in estado %}
+        <span class="badge badge-amarillo">{{ solicitud.estado_actual }}</span>
+        {% elif 'atencion' in estado or 'atención' in estado %}
+        <span class="badge badge-verde">{{ solicitud.estado_actual }}</span>
+        {% else %}
+        <span class="badge badge-gris">{{ solicitud.estado_actual }}</span>
+        {% endif %}
+        {% endwith %}
+    </div>
+    <div class="tarjeta-cuerpo">
+        <div class="datos-grid">
+            <div class="dato">
+                <span class="dato-label">Área</span>
+                <span class="dato-valor">{{ solicitud.area.nombre_area }}</span>
+            </div>
+            <div class="dato">
+                <span class="dato-label">Beneficiario</span>
+                <span class="dato-valor">{{ solicitud.beneficiario.nombres }} {{ solicitud.beneficiario.apellidos }}</span>
+            </div>
+            <div class="dato">
+                <span class="dato-label">Fecha de recepción</span>
+                <span class="dato-valor">{{ solicitud.fecha_hora_recepcion|date:"d/m/Y H:i" }}</span>
+            </div>
+            <div class="dato dato-ancho">
+                <span class="dato-label">Motivo de consulta</span>
+                <span class="dato-valor">{{ solicitud.motivo_consulta }}</span>
+            </div>
         </div>
-    </header>
+    </div>
+</section>
 
-    <main>
-        <section class="card">
-            <div class="card-header">
-                <h2>Datos de contacto del solicitante</h2>
-                <span class="id-pill">Solicitud #{{ solicitud.id_solicitud }}</span>
+<section class="tarjeta">
+    <div class="tarjeta-cabecera">
+        <h2>Datos de contacto del solicitante</h2>
+    </div>
+    <div class="tarjeta-cuerpo">
+        <div class="datos-grid">
+            <div class="dato">
+                <span class="dato-label">Nombre</span>
+                <span class="dato-valor">{{ solicitud.solicitante.nombres }} {{ solicitud.solicitante.apellidos }}</span>
             </div>
-            <div class="card-body">
-                <div class="detalle-grid">
-                    <div class="detalle-item">
-                        <div class="detalle-label">Nombre</div>
-                        <div class="detalle-valor">{{ solicitud.solicitante.nombres }}</div>
-                    </div>
-                    <div class="detalle-item">
-                        <div class="detalle-label">Apellidos</div>
-                        <div class="detalle-valor">{{ solicitud.solicitante.apellidos }}</div>
-                    </div>
-                    <div class="detalle-item">
-                        <div class="detalle-label">Correo</div>
-                        <div class="detalle-valor">{{ solicitud.solicitante.correo }}</div>
-                    </div>
-                    <div class="detalle-item">
-                        <div class="detalle-label">Teléfono</div>
-                        <div class="detalle-valor">{{ solicitud.solicitante.telefono }}</div>
-                    </div>
-                </div>
-                <div class="acciones">
-                    <a class="btn-volver" href="{% url 'solicitudes:solicitudes_asignadas' %}">Volver a mis asignaciones</a>
-                </div>
+            <div class="dato">
+                <span class="dato-label">Correo</span>
+                <span class="dato-valor"><a class="contacto-link" href="mailto:{{ solicitud.solicitante.correo }}">{{ solicitud.solicitante.correo }}</a></span>
             </div>
-        </section>
-    </main>
-
-</body>
-</html>
+            <div class="dato">
+                <span class="dato-label">Teléfono</span>
+                <span class="dato-valor"><a class="contacto-link" href="tel:{{ solicitud.solicitante.telefono|cut:' ' }}">{{ solicitud.solicitante.telefono }}</a></span>
+            </div>
+        </div>
+    </div>
+    <div class="tarjeta-pie">
+        <a class="btn btn-secundario" href="{% url 'solicitudes:solicitudes_asignadas' %}">Volver a solicitudes asignadas</a>
+    </div>
+</section>
+{% endblock %}
