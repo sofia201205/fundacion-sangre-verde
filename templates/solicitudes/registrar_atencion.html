@@ -1,184 +1,40 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Registrar atención - Fundación Sangre Verde</title>
-    <style>
-        :root {
-            --verde-oscuro: #0B5A0B;
-            --verde-oliva: #536B39;
-            --amarillo: #FFD600;
-            --blanco: #ffffff;
-            --fondo: #f4f7f4;
-            --texto: #243024;
-            --borde: #e2e8e2;
-        }
+{% extends "solicitudes/base_profesional.html" %}
 
-        * { box-sizing: border-box; }
+{% block title %}Registrar atención - Fundación Sangre Verde{% endblock %}
 
-        body {
-            margin: 0;
-            font-family: "Segoe UI", Arial, sans-serif;
-            background-color: var(--fondo);
-            color: var(--texto);
-            line-height: 1.5;
-        }
+{% block nav_solicitudes %} aria-current="page"{% endblock %}
 
-        header {
-            background: linear-gradient(135deg, var(--verde-oscuro), var(--verde-oliva));
-            color: var(--blanco);
-            padding: 28px 20px;
-            border-bottom: 4px solid var(--amarillo);
-        }
+{% block migas %}
+<nav class="migas" aria-label="Migas de pan">
+    <ol class="migas-lista">
+        <li><a href="{% url 'solicitudes:solicitudes_asignadas' %}">Solicitudes asignadas</a></li>
+        <li><a href="{% url 'solicitudes:detalle_solicitud' solicitud.id_solicitud %}">Solicitud #{{ solicitud.id_solicitud }}</a></li>
+        <li aria-current="page">Registrar atención</li>
+    </ol>
+</nav>
+{% endblock %}
 
-        .header-inner { max-width: 1100px; margin: 0 auto; }
+{% block page_title %}Registrar atención{% endblock %}
 
-        .brand {
-            font-size: 14px;
-            letter-spacing: 1px;
-            text-transform: uppercase;
-            opacity: 0.95;
-            margin-bottom: 6px;
-        }
+{% block page_description %}Ingresa la fecha, hora, persona atendida y tipo de atención realizada.{% endblock %}
 
-        header h1 { margin: 0 0 8px; font-size: 32px; font-weight: 700; }
-        header p { margin: 0; max-width: 720px; font-size: 16px; opacity: 0.95; }
-
-        main { max-width: 760px; margin: 30px auto; padding: 0 20px 40px; }
-
-        .card {
-            background-color: var(--blanco);
-            border: 1px solid var(--borde);
-            border-radius: 14px;
-            box-shadow: 0 8px 24px rgba(11, 90, 11, 0.08);
-            overflow: hidden;
-        }
-
-        .card-header {
-            padding: 18px 22px;
-            border-bottom: 1px solid var(--borde);
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 12px;
-            flex-wrap: wrap;
-        }
-
-        .card-header h2 { margin: 0; font-size: 18px; color: var(--verde-oscuro); }
-
-        .id-pill {
-            display: inline-block;
-            background-color: var(--verde-oscuro);
-            color: var(--blanco);
-            padding: 4px 10px;
-            border-radius: 999px;
-            font-weight: 600;
-            font-size: 13px;
-        }
-
-        .card-body { padding: 22px; }
-
-        form p { margin: 0 0 16px; }
-
-        label {
-            display: block;
-            font-size: 13px;
-            text-transform: uppercase;
-            letter-spacing: 0.4px;
-            color: var(--verde-oliva);
-            margin-bottom: 6px;
-            font-weight: 600;
-        }
-
-        input[type="text"],
-        input[type="date"],
-        input[type="time"],
-        select {
-            width: 100%;
-            padding: 10px 12px;
-            border: 1px solid var(--borde);
-            border-radius: 8px;
-            font-size: 15px;
-            font-family: inherit;
-            color: var(--texto);
-            background-color: #fff;
-        }
-
-        input:focus, select:focus {
-            outline: none;
-            border-color: var(--verde-oliva);
-            box-shadow: 0 0 0 3px rgba(83, 107, 57, 0.15);
-        }
-
-        .helptext { display: block; font-size: 13px; color: var(--verde-oliva); margin-top: 4px; }
-        .errorlist { margin: 6px 0 0; padding-left: 18px; color: #a11; font-size: 14px; }
-
-        .acciones {
-            margin-top: 22px;
-            display: flex;
-            gap: 10px;
-            flex-wrap: wrap;
-        }
-
-        .btn {
-            display: inline-block;
-            background-color: var(--verde-oscuro);
-            color: var(--blanco);
-            text-decoration: none;
-            padding: 10px 16px;
-            border-radius: 8px;
-            font-size: 14px;
-            font-weight: 600;
-            border: none;
-            cursor: pointer;
-            transition: background-color 0.2s ease;
-        }
-
-        .btn:hover { background-color: var(--verde-oliva); }
-
-        .btn-secundario {
-            background-color: #eef5ee;
-            color: var(--verde-oscuro);
-            border: 1px solid var(--borde);
-        }
-
-        .btn-secundario:hover { background-color: #e2ede2; }
-
-        @media (max-width: 768px) {
-            header h1 { font-size: 26px; }
-            main { margin-top: 20px; padding: 0 14px 28px; }
-        }
-    </style>
-</head>
-<body>
-
-    <header>
-        <div class="header-inner">
-            <div class="brand">Fundación Sangre Verde</div>
-            <h1>Registrar atención</h1>
-            <p>Registra la atención realizada para la solicitud seleccionada, indicando fecha, hora, persona atendida y tipo de atención.</p>
+{% block content %}
+<div class="contenedor-angosto">
+    <section class="tarjeta">
+        <div class="tarjeta-cabecera">
+            <h2>Nueva atención</h2>
+            <span class="id-pill">Solicitud #{{ solicitud.id_solicitud }}</span>
         </div>
-    </header>
-
-    <main>
-        <section class="card">
-            <div class="card-header">
-                <h2>Nueva atención</h2>
-                <span class="id-pill">Solicitud #{{ solicitud.id_solicitud }}</span>
+        <form method="post">
+            {% csrf_token %}
+            <div class="tarjeta-cuerpo">
+                {% include "solicitudes/_campos_atencion.html" %}
             </div>
-            <div class="card-body">
-                <form method="post">
-                    {% csrf_token %}
-                    {{ form.as_p }}
-                    <div class="acciones">
-                        <button type="submit" class="btn">Guardar atención</button>
-                        <a class="btn btn-secundario" href="{% url 'solicitudes:solicitudes_asignadas' %}">Cancelar</a>
-                    </div>
-                </form>
+            <div class="tarjeta-pie">
+                <button type="submit" class="btn btn-primario">Guardar atención</button>
+                <a class="btn btn-secundario" href="{% url 'solicitudes:solicitudes_asignadas' %}">Cancelar</a>
             </div>
-        </section>
-    </main>
-
-</body>
-</html>
+        </form>
+    </section>
+</div>
+{% endblock %}
