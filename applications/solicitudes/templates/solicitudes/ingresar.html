@@ -52,6 +52,22 @@
         width: 100%;
     }
 
+    .recuperar-contrasena {
+        text-align: right;
+        margin: -5px 0 15px;
+    }
+
+    .recuperar-contrasena a {
+        color: var(--verde-principal);
+        font-size: 0.9rem;
+        font-weight: 700;
+        text-decoration: none;
+    }
+
+    .recuperar-contrasena a:hover {
+        text-decoration: underline;
+    }
+
     .btn-ingresar {
         width: 100%;
         margin-top: 8px;
@@ -130,6 +146,12 @@
                 >
             {% endif %}
 
+            <div class="recuperar-contrasena">
+                <a href="{% url 'solicitudes:password_reset' %}">
+                    ¿Olvidaste tu contraseña?
+                </a>
+            </div>
+
             <button
                 type="submit"
                 class="btn-ingresar"
@@ -141,7 +163,7 @@
 
         <div class="crear-cuenta">
             ¿No tienes una cuenta?
-            <a href="{% url 'usuarios:crear_usuario' %}">
+            <a href="{% url 'usuarios:registrar_cuenta' %}">
                 Crear cuenta
             </a>
         </div>

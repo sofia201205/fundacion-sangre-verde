@@ -165,6 +165,22 @@
                                     Deshabilitar
                                 </button>
                             </form>
+                        {% else %}
+                            <form
+                                method="post"
+                                action="{% url 'usuarios:habilitar_usuario' usuario.id_usuario %}"
+                                style="display: inline;"
+                            >
+                                {% csrf_token %}
+                                <button
+                                    type="submit"
+                                    class="btn-editar"
+                                    style="border: none; cursor: pointer;"
+                                    onclick="return confirm('¿Seguro que deseas habilitar esta cuenta?');"
+                                >
+                                    Habilitar
+                                </button>
+                            </form>
                         {% endif %}
                     </div>
                 </td>

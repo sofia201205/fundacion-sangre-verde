@@ -1,0 +1,136 @@
+{% extends "base_sangre_verde.html" %}
+
+{% block title %}Mis solicitudes | Fundación Sangre Verde{% endblock %}
+
+{% block banner %}
+<section class="banner-seccion">
+    <div class="banner-contenido">
+        <h1>Mis solicitudes</h1>
+        <p>Consulta el estado de tus solicitudes de atención.</p>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .solicitudes-superior {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 15px;
+        margin-bottom: 25px;
+    }
+
+    .solicitudes-superior h2 {
+        color: var(--verde-principal);
+        margin: 0;
+    }
+
+    .solicitudes-tabla {
+        background: var(--blanco);
+        border: 1px solid var(--borde);
+        border-radius: 14px;
+        box-shadow: var(--sombra);
+        overflow-x: auto;
+    }
+
+    .solicitudes-tabla table {
+        margin-top: 0;
+        min-width: 650px;
+    }
+
+    .estado-solicitud {
+        display: inline-block;
+        padding: 6px 12px;
+        border-radius: 20px;
+        font-size: 0.85rem;
+        font-weight: 700;
+    }
+
+    .recibida {
+        background: #FFF1CC;
+        color: #856404;
+    }
+
+    .revisada {
+        background: #DDEBF7;
+        color: #245580;
+    }
+
+    .aprobada {
+        background: #E1F2E6;
+        color: #25623A;
+    }
+
+    .rechazada {
+        background: #F4E4E4;
+        color: #8B3434;
+    }
+
+    .sin-solicitudes {
+        text-align: center;
+        padding: 40px;
+        color: var(--texto-suave);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="solicitudes-superior">
+
+    <h2>Listado de mis solicitudes</h2>
+
+    <a href="{% url 'solicitudes:nueva_solicitud' %}"
+       class="btn-olivo">
+        + Nueva solicitud
+    </a>
+
+</div>
+
+<div class="solicitudes-tabla">
+    <table>
+        <thead>
+            <tr>
+                <th>Número</th>
+                <th>Área de atención</th>
+                <th>Beneficiario</th>
+                <th>Fecha</th>
+                <th>Estado</th>
+            </tr>
+        </thead>
+
+        <tbody>
+
+            {% for solicitud in solicitudes %}
+
+            <tr>
+                <td>#{{ solicitud.pk }}</td>
+                <td>{{ solicitud.area }}</td>
+                <td>{{ solicitud.beneficiario }}</td>
+                <td>{{ solicitud.fecha_solicitud|date:"d/m/Y" }}</td>
+
+                <td>
+                    <span class="estado-solicitud {{ solicitud.estado }}">
+                        {{ solicitud.get_estado_display }}
+                    </span>
+                </td>
+            </tr>
+
+            {% empty %}
+
+            <tr>
+                <td colspan="5" class="sin-solicitudes">
+                    Aún no tienes solicitudes registradas.
+                    Puedes crear una nueva solicitud de atención.
+                </td>
+            </tr>
+
+            {% endfor %}
+
+        </tbody>
+    </table>
+</div>
+
+{% endblock %}

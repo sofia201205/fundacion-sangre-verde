@@ -3,9 +3,9 @@ from django.contrib.auth.decorators import login_required
 from django.contrib.auth import get_user_model
 from django.http import HttpResponseForbidden
 from django.views.decorators.http import require_POST
-
-from .models import Usuario
-from .forms import UsuarioForm
+from django.db import transaction
+from .models import Usuario, Rol
+from .forms import UsuarioForm, RegistroPublicoForm
 from applications.solicitudes.models import VinculoProfesional
 
 
@@ -118,8 +118,48 @@ def editar_usuario(request, usuario_id):
         )
 
         if form.is_valid():
-            form.save()
-            return redirect("usuarios:lista_usuarios")
+            correo_anterior = Usuario.objects.get(
+                pk=usuario.pk
+            ).correo
+
+            nueva_contrasena = form.cleaned_data.get(
+                "contrasena_hash"
+            )
+
+            if form.cleaned_data["correo"] != correo_anterior:
+                form.add_error(
+                    "correo",
+                    "El cambio de correo requiere actualizar la cuenta de acceso."
+                )
+
+            elif nueva_contrasena:
+                User = get_user_model()
+
+                with transaction.atomic():
+                    cuentas = User.objects.select_for_update().filter(
+                        email__iexact=correo_anterior
+                    )
+
+                    if cuentas.count() == 1:
+                        cuenta = cuentas.get()
+                        cuenta.set_password(nueva_contrasena)
+                        cuenta.save(update_fields=["password"])
+
+                        usuario = form.save(commit=False)
+                        usuario.contrasena_hash = cuenta.password
+                        usuario.save()
+
+                        return redirect("usuarios:lista_usuarios")
+
+                    form.add_error(
+                        None,
+                        "No se encontró una cuenta de acceso única asociada al usuario."
+                    )
+
+            else:
+                form.save()
+                return redirect("usuarios:lista_usuarios")
+
 
     else:
         form = UsuarioForm(instance=usuario)
@@ -157,5 +197,102 @@ def deshabilitar_usuario(request, usuario_id):
         cuentas = User.objects.filter(email=usuario.correo)
 
     cuentas.update(is_active=False)
+
+    return redirect("usuarios:lista_usuarios")
+
+def registrar_cuenta(request):
+    if request.method == "POST":
+        form = RegistroPublicoForm(request.POST)
+
+        if form.is_valid():
+            User = get_user_model()
+            correo = form.cleaned_data["correo"]
+
+            if (
+                User.objects.filter(email__iexact=correo).exists()
+                or User.objects.filter(username__iexact=correo).exists()
+            ):
+                form.add_error(
+                    "correo",
+                    "Ya existe una cuenta con este correo."
+                )
+            else:
+                with transaction.atomic():
+                    rol = Rol.objects.get(
+                        nombre_rol="Solicitante"
+                    )
+
+                    usuario = form.save(commit=False)
+                    usuario.rol = rol
+
+                    cuenta = User(
+                        username=correo,
+                        email=correo,
+                        is_staff=False,
+                        is_superuser=False,
+                        is_active=False,
+                    )
+
+                    cuenta.set_password(
+                        form.cleaned_data["contrasena_hash"]
+                    )
+                    cuenta.save()
+
+                    usuario.contrasena_hash = cuenta.password
+                    usuario.estado_cuenta = False
+                    usuario.save()
+
+                return render(
+                    request,
+                    "usuarios/registro_exitoso.html",
+                )
+
+    else:
+        form = RegistroPublicoForm()
+
+    return render(
+        request,
+        "usuarios/registro_publico.html",
+        {"form": form},
+    )
+
+
+@login_required
+@require_POST
+def habilitar_usuario(request, usuario_id):
+    if not _es_administrador_general(request.user):
+        return HttpResponseForbidden(
+            "Solo el Administrador general puede habilitar usuarios."
+        )
+
+    with transaction.atomic():
+        usuario = get_object_or_404(
+            Usuario.objects.select_for_update(),
+            id_usuario=usuario_id,
+        )
+
+        User = get_user_model()
+
+        cuentas = User.objects.select_for_update().filter(
+            email__iexact=usuario.correo
+        )
+
+        if cuentas.count() != 1:
+            return HttpResponseForbidden(
+                "No se encontró una cuenta de acceso única."
+            )
+
+        cuenta = cuentas.get()
+
+        if cuenta.is_superuser or cuenta.is_staff:
+            return HttpResponseForbidden(
+                "Esta cuenta requiere administración especial."
+            )
+
+        cuenta.is_active = True
+        cuenta.save(update_fields=["is_active"])
+
+        usuario.estado_cuenta = True
+        usuario.save(update_fields=["estado_cuenta"])
 
     return redirect("usuarios:lista_usuarios")

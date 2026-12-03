@@ -174,12 +174,12 @@
 
                         <td>
                             <span class="numero-solicitud">
-                                #{{ asignacion.solicitud.id }}
+                                #{{ asignacion.solicitud.id_solicitud }}
                             </span>
                         </td>
 
                         <td>
-                            {{ asignacion.solicitud.fecha_solicitud|date:"d/m/Y H:i" }}
+                            {{ asignacion.solicitud.fecha_hora_recepcion|date:"d/m/Y H:i" }}
                         </td>
 
                         <td>
@@ -187,12 +187,12 @@
                         </td>
 
                         <td>
-                            {{ asignacion.solicitud.motivo|truncatechars:90 }}
+                            {{ asignacion.solicitud.motivo_consulta|truncatechars:90 }}
                         </td>
 
                         <td>
                             <span class="estado-solicitud">
-                                {{ asignacion.solicitud.get_estado_display|default:asignacion.solicitud.estado }}
+                                {{ asignacion.solicitud.estado_actual|capfirst }}
                             </span>
                         </td>
 
@@ -201,7 +201,7 @@
                             <div class="acciones-solicitud">
 
                                 <a
-                                    href="{% url 'solicitudes:detalle_solicitud' asignacion.solicitud.id %}"
+                                    href="{% url 'solicitudes:detalle_solicitud' asignacion.solicitud.id_solicitud %}"
                                     class="btn-accion"
                                 >
                                     Ver detalles
@@ -221,7 +221,7 @@
                                     {% else %}
 
                                         <a
-                                            href="{% url 'solicitudes:registrar_atencion' asignacion.solicitud.id %}"
+                                            href="{% url 'solicitudes:registrar_atencion' asignacion.solicitud.id_solicitud %}"
                                             class="btn-accion btn-atencion"
                                         >
                                             Registrar atención
