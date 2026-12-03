@@ -1,3 +1,247 @@
-from django.test import TestCase
+from datetime import date, datetime, time
 
-# Create your tests here.
+from django.contrib.auth.models import User
+from django.test import TestCase
+from django.urls import reverse
+from django.utils import timezone
+
+from applications.usuarios.models import AreaAtencion, Rol, Usuario
+
+from .models import (
+    AsignacionProfesional,
+    Atencion,
+    Beneficiario,
+    SolicitudAtencion,
+    VinculoProfesional,
+)
+
+
+class AccesoSolicitudesTests(TestCase):
+    def setUp(self):
+        self.rol_profesional = Rol.objects.create(
+            nombre_rol="Profesional", descripcion=""
+        )
+        self.rol_otro = Rol.objects.create(nombre_rol="Solicitante", descripcion="")
+        self.area = AreaAtencion.objects.create(nombre_area="Psicología", descripcion="")
+
+        self.usuario_profesional = Usuario.objects.create(
+            rol=self.rol_profesional,
+            nombres="Ana",
+            apellidos="Pérez",
+            rut="11.111.111-1",
+            ciudad_residencia="Santiago",
+            correo="ana@example.com",
+            telefono="123456789",
+            contrasena_hash="hash",
+            tipo_solicitante="Funcionario",
+            estado_cuenta=True,
+        )
+        self.auth_user = User.objects.create_user(
+            username="ana", password="pass12345", is_active=True
+        )
+        self.vinculo = VinculoProfesional.objects.create(
+            user=self.auth_user, usuario=self.usuario_profesional
+        )
+
+        self.beneficiario = Beneficiario.objects.create(
+            nombres="Bene",
+            apellidos="Ficiario",
+            rut="22.222.222-2",
+            tipo_beneficiario="Titular",
+            vinculo_funcionario="Titular",
+        )
+        self.solicitud = SolicitudAtencion.objects.create(
+            solicitante=self.usuario_profesional,
+            beneficiario=self.beneficiario,
+            area=self.area,
+            motivo_consulta="Motivo",
+            antecedentes="Antecedentes",
+            fecha_hora_recepcion=timezone.make_aware(datetime(2026, 1, 1, 10, 0)),
+            estado_actual="Pendiente",
+        )
+        self.asignacion = AsignacionProfesional.objects.create(
+            solicitud=self.solicitud,
+            profesional=self.usuario_profesional,
+            asignador=self.usuario_profesional,
+            fecha_asignacion=date(2026, 1, 1),
+            estado_asignacion="Asignada",
+        )
+        self.atencion = Atencion.objects.create(
+            solicitud=self.solicitud,
+            profesional=self.usuario_profesional,
+            beneficiario=self.beneficiario,
+            fecha_atencion=date(2026, 1, 2),
+            hora_atencion=time(9, 0),
+            tipo_atencion="Consulta",
+            activa=True,
+        )
+
+        self.url_asignadas = reverse("solicitudes:solicitudes_asignadas")
+        self.url_historial = reverse("solicitudes:historial_atenciones")
+        self.url_detalle = reverse(
+            "solicitudes:detalle_solicitud", args=[self.solicitud.id_solicitud]
+        )
+        self.url_registrar = reverse(
+            "solicitudes:registrar_atencion", args=[self.solicitud.id_solicitud]
+        )
+        self.url_editar = reverse(
+            "solicitudes:editar_atencion", args=[self.atencion.id_atencion]
+        )
+
+    def test_acceso_permitido_profesional_vinculado_activo(self):
+        self.client.login(username="ana", password="pass12345")
+        for url in [self.url_asignadas, self.url_historial, self.url_detalle, self.url_editar]:
+            resp = self.client.get(url)
+            self.assertEqual(resp.status_code, 200, url)
+
+    def test_denegado_usuario_no_autenticado(self):
+        resp = self.client.get(self.url_asignadas)
+        self.assertEqual(resp.status_code, 302)
+        self.assertIn("/accounts/login/", resp.url)
+
+    def test_denegado_auth_user_inactivo(self):
+        self.auth_user.is_active = False
+        self.auth_user.save()
+        logged_in = self.client.login(username="ana", password="pass12345")
+        self.assertFalse(logged_in)
+        resp = self.client.get(self.url_asignadas)
+        self.assertEqual(resp.status_code, 302)
+        self.assertIn("/accounts/login/", resp.url)
+
+    def test_denegado_sin_vinculo(self):
+        otro = User.objects.create_user(username="otro", password="pass12345")
+        self.client.login(username="otro", password="pass12345")
+        resp = self.client.get(self.url_asignadas)
+        self.assertEqual(resp.status_code, 403)
+
+    def test_denegado_rol_no_profesional(self):
+        self.usuario_profesional.rol = self.rol_otro
+        self.usuario_profesional.save()
+        self.client.login(username="ana", password="pass12345")
+        resp = self.client.get(self.url_asignadas)
+        self.assertEqual(resp.status_code, 403)
+
+    def test_denegado_estado_cuenta_inactivo(self):
+        self.usuario_profesional.estado_cuenta = False
+        self.usuario_profesional.save()
+        self.client.login(username="ana", password="pass12345")
+        resp = self.client.get(self.url_asignadas)
+        self.assertEqual(resp.status_code, 403)
+
+    def _crear_otro_profesional(self):
+        usuario_otro = Usuario.objects.create(
+            rol=self.rol_profesional,
+            nombres="Luis",
+            apellidos="Gómez",
+            rut="33.333.333-3",
+            ciudad_residencia="Valparaíso",
+            correo="luis@example.com",
+            telefono="987654321",
+            contrasena_hash="hash",
+            tipo_solicitante="Funcionario",
+            estado_cuenta=True,
+        )
+        auth_otro = User.objects.create_user(
+            username="luis", password="pass12345", is_active=True
+        )
+        VinculoProfesional.objects.create(user=auth_otro, usuario=usuario_otro)
+        return usuario_otro
+
+    def test_editar_denegado_otro_profesional(self):
+        self._crear_otro_profesional()
+        self.client.login(username="luis", password="pass12345")
+        resp = self.client.get(self.url_editar)
+        self.assertEqual(resp.status_code, 404)
+
+    def test_editar_denegado_atencion_historica_inactiva(self):
+        self.atencion.activa = False
+        self.atencion.save()
+        self.client.login(username="ana", password="pass12345")
+        resp = self.client.get(self.url_editar)
+        self.assertEqual(resp.status_code, 403)
+
+    def test_editar_denegado_asignacion_no_valida(self):
+        self.asignacion.delete()
+        self.client.login(username="ana", password="pass12345")
+        resp = self.client.get(self.url_editar)
+        self.assertEqual(resp.status_code, 403)
+
+    def test_editar_denegado_asignacion_cancelada(self):
+        self.asignacion.estado_asignacion = "Cancelada"
+        self.asignacion.save()
+        self.client.login(username="ana", password="pass12345")
+        resp = self.client.get(self.url_editar)
+        self.assertEqual(resp.status_code, 403)
+
+    def test_editar_denegado_asignacion_anulada(self):
+        self.asignacion.estado_asignacion = "Anulada"
+        self.asignacion.save()
+        self.client.login(username="ana", password="pass12345")
+        resp = self.client.get(self.url_editar)
+        self.assertEqual(resp.status_code, 403)
+
+    def test_historial_permite_editar_atencion_propia_activa_con_asignacion_vigente(self):
+        self.client.login(username="ana", password="pass12345")
+        resp = self.client.get(self.url_historial)
+        self.assertEqual(resp.status_code, 200)
+        self.assertContains(resp, reverse("solicitudes:editar_atencion", args=[self.atencion.id_atencion]))
+
+    def test_historial_no_muestra_editar_si_asignacion_no_vigente(self):
+        self.asignacion.estado_asignacion = "s"
+        self.asignacion.save()
+        self.client.login(username="ana", password="pass12345")
+        resp = self.client.get(self.url_historial)
+        self.assertEqual(resp.status_code, 200)
+        self.assertNotContains(resp, reverse("solicitudes:editar_atencion", args=[self.atencion.id_atencion]))
+
+    def test_asignadas_no_muestra_editar_si_asignacion_no_vigente(self):
+        self.asignacion.estado_asignacion = "s"
+        self.asignacion.save()
+        self.client.login(username="ana", password="pass12345")
+        resp = self.client.get(self.url_asignadas)
+        self.assertEqual(resp.status_code, 200)
+        self.assertNotContains(resp, reverse("solicitudes:editar_atencion", args=[self.atencion.id_atencion]))
+
+    def test_eliminar_atencion_logica_profesional_autorizado(self):
+        self.client.login(username="ana", password="pass12345")
+        url_eliminar = reverse("solicitudes:eliminar_atencion", args=[self.atencion.id_atencion])
+        resp = self.client.post(url_eliminar)
+        self.assertEqual(resp.status_code, 302)
+        self.atencion.refresh_from_db()
+        self.assertFalse(self.atencion.activa)
+        self.assertTrue(Atencion.objects.filter(id_atencion=self.atencion.id_atencion).exists())
+
+    def test_eliminar_denegado_get(self):
+        self.client.login(username="ana", password="pass12345")
+        url_eliminar = reverse("solicitudes:eliminar_atencion", args=[self.atencion.id_atencion])
+        resp = self.client.get(url_eliminar)
+        self.assertEqual(resp.status_code, 403)
+        self.atencion.refresh_from_db()
+        self.assertTrue(self.atencion.activa)
+
+    def test_eliminar_denegado_otro_profesional(self):
+        self._crear_otro_profesional()
+        self.client.login(username="luis", password="pass12345")
+        url_eliminar = reverse("solicitudes:eliminar_atencion", args=[self.atencion.id_atencion])
+        resp = self.client.post(url_eliminar)
+        self.assertEqual(resp.status_code, 404)
+        self.atencion.refresh_from_db()
+        self.assertTrue(self.atencion.activa)
+
+    def test_eliminar_denegado_atencion_inactiva(self):
+        self.atencion.activa = False
+        self.atencion.save()
+        self.client.login(username="ana", password="pass12345")
+        url_eliminar = reverse("solicitudes:eliminar_atencion", args=[self.atencion.id_atencion])
+        resp = self.client.post(url_eliminar)
+        self.assertEqual(resp.status_code, 403)
+
+    def test_eliminar_denegado_asignacion_no_vigente(self):
+        self.asignacion.estado_asignacion = "Cancelada"
+        self.asignacion.save()
+        self.client.login(username="ana", password="pass12345")
+        url_eliminar = reverse("solicitudes:eliminar_atencion", args=[self.atencion.id_atencion])
+        resp = self.client.post(url_eliminar)
+        self.assertEqual(resp.status_code, 403)
+        self.atencion.refresh_from_db()
+        self.assertTrue(self.atencion.activa)
