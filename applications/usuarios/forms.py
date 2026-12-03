@@ -1,5 +1,6 @@
 from django import forms
 from django.contrib.auth.hashers import make_password
+from django.contrib.auth.password_validation import validate_password
 from .models import Usuario
 
 
@@ -38,6 +39,15 @@ class UsuarioForm(forms.ModelForm):
             self.fields["contrasena_hash"].error_messages["required"] = (
                 "Debe ingresar una contraseña."
             )
+
+    def clean_contrasena_hash(self):
+        contrasena = self.cleaned_data.get("contrasena_hash")
+
+        if contrasena:
+            validate_password(contrasena)
+
+        return contrasena
+
 
     def clean_rut(self):
         rut = self.cleaned_data.get("rut", "")
@@ -86,7 +96,28 @@ class UsuarioForm(forms.ModelForm):
                 "El RUT ingresado no es válido."
             )
 
-        return f"{cuerpo}-{dv_ingresado}"
+        rut_normalizado = f"{cuerpo}-{dv_ingresado}"
+
+        usuarios = Usuario.objects.all()
+
+        if self.instance.pk:
+            usuarios = usuarios.exclude(pk=self.instance.pk)
+
+        for usuario in usuarios:
+            rut_existente = (
+                usuario.rut.replace(".", "")
+                .replace("-", "")
+                .replace(" ", "")
+                .upper()
+            )
+
+            if rut_existente == rut_limpio:
+                raise forms.ValidationError(
+                    "Ya existe un usuario registrado con este RUT."
+                )
+
+        return rut_normalizado
+
 
     def clean_telefono(self):
         telefono = self.cleaned_data.get("telefono", "").strip()
@@ -129,3 +160,27 @@ class UsuarioForm(forms.ModelForm):
             usuario.save()
 
         return usuario
+class RegistroPublicoForm(UsuarioForm):
+
+    tipo_solicitante = forms.ChoiceField(
+        label="Tipo de solicitante",
+        choices=[
+            ("", "Seleccione una opción"),
+            ("Funcionario", "Carabinero activo"),
+            ("Carabinero en retiro", "Carabinero en retiro"),
+            ("Familiar", "Familiar"),
+        ],
+        required=True
+    )
+
+    class Meta(UsuarioForm.Meta):
+        fields = [
+            "nombres",
+            "apellidos",
+            "rut",
+            "ciudad_residencia",
+            "correo",
+            "telefono",
+            "contrasena_hash",
+            "tipo_solicitante",
+        ]

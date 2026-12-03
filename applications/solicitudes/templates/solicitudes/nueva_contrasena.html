@@ -1,0 +1,125 @@
+{% extends "base_sangre_verde.html" %}
+
+{% block title %}Nueva contraseña | Fundación Sangre Verde{% endblock %}
+
+{% block extra_css %}
+<style>
+    .nueva-contenedor {
+        min-height: 520px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 35px 0;
+    }
+
+    .nueva-card {
+        width: 100%;
+        max-width: 460px;
+        background: var(--blanco);
+        border: 1px solid var(--borde);
+        border-radius: 16px;
+        padding: 35px;
+        box-shadow: var(--sombra);
+        border-top: 5px solid var(--verde-principal);
+    }
+
+    .nueva-card h1 {
+        color: var(--verde-principal);
+        text-align: center;
+        font-size: 1.8rem;
+        margin-bottom: 20px;
+    }
+
+    .nueva-card p {
+        color: var(--texto-suave);
+        line-height: 1.5;
+        margin-bottom: 20px;
+    }
+
+    .nueva-card label {
+        display: block;
+        font-weight: 700;
+        color: var(--verde-oscuro);
+        margin-bottom: 8px;
+    }
+
+    .nueva-card input {
+        width: 100%;
+    }
+
+    .nueva-card .helptext {
+        font-size: 0.85rem;
+        color: var(--texto-suave);
+    }
+
+    .nueva-card .errorlist {
+        color: #8E2C2C;
+        font-size: 0.9rem;
+    }
+
+    .btn-actualizar {
+        display: block;
+        width: 100%;
+        padding: 12px;
+        background: var(--verde-principal);
+        color: white;
+        border: none;
+        border-radius: 8px;
+        font-size: 1rem;
+        font-weight: 800;
+        cursor: pointer;
+        text-align: center;
+        text-decoration: none;
+    }
+
+    .btn-actualizar:hover {
+        background: var(--verde-oscuro);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="nueva-contenedor">
+    <section class="nueva-card">
+
+        {% if validlink %}
+
+            <h1>Crear nueva contraseña</h1>
+
+            <p>
+                Ingresa y confirma tu nueva contraseña
+                para recuperar el acceso a tu cuenta.
+            </p>
+
+            <form method="post">
+                {% csrf_token %}
+
+                {{ form.as_p }}
+
+                <button type="submit" class="btn-actualizar">
+                    Actualizar contraseña
+                </button>
+            </form>
+
+        {% else %}
+
+            <h1>Enlace no válido</h1>
+
+            <p>
+                El enlace de recuperación ha expirado,
+                ya fue utilizado o no es válido.
+                Solicita un nuevo enlace para continuar.
+            </p>
+
+            <a href="{% url 'solicitudes:password_reset' %}"
+               class="btn-actualizar">
+                Solicitar nuevo enlace
+            </a>
+
+        {% endif %}
+
+    </section>
+</div>
+
+{% endblock %}

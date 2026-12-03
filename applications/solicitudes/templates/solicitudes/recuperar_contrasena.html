@@ -1,0 +1,114 @@
+{% extends "base_sangre_verde.html" %}
+
+{% block title %}Recuperar contraseña | Fundación Sangre Verde{% endblock %}
+
+{% block extra_css %}
+<style>
+    .recuperacion-contenedor {
+        min-height: 520px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 35px 0;
+    }
+
+    .recuperacion-card {
+        width: 100%;
+        max-width: 460px;
+        background: var(--blanco);
+        border: 1px solid var(--borde);
+        border-radius: 16px;
+        padding: 35px;
+        box-shadow: var(--sombra);
+        border-top: 5px solid var(--verde-principal);
+    }
+
+    .recuperacion-card h1 {
+        color: var(--verde-principal);
+        text-align: center;
+        font-size: 1.8rem;
+        margin-bottom: 15px;
+    }
+
+    .recuperacion-card p {
+        color: var(--texto-suave);
+        line-height: 1.5;
+        margin-bottom: 20px;
+    }
+
+    .recuperacion-card label {
+        display: block;
+        font-weight: 700;
+        color: var(--verde-oscuro);
+        margin-bottom: 8px;
+    }
+
+    .recuperacion-card input {
+        width: 100%;
+    }
+
+    .btn-recuperar {
+        width: 100%;
+        padding: 12px;
+        background: var(--verde-principal);
+        color: white;
+        border: none;
+        border-radius: 8px;
+        font-size: 1rem;
+        font-weight: 800;
+        cursor: pointer;
+    }
+
+    .btn-recuperar:hover {
+        background: var(--verde-oscuro);
+    }
+
+    .volver-login {
+        text-align: center;
+        margin-top: 22px;
+    }
+
+    .volver-login a {
+        color: var(--verde-principal);
+        font-weight: 700;
+        text-decoration: none;
+    }
+
+    .volver-login a:hover {
+        text-decoration: underline;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="recuperacion-contenedor">
+    <section class="recuperacion-card">
+
+        <h1>Recuperar contraseña</h1>
+
+        <p>
+            Ingresa el correo electrónico asociado a tu cuenta.
+            Te enviaremos un enlace para restablecer tu contraseña.
+        </p>
+
+        <form method="post">
+            {% csrf_token %}
+
+            {{ form.as_p }}
+
+            <button type="submit" class="btn-recuperar">
+                Enviar enlace de recuperación
+            </button>
+        </form>
+
+        <div class="volver-login">
+            <a href="{% url 'solicitudes:ingresar' %}">
+                Volver a iniciar sesión
+            </a>
+        </div>
+
+    </section>
+</div>
+
+{% endblock %}

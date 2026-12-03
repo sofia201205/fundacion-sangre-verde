@@ -1,0 +1,150 @@
+{% extends "base_sangre_verde.html" %}
+
+{% block title %}Registrar revisión | Fundación Sangre Verde{% endblock %}
+
+{% block banner %}
+<section class="banner-seccion">
+    <div class="banner-contenido">
+        <h1>Registrar revisión</h1>
+        <p>Evaluación de la solicitud #{{ solicitud.pk }}</p>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .revision-formulario {
+        max-width: 700px;
+        margin: 0 auto 35px;
+        padding: 30px;
+        background: var(--blanco);
+        border: 1px solid var(--borde);
+        border-radius: 14px;
+        box-shadow: var(--sombra);
+    }
+
+    .revision-formulario h2 {
+        color: var(--verde-principal);
+        margin-top: 0;
+        margin-bottom: 20px;
+    }
+
+    .revision-formulario p {
+        margin-bottom: 18px;
+    }
+
+    .revision-formulario label {
+        display: block;
+        font-weight: 700;
+        color: var(--verde-principal);
+        margin-bottom: 7px;
+    }
+
+    .revision-formulario select,
+    .revision-formulario textarea {
+        width: 100%;
+        padding: 12px;
+        border: 1px solid var(--borde);
+        border-radius: 7px;
+        box-sizing: border-box;
+        font-family: inherit;
+    }
+
+    .revision-formulario textarea {
+        resize: vertical;
+    }
+
+    .revision-formulario .errorlist {
+        color: #8B3434;
+        font-size: 0.9rem;
+    }
+
+    .info-revision {
+        background: #EDF2E8;
+        padding: 16px;
+        border-radius: 8px;
+        margin-bottom: 25px;
+    }
+
+    .acciones-revision {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-top: 25px;
+    }
+
+    .btn-guardar-revision {
+        background: var(--verde-principal);
+        color: white;
+        padding: 12px 20px;
+        border: none;
+        border-radius: 8px;
+        font-weight: 700;
+        cursor: pointer;
+    }
+
+    .btn-guardar-revision:hover {
+        background: var(--verde-oscuro);
+    }
+
+    .btn-volver-revision {
+        display: inline-block;
+        padding: 12px 20px;
+        border: 1px solid var(--verde-principal);
+        border-radius: 8px;
+        color: var(--verde-principal);
+        text-decoration: none;
+        font-weight: 700;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="revision-formulario">
+
+    <h2>Resultado de la revisión</h2>
+
+    <div class="info-revision">
+        <strong>Solicitud:</strong> #{{ solicitud.pk }}
+        <p>
+            <strong>Solicitante:</strong>
+            {{ solicitud.solicitante.nombres }}
+            {{ solicitud.solicitante.apellidos }}
+        </p>
+        <p>
+            <strong>Beneficiario:</strong>
+            {{ solicitud.beneficiario }}
+        </p>
+        <p>
+            <strong>Área de atención:</strong>
+            {{ solicitud.area }}
+        </p>
+    </div>
+
+    <form method="post">
+
+        {% csrf_token %}
+
+        {{ form.as_p }}
+
+        <div class="acciones-revision">
+
+            <button type="submit"
+                    class="btn-guardar-revision"
+                    onclick="return confirm('¿Deseas guardar esta revisión?');">
+                Guardar revisión
+            </button>
+
+            <a href="{% url 'solicitudes:solicitud_detalle' solicitud.pk %}"
+               class="btn-volver-revision">
+                Volver
+            </a>
+
+        </div>
+
+    </form>
+
+</div>
+
+{% endblock %}

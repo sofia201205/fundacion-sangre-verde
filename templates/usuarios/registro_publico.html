@@ -1,0 +1,50 @@
+{% extends "usuarios/formulario_usuario.html" %}
+
+{% block title %}Crear cuenta | Fundación Sangre Verde{% endblock %}
+
+{% block banner %}
+<section class="banner-seccion">
+    <div class="banner-contenido">
+        <h1>Crear cuenta</h1>
+        <p>Regístrate para solicitar apoyo a Fundación Sangre Verde.</p>
+    </div>
+</section>
+{% endblock %}
+
+{% block content %}
+
+<div class="usuario-form-contenedor">
+
+    <section class="usuario-form-card">
+
+        <p style="margin-bottom: 20px;">
+            Completa tus datos personales para solicitar una cuenta.
+            Tu cuenta deberá ser habilitada antes de iniciar sesión.
+        </p>
+
+        <form method="post">
+
+            {% csrf_token %}
+
+            {{ form.as_p }}
+
+            <div class="acciones-formulario">
+
+                <button type="submit" class="btn-guardar">
+                    Crear cuenta
+                </button>
+
+                <a href="{% url 'solicitudes:ingresar' %}"
+                   class="btn-secundario">
+                    Volver a iniciar sesión
+                </a>
+
+            </div>
+
+        </form>
+
+    </section>
+
+</div>
+
+{% endblock %}
