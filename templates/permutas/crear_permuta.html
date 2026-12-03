@@ -1,0 +1,41 @@
+{% extends 'base_sangre_verde.html' %}
+
+{% block title %}Nueva Solicitud de Permuta - Fundación Sangre Verde{% endblock %}
+
+{% block banner %}
+<div class="banner-seccion">
+    <div class="banner-contenido">
+        <h1>Registrar Solicitud de Permuta</h1>
+        <p>Completa tus datos de destinación y adjunta tu credencial TICAR para validación.</p>
+    </div>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="tarjeta" style="max-width: 580px; margin: 0 auto;">
+    <form method="POST" enctype="multipart/form-data">
+        {% csrf_token %}
+        <div class="grupo-form">
+            <label>Ciudad de trabajo actual *</label>
+            <input type="text" name="ciudad_origen" placeholder="Ej: Coquimbo" required>
+        </div>
+        <div class="grupo-form">
+            <label>Ciudad de destino deseada *</label>
+            <input type="text" name="ciudad_destino" placeholder="Ej: Valparaíso" required>
+        </div>
+        <div class="grupo-form">
+            <label>Grado institucional *</label>
+            <input type="text" name="grado" placeholder="Ej: Cabo 1°" required>
+        </div>
+        <div class="grupo-form">
+            <label>Credencial Institucional (TICAR) *</label>
+            <input type="file" name="credencial_ticar" accept=".pdf,.jpg,.jpeg,.png" required>
+        </div>
+
+        <div style="display: flex; gap: 1rem; margin-top: 1.5rem;">
+            <button type="submit" class="btn-olivo">Enviar solicitud →</button>
+            <a href="{% url 'lista_permutas' %}" class="btn-secundario">Cancelar</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

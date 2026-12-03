@@ -1,0 +1,160 @@
+{% extends "base_sangre_verde.html" %}
+
+{% block title %}Postulación de Voluntariado | Fundación Sangre Verde{% endblock %}
+
+{% block banner %}
+<section class="banner-seccion">
+    <div class="banner-contenido">
+        <h1>Postulación de Voluntariado</h1>
+        <p>
+            Completa tus datos personales y adjunta los documentos solicitados
+            para presentar tu postulación.
+        </p>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .voluntariado-contenedor {
+        max-width: 850px;
+        margin: 0 auto;
+    }
+
+    .formulario-voluntariado {
+        background: var(--blanco);
+        border: 1px solid var(--borde);
+        border-radius: 14px;
+        padding: 30px;
+        box-shadow: var(--sombra);
+    }
+
+    .formulario-voluntariado h2 {
+        color: var(--verde-principal);
+        font-size: 1.2rem;
+        margin-top: 28px;
+        margin-bottom: 18px;
+        padding-bottom: 8px;
+        border-bottom: 2px solid var(--verde-suave);
+    }
+
+    .formulario-voluntariado h2:first-of-type {
+        margin-top: 0;
+    }
+
+    .formulario-voluntariado p {
+        margin-bottom: 18px;
+    }
+
+    .formulario-voluntariado label {
+        display: block;
+        margin-bottom: 6px;
+        font-weight: 700;
+        color: var(--verde-oscuro);
+    }
+
+    .formulario-voluntariado input,
+    .formulario-voluntariado select,
+    .formulario-voluntariado textarea {
+        width: 100%;
+    }
+
+    .formulario-voluntariado input[type="file"] {
+        padding: 12px;
+        border: 1px dashed var(--verde-oliva);
+        background: #F7F9F5;
+        border-radius: 8px;
+    }
+
+    .ayuda {
+        background: #F4F7F0;
+        border-left: 4px solid var(--verde-oliva);
+        padding: 16px 18px;
+        margin: 20px 0;
+        border-radius: 8px;
+        color: var(--texto-suave);
+        line-height: 1.6;
+    }
+
+    .ayuda ul {
+        margin: 10px 0 10px 20px;
+    }
+
+    .errores,
+    .errorlist {
+        color: #A73434;
+    }
+
+    .errorlist {
+        margin: 6px 0 10px 20px;
+    }
+
+    .boton-enviar {
+        width: 100%;
+        margin-top: 20px;
+        padding: 13px 18px;
+        border: none;
+        border-radius: 8px;
+        background: var(--verde-principal);
+        color: white;
+        font-size: 1rem;
+        font-weight: 800;
+        cursor: pointer;
+    }
+
+    .boton-enviar:hover {
+        background: var(--verde-oscuro);
+    }
+
+    @media (max-width: 600px) {
+        .formulario-voluntariado {
+            padding: 22px 18px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="voluntariado-contenedor">
+
+    <div class="formulario-voluntariado">
+
+        <form method="POST" enctype="multipart/form-data">
+
+            {% csrf_token %}
+
+            <div class="errores">
+                {{ form.non_field_errors }}
+            </div>
+
+            <h2>Datos personales</h2>
+
+            {{ form.as_p }}
+
+            <h2>Documentos obligatorios</h2>
+
+            <div class="ayuda">
+                Adjunta los siguientes documentos para completar tu postulación:
+
+                <ul>
+                    <li>Certificado de antecedentes.</li>
+                    <li>Certificado de título profesional.</li>
+                    <li>Currículum vitae.</li>
+                </ul>
+
+                Formatos permitidos: PDF, JPG, PNG, DOC y DOCX.<br>
+                Tamaño máximo: 10 MB por archivo.
+            </div>
+
+            <button type="submit" class="boton-enviar">
+                Enviar postulación
+            </button>
+
+        </form>
+
+    </div>
+
+</div>
+
+{% endblock %}

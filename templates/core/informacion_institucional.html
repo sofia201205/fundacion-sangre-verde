@@ -1,332 +1,286 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Información Institucional - Fundación Sangre Verde</title>
+{% extends "base_sangre_verde.html" %}
 
-    <style>
-        :root {
-            --verde-principal: #1f5c3a;
-            --verde-secundario: #3f7655;
-            --verde-claro: #eef5f0;
-            --dorado: #d8b84c;
-            --blanco: #ffffff;
-            --texto: #26352d;
-        }
+{% block title %}Información institucional | Fundación Sangre Verde{% endblock %}
 
-        * {
-            box-sizing: border-box;
-        }
+{% block banner %}
+<section class="banner-seccion">
+    <div class="banner-contenido">
+        <h1>Información institucional</h1>
+        <p>
+            Conoce la historia, misión, visión, valores y áreas de trabajo
+            de Fundación Sangre Verde.
+        </p>
+    </div>
+</section>
+{% endblock %}
 
-        body {
-            margin: 0;
-            font-family: Arial, sans-serif;
-            background-color: #f6f7f6;
-            color: var(--texto);
-        }
+{% block extra_css %}
+<style>
+    .institucional-contenedor {
+        max-width: 1000px;
+        margin: 0 auto;
+    }
 
-        header {
-            background-color: var(--verde-principal);
-            color: var(--blanco);
-            padding: 28px 20px;
-            text-align: center;
-        }
+    .navegacion-interna {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-bottom: 24px;
+    }
 
-        header h1 {
-            margin: 0 0 8px;
-        }
+    .navegacion-interna a {
+        display: inline-block;
+        padding: 8px 13px;
+        border-radius: 20px;
+        background: var(--verde-suave);
+        color: var(--verde-principal);
+        text-decoration: none;
+        font-size: 0.82rem;
+        font-weight: 700;
+    }
 
-        header p {
-            margin: 0;
-        }
+    .navegacion-interna a:hover {
+        background: var(--verde-principal);
+        color: white;
+    }
 
-        nav {
-            background-color: var(--blanco);
-            padding: 14px;
-            text-align: center;
-            border-bottom: 3px solid var(--dorado);
-        }
+    .institucional-card {
+        background: var(--blanco);
+        border: 1px solid var(--borde);
+        border-radius: 14px;
+        box-shadow: var(--sombra);
+        padding: 24px;
+        margin-bottom: 20px;
+    }
 
-        nav a {
-            color: var(--verde-principal);
-            text-decoration: none;
-            margin: 0 12px;
-            font-weight: bold;
-        }
+    .institucional-card h2 {
+        margin: 0 0 18px;
+        padding-bottom: 10px;
+        border-bottom: 2px solid var(--verde-suave);
+        color: var(--verde-principal);
+        font-size: 1.2rem;
+    }
 
-        nav a:hover {
-            text-decoration: underline;
-        }
+    .institucional-card p {
+        margin: 0;
+        color: var(--texto);
+        line-height: 1.7;
+        white-space: pre-line;
+    }
 
-        main {
-            max-width: 1100px;
-            margin: 30px auto;
-            padding: 0 20px;
-        }
+    .mision-vision {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 18px;
+    }
 
-        section {
-            background-color: var(--blanco);
-            margin-bottom: 22px;
-            padding: 25px;
-            border-radius: 10px;
-            border-left: 5px solid var(--verde-principal);
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
-        }
+    .institucional-subcard {
+        background: #F7F9F6;
+        border: 1px solid var(--borde);
+        border-radius: 10px;
+        padding: 20px;
+    }
 
-        h2 {
-            color: var(--verde-principal);
-            margin-top: 0;
-        }
+    .institucional-subcard h3 {
+        margin: 0 0 10px;
+        color: var(--verde-principal);
+        font-size: 1rem;
+    }
 
+    .areas-trabajo {
+        padding: 18px;
+        background: var(--verde-suave);
+        border-radius: 10px;
+        color: var(--texto);
+        line-height: 1.7;
+    }
+
+    .organigrama {
+        padding: 18px;
+        background: #F7F9F6;
+        border: 1px solid var(--borde);
+        border-radius: 10px;
+        line-height: 1.7;
+    }
+
+    .fecha-actualizacion {
+        margin-top: 20px;
+        color: var(--texto-suave);
+        font-size: 0.8rem;
+        text-align: right;
+    }
+
+    @media (max-width: 700px) {
         .mision-vision {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-            gap: 20px;
+            grid-template-columns: 1fr;
         }
+    }
+</style>
+{% endblock %}
 
-        .tarjeta {
-            background-color: var(--verde-claro);
-            padding: 20px;
-            border-radius: 8px;
-        }
+{% block content %}
 
-        .tarjeta h3 {
-            margin-top: 0;
-            color: var(--verde-principal);
-        }
+<div class="institucional-contenedor">
 
-        .areas {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 15px;
-        }
+    <nav class="navegacion-interna">
+        <a href="#historia">Historia</a>
+        <a href="#mision-vision">Misión y visión</a>
+        <a href="#valores">Valores</a>
+        <a href="#organigrama">Organigrama</a>
+        <a href="#areas">Áreas de trabajo</a>
+    </nav>
 
-        .area {
-            background-color: var(--verde-principal);
-            color: var(--blanco);
-            padding: 18px;
-            border-radius: 8px;
-            text-align: center;
-        }
+    <section
+        id="historia"
+        class="institucional-card"
+    >
 
-        .organigrama {
-            text-align: center;
-            padding: 25px;
-            background-color: var(--verde-claro);
-            border-radius: 8px;
-        }
-
-        .organigrama strong {
-            color: var(--verde-principal);
-        }
-
-        .equipo {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-            gap: 15px;
-        }
-
-        .miembro {
-            border: 1px solid #d6ded9;
-            padding: 18px;
-            border-radius: 8px;
-            text-align: center;
-        }
-
-        .miembro h3 {
-            color: var(--verde-principal);
-            margin-bottom: 5px;
-        }
-
-        .contador-visitas {
-            max-width: 1100px;
-            margin: 20px auto;
-            padding: 18px;
-            background-color: var(--verde-claro);
-            border: 2px solid var(--dorado);
-            border-radius: 10px;
-            text-align: center;
-        }
-
-        .contador-numero {
-            display: block;
-            color: var(--verde-principal);
-            font-size: 30px;
-            font-weight: bold;
-        }
-
-        .contador-texto {
-            color: var(--texto);
-            font-size: 16px;
-        }
-
-        footer {
-            background-color: var(--verde-principal);
-            color: var(--blanco);
-            text-align: center;
-            padding: 20px;
-            margin-top: 35px;
-        }
-
-        .destacado {
-            color: var(--dorado);
-            font-weight: bold;
-        }
-    </style>
-</head>
-
-<body>
-
-<header>
-    <h1>Fundación Sangre Verde</h1>
-    <p>Información Institucional</p>
-</header>
-
-<nav>
-    <a href="#historia">Historia</a>
-    <a href="#mision">Misión y Visión</a>
-    <a href="#organigrama">Organigrama</a>
-    <a href="#areas">Áreas</a>
-    <a href="#equipo">Equipo</a>
-</nav>
-
-<main>
-
-    <section id="historia">
         <h2>Historia de la Fundación</h2>
 
         {% if informacion and informacion.historia %}
+
             <p>{{ informacion.historia }}</p>
+
         {% else %}
+
             <p>
-                Fundación Sangre Verde nace con el propósito de entregar apoyo
-                y acompañamiento a Carabineros y sus familias.
+                Fundación Sangre Verde nace con el propósito de entregar
+                apoyo y acompañamiento a Carabineros y sus familias.
             </p>
+
         {% endif %}
 
-        <p>
-            En esta sección se podrá publicar la información oficial sobre
-            la historia y desarrollo de la Fundación.
-        </p>
     </section>
 
-    <section id="mision">
-        <h2>Misión y Visión</h2>
+    <section
+        id="mision-vision"
+        class="institucional-card"
+    >
+
+        <h2>Misión y visión</h2>
 
         <div class="mision-vision">
 
-            <div class="tarjeta">
+            <div class="institucional-subcard">
+
                 <h3>Misión</h3>
 
                 {% if informacion and informacion.mision %}
+
                     <p>{{ informacion.mision }}</p>
+
                 {% else %}
-                    <p>Información oficial de la misión de la Fundación.</p>
+
+                    <p>
+                        La misión institucional aún no ha sido registrada.
+                    </p>
+
                 {% endif %}
+
             </div>
 
-            <div class="tarjeta">
+            <div class="institucional-subcard">
+
                 <h3>Visión</h3>
 
                 {% if informacion and informacion.vision %}
+
                     <p>{{ informacion.vision }}</p>
+
                 {% else %}
-                    <p>Información oficial de la visión de la Fundación.</p>
+
+                    <p>
+                        La visión institucional aún no ha sido registrada.
+                    </p>
+
                 {% endif %}
+
             </div>
 
         </div>
+
     </section>
 
-    <section id="valores">
-        <h2>Valores</h2>
+    <section
+        id="valores"
+        class="institucional-card"
+    >
+
+        <h2>Valores institucionales</h2>
 
         {% if informacion and informacion.valores %}
-            <p>{{ informacion.valores|linebreaksbr }}</p>
+
+            <p>{{ informacion.valores }}</p>
+
         {% else %}
+
             <p>
-                En esta sección se visualizarán los valores institucionales
-                de Fundación Sangre Verde.
+                Los valores institucionales aún no han sido registrados.
             </p>
+
         {% endif %}
+
     </section>
 
-    <section id="organigrama">
+    <section
+        id="organigrama"
+        class="institucional-card"
+    >
+
         <h2>Organigrama</h2>
 
         <div class="organigrama">
-            <strong>Estructura organizacional de Fundación Sangre Verde</strong>
 
             {% if informacion and informacion.organigrama %}
-                <p>{{ informacion.organigrama }}</p>
+
+                {{ informacion.organigrama|linebreaksbr }}
+
             {% else %}
-                <p>
-                    En este espacio se visualizará el organigrama institucional
-                    y la estructura de trabajo de la Fundación.
-                </p>
+
+                La estructura organizacional de la fundación
+                aún no ha sido registrada.
+
             {% endif %}
+
         </div>
+
     </section>
 
-    <section id="areas">
+    <section
+        id="areas"
+        class="institucional-card"
+    >
+
         <h2>Áreas de trabajo</h2>
 
-        <div class="areas">
+        <div class="areas-trabajo">
+
             {% if informacion and informacion.areas_trabajo %}
-                <div class="area">
-                    {{ informacion.areas_trabajo|linebreaksbr }}
-                </div>
+
+                {{ informacion.areas_trabajo|linebreaksbr }}
+
             {% else %}
-                <div class="area">Área Psicológica</div>
-                <div class="area">Área Psicopedagógica</div>
-                <div class="area">Área Jurídica</div>
-                <div class="area">Área Social</div>
+
+                Área Psicológica<br>
+                Área Psicopedagógica<br>
+                Área Jurídica<br>
+                Área Social
+
             {% endif %}
-        </div>
-    </section>
-
-    <section id="equipo">
-        <h2>Equipo de la Fundación</h2>
-
-        <p>
-            Aquí se podrá consultar la información pública de los profesionales
-            y colaboradores pertenecientes a la Fundación.
-        </p>
-
-        <div class="equipo">
-
-            <div class="miembro">
-                <h3>Área Psicológica</h3>
-                <p>Equipo profesional</p>
-            </div>
-
-            <div class="miembro">
-                <h3>Área Psicopedagógica</h3>
-                <p>Equipo profesional</p>
-            </div>
-
-            <div class="miembro">
-                <h3>Área Jurídica</h3>
-                <p>Equipo profesional</p>
-            </div>
-
-            <div class="miembro">
-                <h3>Área Social</h3>
-                <p>Equipo profesional</p>
-            </div>
 
         </div>
+
     </section>
 
-</main>
+    {% if informacion and informacion.actualizado_en %}
 
-<div class="contador-visitas">
-    <span class="contador-numero">1.248</span>
-    <span class="contador-texto">visitas al sitio</span>
+        <div class="fecha-actualizacion">
+            Última actualización:
+            {{ informacion.actualizado_en|date:"d/m/Y H:i" }}
+        </div>
+
+    {% endif %}
+
 </div>
 
-<footer>
-
-</body>
-</html>
+{% endblock %}

@@ -1,7 +1,10 @@
-from django.shortcuts import render, redirect
+from django.shortcuts import render, redirect, get_object_or_404
 
-from .models import InformacionInstitucional
-from .forms import InformacionInstitucionalForm
+from .models import InformacionInstitucional, Publicacion
+from .forms import InformacionInstitucionalForm, PublicacionForm
+from django.utils import timezone
+from django.contrib.admin.views.decorators import staff_member_required
+from django.views.decorators.http import require_POST
 
 
 def informacion_institucional(request):
@@ -47,7 +50,149 @@ def editar_informacion_institucional(request):
 
 
 def contenidos_publicos(request):
-    return render(request, "core/contenidos_publicos.html")
+    publicaciones = Publicacion.objects.filter(
+        estado="publicada",
+        estado_revision="aprobada",
+    ).order_by("-fecha_publicacion", "-creada_en")
+
+    return render(
+        request,
+        "core/contenidos_publicos.html",
+        {"publicaciones": publicaciones},
+    )
+
+
+def gestionar_publicaciones(request):
+    publicaciones = Publicacion.objects.all().order_by("-creada_en")
+
+    return render(
+        request,
+        "core/gestionar_publicaciones.html",
+        {"publicaciones": publicaciones},
+    )
+
+
+def crear_publicacion(request):
+    if request.method == "POST":
+        form = PublicacionForm(request.POST)
+
+        if form.is_valid():
+            publicacion = form.save(commit=False)
+            publicacion.estado_revision = "pendiente"
+
+            if publicacion.estado in ["publicada", "programada"]:
+                publicacion.estado = "borrador"
+
+            publicacion.save()
+            return redirect("core:gestionar_publicaciones")
+    else:
+        form = PublicacionForm()
+
+    return render(
+        request,
+        "core/formulario_publicacion.html",
+        {
+            "form": form,
+            "titulo": "Crear publicacion",
+        },
+    )
+
+
+def editar_publicacion(request, publicacion_id):
+    publicacion = get_object_or_404(
+        Publicacion,
+        id=publicacion_id,
+    )
+
+    if request.method == "POST":
+        form = PublicacionForm(
+            request.POST,
+            instance=publicacion,
+        )
+
+        if form.is_valid():
+            publicacion = form.save(commit=False)
+            publicacion.estado_revision = "pendiente"
+            publicacion.fecha_revision = None
+
+            if publicacion.estado in ["publicada", "programada"]:
+                publicacion.estado = "borrador"
+
+            publicacion.save()
+            return redirect("core:gestionar_publicaciones")
+    else:
+        form = PublicacionForm(instance=publicacion)
+
+    return render(
+        request,
+        "core/formulario_publicacion.html",
+        {
+            "form": form,
+            "titulo": "Editar publicacion",
+        },
+    )
+
+
+@staff_member_required
+@require_POST
+def aprobar_publicacion(request, publicacion_id):
+    publicacion = get_object_or_404(
+        Publicacion,
+        id=publicacion_id,
+    )
+
+    publicacion.estado_revision = "aprobada"
+    publicacion.fecha_revision = timezone.now()
+
+    if publicacion.fecha_publicacion and publicacion.fecha_publicacion > timezone.now():
+        publicacion.estado = "programada"
+    else:
+        publicacion.estado = "publicada"
+
+    publicacion.save()
+
+    return redirect("core:gestionar_publicaciones")
+
+
+@staff_member_required
+@require_POST
+def rechazar_publicacion(request, publicacion_id):
+    publicacion = get_object_or_404(
+        Publicacion,
+        id=publicacion_id,
+    )
+
+    publicacion.estado_revision = "rechazada"
+    publicacion.fecha_revision = timezone.now()
+    publicacion.estado = "borrador"
+    publicacion.save()
+
+    return redirect("core:gestionar_publicaciones")
+
+
+def archivar_publicacion(request, publicacion_id):
+    publicacion = get_object_or_404(
+        Publicacion,
+        id=publicacion_id,
+    )
+
+    if request.method == "POST":
+        publicacion.estado = "archivada"
+        publicacion.save()
+
+    return redirect("core:gestionar_publicaciones")
+
+
+def eliminar_publicacion(request, publicacion_id):
+    publicacion = get_object_or_404(
+        Publicacion,
+        id=publicacion_id,
+    )
+
+    if request.method == "POST":
+        publicacion.delete()
+
+    return redirect("core:gestionar_publicaciones")
 
 
 def haz_tu_aporte(request):

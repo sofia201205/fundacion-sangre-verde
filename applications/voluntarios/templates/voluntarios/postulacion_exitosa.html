@@ -1,0 +1,146 @@
+{% extends "base_sangre_verde.html" %}
+
+{% block title %}Postulación enviada | Fundación Sangre Verde{% endblock %}
+
+{% block banner %}
+<section class="banner-seccion">
+    <div class="banner-contenido">
+        <h1>Postulación enviada</h1>
+        <p>
+            Tu postulación de voluntariado fue recibida correctamente.
+        </p>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .exito-contenedor {
+        max-width: 700px;
+        margin: 0 auto;
+    }
+
+    .exito-card {
+        background: var(--blanco);
+        border: 1px solid var(--borde);
+        border-radius: 14px;
+        box-shadow: var(--sombra);
+        padding: 45px 35px;
+        text-align: center;
+    }
+
+    .icono-exito {
+        width: 76px;
+        height: 76px;
+        margin: 0 auto 22px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 50%;
+        background: var(--verde-suave);
+        color: var(--verde-principal);
+        font-size: 2.2rem;
+        font-weight: 800;
+    }
+
+    .exito-card h2 {
+        margin: 0 0 14px;
+        color: var(--verde-principal);
+        font-size: 1.5rem;
+    }
+
+    .exito-card > p {
+        margin: 0;
+        color: var(--texto-suave);
+        line-height: 1.7;
+    }
+
+    .mensaje-siguiente {
+        margin-top: 28px;
+        padding: 20px;
+        background: #F7F9F6;
+        border: 1px solid var(--borde);
+        border-left: 4px solid var(--verde-oliva);
+        border-radius: 10px;
+        text-align: left;
+    }
+
+    .mensaje-siguiente strong {
+        display: block;
+        margin-bottom: 10px;
+        color: var(--verde-principal);
+        font-size: 1rem;
+    }
+
+    .mensaje-siguiente p {
+        margin: 0 0 12px;
+        color: var(--texto);
+        line-height: 1.6;
+    }
+
+    .mensaje-siguiente p:last-child {
+        margin-bottom: 0;
+    }
+
+    .acciones-exito {
+        margin-top: 26px;
+    }
+
+    @media (max-width: 600px) {
+        .exito-card {
+            padding: 35px 22px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="exito-contenedor">
+
+    <section class="exito-card">
+
+        <div class="icono-exito">
+            ✓
+        </div>
+
+        <h2>¡Postulación enviada correctamente!</h2>
+
+        <p>
+            Hemos recibido tu postulación para formar parte
+            de Fundación Sangre Verde.
+        </p>
+
+        <div class="mensaje-siguiente">
+
+            <strong>¿Qué sucede ahora?</strong>
+
+            <p>
+                La información y los documentos que enviaste
+                serán revisados por el equipo correspondiente
+                de la fundación.
+            </p>
+
+            <p>
+                Gracias por tu interés en formar parte
+                de nuestro equipo de voluntariado.
+            </p>
+
+        </div>
+
+        <div class="acciones-exito">
+
+            <a
+                href="{% url 'core:inicio' %}"
+                class="btn-secundario"
+            >
+                Volver al inicio
+            </a>
+
+        </div>
+
+    </section>
+
+</div>
+
+{% endblock %}

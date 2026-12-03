@@ -97,7 +97,7 @@ class AccesoSolicitudesTests(TestCase):
     def test_denegado_usuario_no_autenticado(self):
         resp = self.client.get(self.url_asignadas)
         self.assertEqual(resp.status_code, 302)
-        self.assertIn("/accounts/login/", resp.url)
+        self.assertIn(reverse("solicitudes:ingresar"), resp.url)
 
     def test_denegado_auth_user_inactivo(self):
         self.auth_user.is_active = False
@@ -106,7 +106,7 @@ class AccesoSolicitudesTests(TestCase):
         self.assertFalse(logged_in)
         resp = self.client.get(self.url_asignadas)
         self.assertEqual(resp.status_code, 302)
-        self.assertIn("/accounts/login/", resp.url)
+        self.assertIn(reverse("solicitudes:ingresar"), resp.url)
 
     def test_denegado_sin_vinculo(self):
         otro = User.objects.create_user(username="otro", password="pass12345")

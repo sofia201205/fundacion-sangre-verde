@@ -1,0 +1,173 @@
+{% extends "base_sangre_verde.html" %}
+
+{% block title %}Solicitudes de atención | Fundación Sangre Verde{% endblock %}
+
+{% block banner %}
+<section class="banner-seccion">
+    <div class="banner-contenido">
+        <h1>Solicitudes de atención</h1>
+        <p>Revisa las solicitudes registradas, consulta su estado y gestiona su atención.</p>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .acciones-superiores {
+        display: flex;
+        justify-content: flex-end;
+        gap: 10px;
+        margin-bottom: 20px;
+        flex-wrap: wrap;
+    }
+
+    .solicitud-card {
+        background: white;
+        border: 1px solid var(--borde-suave);
+        border-radius: 12px;
+        padding: 22px;
+        margin-bottom: 18px;
+        box-shadow: 0 3px 12px rgba(0, 0, 0, 0.05);
+    }
+
+    .solicitud-cabecera {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+        flex-wrap: wrap;
+        margin-bottom: 15px;
+    }
+
+    .solicitud-cabecera h2 {
+        color: var(--verde-principal);
+        font-size: 1.25rem;
+        margin: 0;
+    }
+
+    .estado {
+        background: #fff3b0;
+        color: #665500;
+        padding: 6px 14px;
+        border-radius: 20px;
+        font-size: 0.85rem;
+        font-weight: 700;
+    }
+
+    .datos-solicitud {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px 30px;
+        margin-bottom: 18px;
+        color: var(--texto-secundario);
+    }
+
+    .datos-solicitud strong {
+        color: var(--texto-oscuro);
+    }
+
+    .sin-solicitudes {
+        text-align: center;
+        background: white;
+        border: 1px solid var(--borde-suave);
+        border-radius: 12px;
+        padding: 50px 25px;
+        margin-top: 20px;
+    }
+
+    .sin-solicitudes h2 {
+        color: var(--verde-principal);
+        margin-bottom: 10px;
+    }
+
+    .sin-solicitudes p {
+        color: var(--texto-secundario);
+    }
+
+    @media (max-width: 700px) {
+        .datos-solicitud {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="acciones-superiores">
+    <a href="{% url 'solicitudes:para_asignar' %}" class="btn-secundario">
+        Solicitudes para asignar
+    </a>
+
+    <a href="{% url 'solicitudes:mis_notificaciones' %}" class="btn-olivo">
+        Mis notificaciones
+    </a>
+</div>
+
+{% if solicitudes %}
+
+    {% for solicitud in solicitudes %}
+
+        <article class="solicitud-card">
+
+            <div class="solicitud-cabecera">
+                <h2>Solicitud #{{ solicitud.id }}</h2>
+
+                <span class="estado">
+                    {{ solicitud.get_estado_display|default:solicitud.estado }}
+                </span>
+            </div>
+
+            <div class="datos-solicitud">
+
+                <p>
+                    <strong>Solicitante:</strong>
+                    {{ solicitud.solicitante }}
+                </p>
+
+                <p>
+                    <strong>Beneficiario:</strong>
+                    {{ solicitud.beneficiario }}
+                </p>
+
+                <p>
+                    <strong>Área:</strong>
+                    {{ solicitud.area }}
+                </p>
+
+                <p>
+                    <strong>Fecha:</strong>
+                    {{ solicitud.fecha_solicitud|date:"d/m/Y H:i" }}
+                </p>
+
+                <p>
+                    <strong>Motivo:</strong>
+                    {{ solicitud.motivo|truncatechars:100 }}
+                </p>
+
+            </div>
+
+            <a
+                href="{% url 'solicitudes:solicitud_detalle' solicitud.id %}"
+                class="btn-olivo"
+            >
+                Revisar solicitud
+            </a>
+
+        </article>
+
+    {% endfor %}
+
+{% else %}
+
+    <div class="sin-solicitudes">
+        <h2>No hay solicitudes registradas</h2>
+        <p>
+            Cuando se registren nuevas solicitudes de atención,
+            aparecerán automáticamente en este panel.
+        </p>
+    </div>
+
+{% endif %}
+
+{% endblock %}

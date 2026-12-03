@@ -5,24 +5,24 @@
 </ul>
 {% endif %}
 
-<div class="form-grid">
+<div class="pf-form-grid">
     {% for field in form %}
-    <div class="form-campo{% if field.name == 'beneficiario' or field.name == 'tipo_atencion' %} form-campo-ancho{% endif %}">
-        <label for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %}<span class="requerido" aria-hidden="true">*</span>{% endif %}</label>
+    <div class="pf-campo{% if field.name == 'beneficiario' or field.name == 'tipo_atencion' %} pf-campo-ancho{% endif %}">
+        <label for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %}<span class="pf-requerido" aria-hidden="true">*</span>{% endif %}</label>
         {{ field }}
         {% if field.name == 'fecha_atencion' %}
-        <span class="helptext">Día en que se realizó la atención.</span>
+        <span class="pf-ayuda">Día en que se realizó la atención.</span>
         {% elif field.name == 'hora_atencion' %}
-        <span class="helptext">Hora en que comenzó la atención.</span>
+        <span class="pf-ayuda">Hora en que comenzó la atención.</span>
         {% elif field.name == 'beneficiario' %}
-        <span class="helptext">Corresponde al beneficiario de esta solicitud.</span>
+        <span class="pf-ayuda">Corresponde al beneficiario de esta solicitud.</span>
         {% elif field.name == 'tipo_atencion' %}
-        <span class="helptext">Por ejemplo: entrevista inicial, sesión de seguimiento u orientación.</span>
+        <span class="pf-ayuda">Por ejemplo: entrevista inicial, sesión de seguimiento u orientación.</span>
         {% elif field.help_text %}
-        <span class="helptext">{{ field.help_text }}</span>
+        <span class="pf-ayuda">{{ field.help_text }}</span>
         {% endif %}
         {{ field.errors }}
     </div>
     {% endfor %}
 </div>
-<p class="texto-suave">Los campos marcados con <span class="requerido">*</span> son obligatorios.</p>
+<p class="pf-suave">Los campos marcados con <span class="pf-requerido">*</span> son obligatorios.</p>

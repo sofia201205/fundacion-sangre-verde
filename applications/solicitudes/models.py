@@ -2,13 +2,72 @@ from django.conf import settings
 from django.db import models
 from django.db.models import Q
 
-from applications.usuarios.models import AreaAtencion, Usuario
+
+class Solicitud(models.Model):
+    class Estado(models.TextChoices):
+        RECIBIDA = "recibida", "Recibida"
+        REVISADA = "revisada", "Revisada"
+        APROBADA = "aprobada", "Aprobada"
+        RECHAZADA = "rechazada", "Rechazada"
+
+    solicitante = models.ForeignKey(
+        "usuarios.Usuario",
+        on_delete=models.PROTECT,
+        related_name="solicitudes",
+    )
+    area = models.ForeignKey(
+        "usuarios.AreaAtencion",
+        on_delete=models.PROTECT,
+        related_name="solicitudes",
+    )
+    beneficiario = models.CharField(max_length=200)
+    fecha_solicitud = models.DateTimeField(auto_now_add=True)
+    motivo = models.TextField()
+    antecedentes = models.TextField(blank=True)
+    estado = models.CharField(
+        max_length=20,
+        choices=Estado.choices,
+        default=Estado.RECIBIDA,
+    )
+
+    class Meta:
+        ordering = ["-fecha_solicitud"]
+
+    def __str__(self):
+        return f"Solicitud {self.pk} - {self.beneficiario}"
+
+
+def almacenamiento_documentos():
+    from django.conf import settings
+    from django.core.files.storage import FileSystemStorage
+
+    return FileSystemStorage(
+        location=settings.BASE_DIR / "documentos_privados"
+    )
+
+
+class DocumentoSolicitud(models.Model):
+    solicitud = models.ForeignKey(
+        Solicitud,
+        on_delete=models.CASCADE,
+        related_name="documentos",
+    )
+    nombre = models.CharField(max_length=200)
+    archivo = models.FileField(
+        storage=almacenamiento_documentos,
+        upload_to="solicitudes/%Y/%m/",
+        max_length=255,
+    )
+    fecha_subida = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return self.nombre
 
 
 class Beneficiario(models.Model):
     id_beneficiario = models.AutoField(primary_key=True)
     usuario = models.ForeignKey(
-        Usuario,
+        "usuarios.Usuario",
         on_delete=models.CASCADE,
         null=True,
         blank=True,
@@ -20,7 +79,7 @@ class Beneficiario(models.Model):
     tipo_beneficiario = models.CharField(max_length=50)
     vinculo_funcionario = models.CharField(max_length=100)
     funcionario_titular = models.ForeignKey(
-        Usuario,
+        "usuarios.Usuario",
         on_delete=models.CASCADE,
         null=True,
         blank=True,
@@ -34,7 +93,7 @@ class Beneficiario(models.Model):
 class SolicitudAtencion(models.Model):
     id_solicitud = models.AutoField(primary_key=True)
     solicitante = models.ForeignKey(
-        Usuario,
+        "usuarios.Usuario",
         on_delete=models.CASCADE,
         related_name="solicitudes_realizadas",
     )
@@ -44,7 +103,7 @@ class SolicitudAtencion(models.Model):
         related_name="solicitudes_atencion",
     )
     area = models.ForeignKey(
-        AreaAtencion,
+        "usuarios.AreaAtencion",
         on_delete=models.CASCADE,
         related_name="solicitudes_atencion",
     )
@@ -58,8 +117,6 @@ class SolicitudAtencion(models.Model):
 
 
 class AsignacionProfesional(models.Model):
-    ESTADOS_VIGENTES = ("Asignada",)
-
     id_asignacion = models.AutoField(primary_key=True)
     solicitud = models.ForeignKey(
         SolicitudAtencion,
@@ -67,12 +124,12 @@ class AsignacionProfesional(models.Model):
         related_name="asignaciones",
     )
     profesional = models.ForeignKey(
-        Usuario,
+        "usuarios.Usuario",
         on_delete=models.CASCADE,
         related_name="asignaciones_recibidas",
     )
     asignador = models.ForeignKey(
-        Usuario,
+        "usuarios.Usuario",
         on_delete=models.CASCADE,
         related_name="asignaciones_realizadas",
     )
@@ -80,7 +137,7 @@ class AsignacionProfesional(models.Model):
     estado_asignacion = models.CharField(max_length=50)
 
     def __str__(self):
-        return f"Asignación {self.id_asignacion}"
+        return f"Asignacion {self.id_asignacion}"
 
 
 class Atencion(models.Model):
@@ -91,7 +148,7 @@ class Atencion(models.Model):
         related_name="atenciones",
     )
     profesional = models.ForeignKey(
-        Usuario,
+        "usuarios.Usuario",
         on_delete=models.CASCADE,
         related_name="atenciones_registradas",
     )
@@ -115,7 +172,7 @@ class Atencion(models.Model):
         ]
 
     def __str__(self):
-        return f"Atención {self.id_atencion}"
+        return f"Atencion {self.id_atencion}"
 
 
 class VinculoProfesional(models.Model):
@@ -125,10 +182,75 @@ class VinculoProfesional(models.Model):
         related_name="vinculo_profesional",
     )
     usuario = models.OneToOneField(
-        Usuario,
+        "usuarios.Usuario",
         on_delete=models.CASCADE,
         related_name="vinculo_profesional",
     )
 
     def __str__(self):
         return f"{self.user} - {self.usuario}"
+
+
+class AsignacionSolicitud(models.Model):
+    solicitud = models.OneToOneField(
+        Solicitud,
+        on_delete=models.CASCADE,
+        related_name="asignacion",
+    )
+    profesional = models.ForeignKey(
+        "voluntarios.Profesional",
+        on_delete=models.PROTECT,
+        related_name="asignaciones",
+    )
+    asignado_por = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        related_name="asignaciones_realizadas",
+    )
+    fecha_asignacion = models.DateTimeField(auto_now_add=True)
+    fecha_actualizacion = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return f"Solicitud {self.solicitud_id} asignada a {self.profesional}"
+
+
+class RevisionSolicitud(models.Model):
+    solicitud = models.OneToOneField(
+        Solicitud,
+        on_delete=models.CASCADE,
+        related_name="revision",
+    )
+    resultado = models.CharField(
+        max_length=20,
+        choices=[("aprobada", "Aprobada"), ("rechazada", "Rechazada")],
+    )
+    observaciones = models.TextField(blank=True)
+    fecha_evaluacion = models.DateTimeField(auto_now_add=True)
+    revisado_por = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        related_name="solicitudes_revision_evaluador",
+    )
+
+    def __str__(self):
+        return f"Notificación de solicitud {self.solicitud_id}"
+
+class NotificacionSolicitud(models.Model):
+    solicitud = models.OneToOneField(
+        Solicitud,
+        on_delete=models.CASCADE,
+        related_name='notificacion',
+    )
+    destinatario = models.ForeignKey(
+        'usuarios.Usuario',
+        on_delete=models.PROTECT,
+        related_name='notificaciones_solicitud',
+    )
+    fecha_creacion = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        verbose_name = 'Notificación de solicitud'
+        verbose_name_plural = 'Notificaciones de solicitud'
+
+    def __str__(self):
+        return f'Notificación de solicitud {self.solicitud_id}'
