@@ -1,136 +1,149 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Editar información institucional - Fundación Sangre Verde</title>
+{% extends "base_sangre_verde.html" %}
 
-    <style>
-        :root {
-            --verde-principal: #1f5c3a;
-            --verde-claro: #eef5f0;
-            --dorado: #d8b84c;
-            --blanco: #ffffff;
-            --texto: #26352d;
-        }
+{% block title %}Editar información institucional | Fundación Sangre Verde{% endblock %}
 
-        * {
-            box-sizing: border-box;
-        }
+{% block banner %}
+<section class="banner-seccion">
+    <div class="banner-contenido">
+        <h1>Editar información institucional</h1>
+        <p>
+            Actualiza la información que se muestra en el portal público
+            de Fundación Sangre Verde.
+        </p>
+    </div>
+</section>
+{% endblock %}
 
-        body {
-            margin: 0;
-            font-family: Arial, sans-serif;
-            background-color: #f6f7f6;
-            color: var(--texto);
-        }
+{% block extra_css %}
+<style>
+    .formulario-institucional {
+        max-width: 900px;
+        margin: 0 auto;
+        background: var(--blanco);
+        border: 1px solid var(--borde);
+        border-radius: 14px;
+        box-shadow: var(--sombra);
+        padding: 28px;
+    }
 
-        header {
-            background-color: var(--verde-principal);
-            color: var(--blanco);
-            text-align: center;
-            padding: 25px;
-        }
+    .formulario-institucional h2 {
+        margin: 0 0 8px;
+        color: var(--verde-principal);
+    }
 
-        .contenedor {
-            max-width: 900px;
-            margin: 35px auto;
-            background-color: var(--blanco);
-            padding: 30px;
-            border-radius: 12px;
-            border-left: 6px solid var(--verde-principal);
-            box-shadow: 0 3px 12px rgba(0, 0, 0, 0.08);
-        }
+    .formulario-institucional > p {
+        margin: 0 0 24px;
+        color: var(--texto-suave);
+        line-height: 1.6;
+    }
 
-        h2 {
-            color: var(--verde-principal);
-        }
+    .formulario-institucional form p {
+        margin: 0 0 18px;
+    }
 
-        form p {
-            margin-bottom: 22px;
-        }
+    .formulario-institucional label {
+        display: block;
+        margin-bottom: 6px;
+        color: var(--verde-oliva);
+        font-size: 0.84rem;
+        font-weight: 700;
+    }
 
-        label {
-            display: block;
-            margin-bottom: 8px;
-            font-weight: bold;
-            color: var(--verde-principal);
-        }
+    .formulario-institucional textarea,
+    .formulario-institucional input,
+    .formulario-institucional select {
+        width: 100%;
+        padding: 10px 12px;
+        border: 1px solid var(--borde);
+        border-radius: 8px;
+        background: white;
+        color: var(--texto);
+        font-family: inherit;
+        font-size: 0.95rem;
+    }
 
-        textarea {
-            width: 100%;
-            padding: 12px;
-            border: 1px solid #cfd8d2;
-            border-radius: 6px;
-            font-family: Arial, sans-serif;
-            font-size: 16px;
-            resize: vertical;
-        }
+    .formulario-institucional textarea {
+        min-height: 130px;
+        resize: vertical;
+    }
 
-        .botones {
-            display: flex;
-            gap: 12px;
-            margin-top: 25px;
-        }
+    .formulario-institucional textarea:focus,
+    .formulario-institucional input:focus,
+    .formulario-institucional select:focus {
+        outline: none;
+        border-color: var(--verde-oliva);
+        box-shadow: 0 0 0 3px rgba(102, 114, 67, 0.12);
+    }
 
-        button,
-        .volver {
-            padding: 12px 20px;
-            border-radius: 6px;
-            text-decoration: none;
-            font-weight: bold;
-        }
+    .formulario-institucional .errorlist {
+        color: #A33232;
+        font-size: 0.85rem;
+        margin: 6px 0;
+        padding-left: 18px;
+    }
 
-        button {
-            border: none;
-            background-color: var(--verde-principal);
-            color: var(--blanco);
-            cursor: pointer;
-        }
+    .acciones-institucional {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-top: 24px;
+    }
 
-        button:hover {
-            opacity: 0.9;
-        }
+    .btn-guardar {
+        border: none;
+        border-radius: 8px;
+        padding: 10px 16px;
+        background: var(--verde-principal);
+        color: white;
+        font-family: inherit;
+        font-size: 0.9rem;
+        font-weight: 700;
+        cursor: pointer;
+    }
 
-        .volver {
-            border: 1px solid var(--verde-principal);
-            color: var(--verde-principal);
-            background-color: var(--blanco);
-        }
-    </style>
-</head>
+    .btn-guardar:hover {
+        background: var(--verde-oscuro);
+    }
+</style>
+{% endblock %}
 
-<body>
+{% block content %}
 
-<header>
-    <h1>Fundación Sangre Verde</h1>
-    <p>Edición de información institucional</p>
-</header>
+<section class="formulario-institucional">
 
-<div class="contenedor">
     <h2>Actualizar información institucional</h2>
 
     <p>
-        Modifica la información que será visualizada en el portal público de la Fundación.
+        Modifica los datos que serán visibles en la sección pública
+        de información institucional.
     </p>
 
     <form method="post">
+
         {% csrf_token %}
 
         {{ form.as_p }}
 
-        <div class="botones">
-            <button type="submit">Guardar cambios</button>
+        <div class="acciones-institucional">
+
+            <button
+                type="submit"
+                class="btn-guardar"
+            >
+                Guardar cambios
+            </button>
 
             <a
-                class="volver"
                 href="{% url 'core:informacion_institucional' %}"
+                class="btn-secundario"
             >
                 Cancelar
             </a>
-        </div>
-    </form>
-</div>
 
-</body>
-</html>
+        </div>
+
+    </form>
+
+</section>
+
+{% endblock %}

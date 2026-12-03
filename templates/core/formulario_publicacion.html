@@ -1,0 +1,169 @@
+{% extends "base_sangre_verde.html" %}
+
+{% block title %}{{ titulo }} | Fundación Sangre Verde{% endblock %}
+
+{% block banner %}
+<section class="banner-seccion">
+    <div class="banner-contenido">
+        <h1>{{ titulo }}</h1>
+        <p>
+            Completa los datos de la publicación institucional.
+        </p>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .formulario-publicacion {
+        max-width: 850px;
+        margin: 0 auto;
+        background: var(--blanco);
+        border: 1px solid var(--borde);
+        border-radius: 14px;
+        box-shadow: var(--sombra);
+        padding: 28px;
+    }
+
+    .formulario-publicacion h2 {
+        margin: 0 0 8px;
+        color: var(--verde-principal);
+    }
+
+    .formulario-publicacion > p {
+        margin: 0 0 24px;
+        color: var(--texto-suave);
+    }
+
+    .formulario-publicacion form p {
+        margin: 0 0 18px;
+    }
+
+    .formulario-publicacion label {
+        display: block;
+        margin-bottom: 6px;
+        color: var(--verde-oliva);
+        font-size: 0.84rem;
+        font-weight: 700;
+    }
+
+    .formulario-publicacion input,
+    .formulario-publicacion textarea,
+    .formulario-publicacion select {
+        width: 100%;
+        padding: 10px 12px;
+        border: 1px solid var(--borde);
+        border-radius: 8px;
+        background: white;
+        color: var(--texto);
+        font-family: inherit;
+        font-size: 0.95rem;
+    }
+
+    .formulario-publicacion textarea {
+        min-height: 150px;
+        resize: vertical;
+    }
+
+    .formulario-publicacion input:focus,
+    .formulario-publicacion textarea:focus,
+    .formulario-publicacion select:focus {
+        outline: none;
+        border-color: var(--verde-oliva);
+        box-shadow: 0 0 0 3px rgba(102, 114, 67, 0.12);
+    }
+
+    .formulario-publicacion .errorlist {
+        color: #A33232;
+        font-size: 0.85rem;
+        margin: 6px 0;
+        padding-left: 18px;
+    }
+
+    .formulario-publicacion .helptext {
+        display: block;
+        margin-top: 5px;
+        color: var(--texto-suave);
+        font-size: 0.78rem;
+    }
+
+    .ayuda-publicacion {
+        margin-top: 22px;
+        padding: 16px;
+        background: var(--verde-suave);
+        border: 1px solid var(--borde);
+        border-radius: 9px;
+        color: var(--texto);
+        line-height: 1.5;
+        font-size: 0.88rem;
+    }
+
+    .acciones-publicacion {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-top: 24px;
+    }
+
+    .btn-guardar {
+        border: none;
+        border-radius: 8px;
+        padding: 10px 16px;
+        background: var(--verde-principal);
+        color: white;
+        font-family: inherit;
+        font-size: 0.9rem;
+        font-weight: 700;
+        cursor: pointer;
+    }
+
+    .btn-guardar:hover {
+        background: var(--verde-oscuro);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<section class="formulario-publicacion">
+
+    <h2>{{ titulo }}</h2>
+
+    <p>
+        Ingresa la información que se mostrará en la publicación.
+    </p>
+
+    <form method="post">
+
+        {% csrf_token %}
+
+        {{ form.as_p }}
+
+        <div class="ayuda-publicacion">
+            Si la publicación se realizará más adelante,
+            selecciona el estado Programada e indica la fecha de publicación.
+        </div>
+
+        <div class="acciones-publicacion">
+
+            <button
+                type="submit"
+                class="btn-guardar"
+            >
+                Guardar
+            </button>
+
+            <a
+                href="{% url 'core:gestionar_publicaciones' %}"
+                class="btn-secundario"
+            >
+                Cancelar
+            </a>
+
+        </div>
+
+    </form>
+
+</section>
+
+{% endblock %}

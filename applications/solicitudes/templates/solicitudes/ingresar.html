@@ -1,0 +1,153 @@
+{% extends "base_sangre_verde.html" %}
+
+{% block title %}Ingresar | Fundación Sangre Verde{% endblock %}
+
+{% block extra_css %}
+<style>
+    .login-contenedor {
+        min-height: 520px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 35px 0;
+    }
+
+    .login-card {
+        width: 100%;
+        max-width: 460px;
+        background: var(--blanco);
+        border: 1px solid var(--borde);
+        border-radius: 16px;
+        padding: 35px;
+        box-shadow: var(--sombra);
+        border-top: 5px solid var(--verde-principal);
+    }
+
+    .login-card h1 {
+        margin: 0 0 8px;
+        color: var(--verde-principal);
+        text-align: center;
+        font-size: 1.8rem;
+    }
+
+    .login-subtitulo {
+        text-align: center;
+        color: var(--texto-suave);
+        margin-bottom: 28px;
+        line-height: 1.5;
+    }
+
+    .login-card form p {
+        margin-bottom: 18px;
+    }
+
+    .login-card label {
+        display: block;
+        margin-bottom: 6px;
+        font-weight: 700;
+        color: var(--verde-oscuro);
+    }
+
+    .login-card input {
+        width: 100%;
+    }
+
+    .btn-ingresar {
+        width: 100%;
+        margin-top: 8px;
+        padding: 12px;
+        border: none;
+        border-radius: 8px;
+        background: var(--verde-principal);
+        color: white;
+        font-size: 1rem;
+        font-weight: 800;
+        cursor: pointer;
+    }
+
+    .btn-ingresar:hover {
+        background: var(--verde-oscuro);
+    }
+
+    .login-error {
+        background: #FBE8E8;
+        color: #8E2C2C;
+        border-radius: 8px;
+        padding: 12px 14px;
+        margin-bottom: 18px;
+        text-align: center;
+    }
+
+    .crear-cuenta {
+        text-align: center;
+        margin-top: 22px;
+        padding-top: 20px;
+        border-top: 1px solid var(--borde);
+        color: var(--texto-suave);
+    }
+
+    .crear-cuenta a {
+        color: var(--verde-principal);
+        font-weight: 800;
+        text-decoration: none;
+    }
+
+    .crear-cuenta a:hover {
+        text-decoration: underline;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="login-contenedor">
+
+    <section class="login-card">
+
+        <h1>Iniciar sesión</h1>
+
+        <p class="login-subtitulo">
+            Ingresa a la plataforma de Fundación Sangre Verde.
+        </p>
+
+        {% if form.errors %}
+            <div class="login-error">
+                Usuario o contraseña incorrectos.
+            </div>
+        {% endif %}
+
+        <form method="post">
+
+            {% csrf_token %}
+
+            {{ form.as_p }}
+
+            {% if next %}
+                <input
+                    type="hidden"
+                    name="next"
+                    value="{{ next }}"
+                >
+            {% endif %}
+
+            <button
+                type="submit"
+                class="btn-ingresar"
+            >
+                Ingresar
+            </button>
+
+        </form>
+
+        <div class="crear-cuenta">
+            ¿No tienes una cuenta?
+            <a href="{% url 'usuarios:crear_usuario' %}">
+                Crear cuenta
+            </a>
+        </div>
+
+    </section>
+
+</div>
+
+{% endblock %}

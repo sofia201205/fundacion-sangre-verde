@@ -1,0 +1,238 @@
+{% extends "base_sangre_verde.html" %}
+
+{% block title %}Consultar postulaciones | Fundación Sangre Verde{% endblock %}
+
+{% block banner %}
+<section class="banner-seccion">
+    <div class="banner-contenido">
+        <h1>Postulaciones de voluntariado</h1>
+        <p>
+            Consulta y revisa las postulaciones registradas en el sistema.
+        </p>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .postulaciones-cabecera {
+        margin-bottom: 20px;
+    }
+
+    .postulaciones-cabecera h2 {
+        margin: 0 0 6px;
+        color: var(--verde-principal);
+    }
+
+    .postulaciones-cabecera p {
+        margin: 0;
+        color: var(--texto-suave);
+    }
+
+    .tabla-postulaciones {
+        width: 100%;
+        overflow-x: auto;
+        background: var(--blanco);
+        border: 1px solid var(--borde);
+        border-radius: 14px;
+        box-shadow: var(--sombra);
+    }
+
+    .tabla-postulaciones table {
+        width: 100%;
+        min-width: 1100px;
+        margin: 0;
+    }
+
+    .estado {
+        display: inline-block;
+        padding: 5px 10px;
+        border-radius: 20px;
+        font-size: 0.76rem;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    .estado-pendiente {
+        background: #FFF4C9;
+        color: #765900;
+    }
+
+    .estado-aprobada {
+        background: #E1F0E4;
+        color: var(--verde-principal);
+    }
+
+    .estado-rechazada {
+        background: #F8E2E0;
+        color: #9B2C26;
+    }
+
+    .btn-evaluar {
+        display: inline-block;
+        padding: 8px 12px;
+        border-radius: 7px;
+        background: var(--verde-principal);
+        color: white;
+        text-decoration: none;
+        font-size: 0.8rem;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    .btn-evaluar:hover {
+        background: var(--verde-oscuro);
+    }
+
+    .sin-postulaciones {
+        background: var(--blanco);
+        border: 1px solid var(--borde);
+        border-radius: 14px;
+        padding: 50px 25px;
+        text-align: center;
+        box-shadow: var(--sombra);
+    }
+
+    .sin-postulaciones h2 {
+        margin: 0 0 10px;
+        color: var(--verde-principal);
+    }
+
+    .sin-postulaciones p {
+        margin: 0;
+        color: var(--texto-suave);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="postulaciones-cabecera">
+    <h2>Registro de postulaciones</h2>
+
+    <p>
+        A continuación se muestran las personas que han presentado
+        una postulación de voluntariado.
+    </p>
+</div>
+
+{% if postulaciones %}
+
+    <div class="tabla-postulaciones">
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Nombres</th>
+                    <th>Apellidos</th>
+                    <th>RUT</th>
+                    <th>Correo</th>
+                    <th>Teléfono</th>
+                    <th>Área de interés</th>
+                    <th>Estado</th>
+                    <th>Fecha de postulación</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for postulacion in postulaciones %}
+
+                    <tr>
+
+                        <td>
+                            #{{ postulacion.id_postulacion }}
+                        </td>
+
+                        <td>
+                            {{ postulacion.nombres }}
+                        </td>
+
+                        <td>
+                            {{ postulacion.apellidos }}
+                        </td>
+
+                        <td>
+                            {{ postulacion.rut }}
+                        </td>
+
+                        <td>
+                            {{ postulacion.correo }}
+                        </td>
+
+                        <td>
+                            {{ postulacion.telefono }}
+                        </td>
+
+                        <td>
+                            {{ postulacion.area_interes }}
+                        </td>
+
+                        <td>
+
+                            {% if postulacion.estado == "aprobada" %}
+
+                                <span class="estado estado-aprobada">
+                                    Aprobada
+                                </span>
+
+                            {% elif postulacion.estado == "rechazada" %}
+
+                                <span class="estado estado-rechazada">
+                                    Rechazada
+                                </span>
+
+                            {% else %}
+
+                                <span class="estado estado-pendiente">
+                                    Pendiente
+                                </span>
+
+                            {% endif %}
+
+                        </td>
+
+                        <td>
+                            {{ postulacion.fecha_postulacion|date:"d/m/Y H:i" }}
+                        </td>
+
+                        <td>
+
+                            <a
+                                href="{% url 'evaluar_postulacion' postulacion.id_postulacion %}"
+                                class="btn-evaluar"
+                            >
+                                Evaluar
+                            </a>
+
+                        </td>
+
+                    </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+{% else %}
+
+    <section class="sin-postulaciones">
+
+        <h2>No existen postulaciones registradas</h2>
+
+        <p>
+            Cuando se reciban nuevas postulaciones,
+            aparecerán en esta sección.
+        </p>
+
+    </section>
+
+{% endif %}
+
+{% endblock %}

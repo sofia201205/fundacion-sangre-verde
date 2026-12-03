@@ -1,80 +1,77 @@
-{% extends "solicitudes/base_profesional.html" %}
+{% extends "base_sangre_verde.html" %}
 
-{% block title %}Solicitud #{{ solicitud.id_solicitud }} - Fundación Sangre Verde{% endblock %}
+{% block title %}Solicitud #{{ solicitud.id_solicitud }} | Fundación Sangre Verde{% endblock %}
 
-{% block nav_solicitudes %} aria-current="page"{% endblock %}
+{% block extra_css %}{% include "solicitudes/_estilos_profesional.html" %}{% endblock %}
 
-{% block migas %}
-<nav class="migas" aria-label="Migas de pan">
-    <ol class="migas-lista">
+{% block banner %}
+<section class="banner-seccion">
+    <div class="banner-contenido">
+        <h1>Solicitud #{{ solicitud.id_solicitud }}</h1>
+        <p>Datos de la solicitud y contacto del solicitante para coordinar la atención.</p>
+    </div>
+</section>
+{% endblock %}
+
+{% block content %}
+<div class="pf">
+    {% include "solicitudes/_tabs_profesional.html" with activa="asignadas" %}
+
+    <ol class="pf-migas" aria-label="Migas de pan">
         <li><a href="{% url 'solicitudes:solicitudes_asignadas' %}">Solicitudes asignadas</a></li>
         <li aria-current="page">Solicitud #{{ solicitud.id_solicitud }}</li>
     </ol>
-</nav>
-{% endblock %}
 
-{% block page_title %}Solicitud #{{ solicitud.id_solicitud }}{% endblock %}
-
-{% block page_description %}Datos de la solicitud y contacto del solicitante para coordinar la atención.{% endblock %}
-
-{% block content %}
-<section class="tarjeta">
-    <div class="tarjeta-cabecera">
-        <h2>Resumen de la solicitud</h2>
-        {% with estado=solicitud.estado_actual|lower %}
-        {% if 'asignada' in estado %}
-        <span class="badge badge-amarillo">{{ solicitud.estado_actual }}</span>
-        {% elif 'atencion' in estado or 'atención' in estado %}
-        <span class="badge badge-verde">{{ solicitud.estado_actual }}</span>
-        {% else %}
-        <span class="badge badge-gris">{{ solicitud.estado_actual }}</span>
-        {% endif %}
-        {% endwith %}
-    </div>
-    <div class="tarjeta-cuerpo">
-        <div class="datos-grid">
-            <div class="dato">
-                <span class="dato-label">Área</span>
-                <span class="dato-valor">{{ solicitud.area.nombre_area }}</span>
-            </div>
-            <div class="dato">
-                <span class="dato-label">Beneficiario</span>
-                <span class="dato-valor">{{ solicitud.beneficiario.nombres }} {{ solicitud.beneficiario.apellidos }}</span>
-            </div>
-            <div class="dato">
-                <span class="dato-label">Fecha de recepción</span>
-                <span class="dato-valor">{{ solicitud.fecha_hora_recepcion|date:"d/m/Y H:i" }}</span>
-            </div>
-            <div class="dato dato-ancho">
-                <span class="dato-label">Motivo de consulta</span>
-                <span class="dato-valor">{{ solicitud.motivo_consulta }}</span>
+    <section class="pf-card">
+        <div class="pf-card-cabecera">
+            <h2>Resumen de la solicitud</h2>
+            {% include "solicitudes/_badge_estado.html" with estado_texto=solicitud.estado_actual %}
+        </div>
+        <div class="pf-card-cuerpo">
+            <div class="pf-datos">
+                <div class="pf-dato">
+                    <span class="pf-dato-label">Área</span>
+                    <span class="pf-dato-valor">{{ solicitud.area.nombre_area }}</span>
+                </div>
+                <div class="pf-dato">
+                    <span class="pf-dato-label">Beneficiario</span>
+                    <span class="pf-dato-valor">{{ solicitud.beneficiario.nombres }} {{ solicitud.beneficiario.apellidos }}</span>
+                </div>
+                <div class="pf-dato">
+                    <span class="pf-dato-label">Fecha de recepción</span>
+                    <span class="pf-dato-valor">{{ solicitud.fecha_hora_recepcion|date:"d/m/Y H:i" }}</span>
+                </div>
+                <div class="pf-dato pf-dato-ancho">
+                    <span class="pf-dato-label">Motivo de consulta</span>
+                    <span class="pf-dato-valor">{{ solicitud.motivo_consulta }}</span>
+                </div>
             </div>
         </div>
-    </div>
-</section>
+    </section>
 
-<section class="tarjeta">
-    <div class="tarjeta-cabecera">
-        <h2>Datos de contacto del solicitante</h2>
-    </div>
-    <div class="tarjeta-cuerpo">
-        <div class="datos-grid">
-            <div class="dato">
-                <span class="dato-label">Nombre</span>
-                <span class="dato-valor">{{ solicitud.solicitante.nombres }} {{ solicitud.solicitante.apellidos }}</span>
-            </div>
-            <div class="dato">
-                <span class="dato-label">Correo</span>
-                <span class="dato-valor"><a class="contacto-link" href="mailto:{{ solicitud.solicitante.correo }}">{{ solicitud.solicitante.correo }}</a></span>
-            </div>
-            <div class="dato">
-                <span class="dato-label">Teléfono</span>
-                <span class="dato-valor"><a class="contacto-link" href="tel:{{ solicitud.solicitante.telefono|cut:' ' }}">{{ solicitud.solicitante.telefono }}</a></span>
+    <section class="pf-card">
+        <div class="pf-card-cabecera">
+            <h2>Datos de contacto del solicitante</h2>
+        </div>
+        <div class="pf-card-cuerpo">
+            <div class="pf-datos">
+                <div class="pf-dato">
+                    <span class="pf-dato-label">Nombre</span>
+                    <span class="pf-dato-valor">{{ solicitud.solicitante.nombres }} {{ solicitud.solicitante.apellidos }}</span>
+                </div>
+                <div class="pf-dato">
+                    <span class="pf-dato-label">Correo</span>
+                    <span class="pf-dato-valor"><a class="pf-link" href="mailto:{{ solicitud.solicitante.correo }}">{{ solicitud.solicitante.correo }}</a></span>
+                </div>
+                <div class="pf-dato">
+                    <span class="pf-dato-label">Teléfono</span>
+                    <span class="pf-dato-valor"><a class="pf-link" href="tel:{{ solicitud.solicitante.telefono|cut:' ' }}">{{ solicitud.solicitante.telefono }}</a></span>
+                </div>
             </div>
         </div>
-    </div>
-    <div class="tarjeta-pie">
-        <a class="btn btn-secundario" href="{% url 'solicitudes:solicitudes_asignadas' %}">Volver a solicitudes asignadas</a>
-    </div>
-</section>
+        <div class="pf-card-pie">
+            <a class="pf-btn pf-btn-secundario" href="{% url 'solicitudes:solicitudes_asignadas' %}">Volver a solicitudes asignadas</a>
+        </div>
+    </section>
+</div>
 {% endblock %}

@@ -1,0 +1,10 @@
+{# Muestra el estado de una solicitud con color. Recibe "estado_texto". #}
+{% with estado=estado_texto|lower %}
+{% if 'asignada' in estado %}
+<span class="pf-badge pf-badge-amarillo">{{ estado_texto }}</span>
+{% elif 'atencion' in estado or 'atención' in estado %}
+<span class="pf-badge pf-badge-verde">{{ estado_texto }}</span>
+{% else %}
+<span class="pf-badge pf-badge-gris">{{ estado_texto }}</span>
+{% endif %}
+{% endwith %}

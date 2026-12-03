@@ -1,0 +1,54 @@
+{% extends 'base_sangre_verde.html' %}
+
+{% block title %}Revisión de Permutas - Administración{% endblock %}
+
+{% block banner %}
+<div class="banner-seccion">
+    <div class="banner-contenido">
+        <h1>Revisión Administrativa de Permutas</h1>
+        <p>Verifica la credencial TICAR de cada solicitante antes de aprobar su publicación.</p>
+    </div>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="tarjeta">
+    <h2 style="color: var(--verde-principal); margin-bottom: 1rem;">Solicitudes pendientes de revisión</h2>
+
+    {% for p in pendientes %}
+    <div style="border: 1px solid var(--borde-suave); border-radius: 8px; padding: 1.3rem; margin-bottom: 1rem; background: #FAFBF8;">
+        <p style="margin-bottom: 0.3rem;"><strong>Solicitante:</strong> {{ p.solicitante.get_full_name }} ({{ p.solicitante.email }})</p>
+        <p style="margin-bottom: 0.5rem;"><strong>Ruta solicitada:</strong> {{ p.ciudad_origen }} → {{ p.ciudad_destino }} | <strong>Grado:</strong> {{ p.grado }}</p>
+        
+        {% if p.documento %}
+            <p style="margin-bottom: 1rem;">
+                <a href="{{ p.documento.archivo.url }}" target="_blank" class="btn-secundario" style="padding: 0.35rem 0.8rem; font-size: 0.85rem;">
+                    Ver Credencial TICAR adjunta
+                </a>
+            </p>
+        {% endif %}
+
+        <div style="display: flex; flex-wrap: wrap; gap: 0.8rem; align-items: center;">
+            <form method="POST" style="display: inline;">
+                {% csrf_token %}
+                <input type="hidden" name="permuta_id" value="{{ p.id }}">
+                <input type="hidden" name="accion" value="aprobar">
+                <button type="submit" class="btn-olivo">Aprobar y publicar</button>
+            </form>
+
+            <form method="POST" style="display: inline-flex; gap: 0.5rem; flex-wrap: wrap;">
+                {% csrf_token %}
+                <input type="hidden" name="permuta_id" value="{{ p.id }}">
+                <input type="hidden" name="accion" value="rechazar">
+                <input type="text" name="motivo_rechazo" placeholder="Motivo obligatorio para rechazar..." required style="padding: 0.5rem; border: 1px solid #BFD0BF; border-radius: 6px; width: 260px;">
+                <button type="submit" style="background: #B83232; color: #FFFFFF; border: none; padding: 0.55rem 1rem; border-radius: 6px; cursor: pointer; font-weight: 600;">
+                    Rechazar
+                </button>
+            </form>
+        </div>
+    </div>
+    {% empty %}
+        <p style="color: var(--texto-secundario); padding: 1.5rem 0;">No hay solicitudes de permuta pendientes por revisar en este momento.</p>
+    {% endfor %}
+</div>
+{% endblock %}

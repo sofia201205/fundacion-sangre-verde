@@ -1,0 +1,346 @@
+{% extends "base_sangre_verde.html" %}
+
+{% block title %}Evaluar postulación | Fundación Sangre Verde{% endblock %}
+
+{% block banner %}
+<section class="banner-seccion">
+    <div class="banner-contenido">
+        <h1>Evaluación de postulación</h1>
+        <p>
+            Revisa los antecedentes del postulante y registra
+            el resultado de su evaluación.
+        </p>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .evaluacion-contenedor {
+        max-width: 950px;
+        margin: 0 auto;
+    }
+
+    .seccion-evaluacion {
+        background: var(--blanco);
+        border: 1px solid var(--borde);
+        border-radius: 14px;
+        box-shadow: var(--sombra);
+        padding: 24px;
+        margin-bottom: 22px;
+    }
+
+    .seccion-evaluacion h2 {
+        margin: 0 0 20px;
+        padding-bottom: 10px;
+        border-bottom: 2px solid var(--verde-suave);
+        color: var(--verde-principal);
+        font-size: 1.2rem;
+    }
+
+    .datos-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 15px;
+    }
+
+    .dato {
+        background: #F7F9F6;
+        border: 1px solid var(--borde);
+        border-radius: 9px;
+        padding: 15px;
+        overflow-wrap: anywhere;
+    }
+
+    .dato strong {
+        display: block;
+        margin-bottom: 6px;
+        color: var(--verde-oliva);
+        font-size: 0.78rem;
+        text-transform: uppercase;
+        letter-spacing: 0.3px;
+    }
+
+    .dato span {
+        color: var(--texto);
+        font-size: 0.95rem;
+    }
+
+    .texto-detalle {
+        background: #F7F9F6;
+        border: 1px solid var(--borde);
+        border-radius: 9px;
+        padding: 18px;
+        color: var(--texto);
+        line-height: 1.6;
+        white-space: pre-line;
+    }
+
+    .lista-documentos {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+    }
+
+    .lista-documentos li {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 15px;
+        padding: 15px;
+        margin-bottom: 10px;
+        background: #F7F9F6;
+        border: 1px solid var(--borde);
+        border-radius: 9px;
+    }
+
+    .btn-documento {
+        display: inline-block;
+        padding: 8px 12px;
+        border-radius: 7px;
+        background: var(--verde-oliva);
+        color: white;
+        text-decoration: none;
+        font-size: 0.8rem;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    .btn-documento:hover {
+        background: var(--verde-principal);
+    }
+
+    .sin-documentos {
+        background: #FFF7D9;
+        border: 1px solid #E9D98A;
+        border-radius: 9px;
+        padding: 15px;
+        color: #765900;
+    }
+
+    .formulario-evaluacion form p {
+        margin: 0 0 18px;
+    }
+
+    .formulario-evaluacion label {
+        display: block;
+        margin-bottom: 6px;
+        color: var(--verde-oliva);
+        font-size: 0.82rem;
+        font-weight: 700;
+    }
+
+    .formulario-evaluacion select,
+    .formulario-evaluacion textarea,
+    .formulario-evaluacion input {
+        width: 100%;
+        padding: 10px 12px;
+        border: 1px solid var(--borde);
+        border-radius: 8px;
+        background: white;
+        color: var(--texto);
+        font-family: inherit;
+        font-size: 0.95rem;
+    }
+
+    .formulario-evaluacion textarea {
+        min-height: 110px;
+        resize: vertical;
+    }
+
+    .formulario-evaluacion select:focus,
+    .formulario-evaluacion textarea:focus,
+    .formulario-evaluacion input:focus {
+        outline: none;
+        border-color: var(--verde-oliva);
+        box-shadow: 0 0 0 3px rgba(102, 114, 67, 0.12);
+    }
+
+    .errorlist {
+        color: #A33232;
+        font-size: 0.85rem;
+    }
+
+    .acciones-evaluacion {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-top: 24px;
+    }
+
+    .btn-guardar {
+        border: none;
+        border-radius: 8px;
+        padding: 10px 16px;
+        background: var(--verde-principal);
+        color: white;
+        font-family: inherit;
+        font-size: 0.9rem;
+        font-weight: 700;
+        cursor: pointer;
+    }
+
+    .btn-guardar:hover {
+        background: var(--verde-oscuro);
+    }
+
+    @media (max-width: 700px) {
+        .datos-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .lista-documentos li {
+            align-items: flex-start;
+            flex-direction: column;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="evaluacion-contenedor">
+
+    <section class="seccion-evaluacion">
+
+        <h2>Información del postulante</h2>
+
+        <div class="datos-grid">
+
+            <div class="dato">
+                <strong>Nombre completo</strong>
+                <span>
+                    {{ postulacion.nombres }}
+                    {{ postulacion.apellidos }}
+                </span>
+            </div>
+
+            <div class="dato">
+                <strong>RUT</strong>
+                <span>{{ postulacion.rut }}</span>
+            </div>
+
+            <div class="dato">
+                <strong>Correo electrónico</strong>
+                <span>{{ postulacion.correo }}</span>
+            </div>
+
+            <div class="dato">
+                <strong>Teléfono</strong>
+                <span>{{ postulacion.telefono }}</span>
+            </div>
+
+            <div class="dato">
+                <strong>Área de interés</strong>
+                <span>{{ postulacion.area_interes }}</span>
+            </div>
+
+            <div class="dato">
+                <strong>Estado actual</strong>
+                <span>{{ postulacion.get_estado_display }}</span>
+            </div>
+
+        </div>
+
+    </section>
+
+    <section class="seccion-evaluacion">
+
+        <h2>Antecedentes generales</h2>
+
+        <div class="texto-detalle">
+            {{ postulacion.antecedentes_generales|default:"Sin información registrada." }}
+        </div>
+
+    </section>
+
+    <section class="seccion-evaluacion">
+
+        <h2>Motivación para postular</h2>
+
+        <div class="texto-detalle">
+            {{ postulacion.motivacion|default:"Sin información registrada." }}
+        </div>
+
+    </section>
+
+    <section class="seccion-evaluacion">
+
+        <h2>Documentos adjuntos</h2>
+
+        {% if postulacion.documentos.all %}
+
+            <ul class="lista-documentos">
+
+                {% for documento in postulacion.documentos.all %}
+
+                    <li>
+
+                        <strong>
+                            {{ documento.get_tipo_documento_display }}
+                        </strong>
+
+                        <a
+                            href="{% url 'ver_documento_postulacion' documento.id_documento_postulacion %}"
+                            class="btn-documento"
+                        >
+                            Consultar documento
+                        </a>
+
+                    </li>
+
+                {% endfor %}
+
+            </ul>
+
+        {% else %}
+
+            <div class="sin-documentos">
+                No hay documentos adjuntos para esta postulación.
+            </div>
+
+        {% endif %}
+
+    </section>
+
+    <section class="seccion-evaluacion">
+
+        <h2>Registrar resultado de evaluación</h2>
+
+        <div class="formulario-evaluacion">
+
+            <form method="POST">
+
+                {% csrf_token %}
+
+                {{ form.non_field_errors }}
+
+                {{ form.as_p }}
+
+                <div class="acciones-evaluacion">
+
+                    <button
+                        type="submit"
+                        class="btn-guardar"
+                    >
+                        Guardar evaluación
+                    </button>
+
+                    <a
+                        href="{% url 'consultar_postulaciones' %}"
+                        class="btn-secundario"
+                    >
+                        Volver a las postulaciones
+                    </a>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </section>
+
+</div>
+
+{% endblock %}
