@@ -17,5 +17,10 @@ urlpatterns = [
         views.editar_atencion,
         name="editar_atencion",
     ),
+    path(
+        "atenciones/<int:atencion_id>/eliminar/",
+        views.eliminar_atencion,
+        name="eliminar_atencion",
+    ),
     path("historial/", views.historial_atenciones, name="historial_atenciones"),
 ]

@@ -58,6 +58,8 @@ class SolicitudAtencion(models.Model):
 
 
 class AsignacionProfesional(models.Model):
+    ESTADOS_VIGENTES = ("Asignada",)
+
     id_asignacion = models.AutoField(primary_key=True)
     solicitud = models.ForeignKey(
         SolicitudAtencion,
