@@ -29,14 +29,22 @@ from .models import (
 
 
 def _obtener_profesional(request):
+    user = getattr(request, "user", None)
+    if user is None or not user.is_authenticated or not user.is_active:
+        raise PermissionDenied
+
     try:
-        vinculo = request.user.vinculo_profesional
+        vinculo = user.vinculo_profesional
     except VinculoProfesional.DoesNotExist:
         raise PermissionDenied
 
     usuario_actual = vinculo.usuario
+    if not usuario_actual.estado_cuenta:
+        raise PermissionDenied
+
     if usuario_actual.rol.nombre_rol.strip().lower() != "profesional":
         raise PermissionDenied
+
     return usuario_actual
 
 def _es_coordinador_o_admin(user):
@@ -214,8 +222,15 @@ def registrar_atencion(request, solicitud_id):
     )
 
 
-@login_required
-def editar_atencion(request, atencion_id):
+def _asignacion_vigente(solicitud, profesional):
+    return AsignacionProfesional.objects.filter(
+        solicitud=solicitud,
+        profesional=profesional,
+        estado_asignacion__iexact="Asignada",
+    ).exists()
+
+
+def _obtener_atencion_editable(request, atencion_id):
     usuario_actual = _obtener_profesional(request)
 
     atencion = get_object_or_404(
@@ -226,6 +241,15 @@ def editar_atencion(request, atencion_id):
     if not atencion.activa:
         raise PermissionDenied
 
+    if not _asignacion_vigente(atencion.solicitud, usuario_actual):
+        raise PermissionDenied
+
+    return usuario_actual, atencion
+
+
+@login_required
+def editar_atencion(request, atencion_id):
+    usuario_actual, atencion = _obtener_atencion_editable(request, atencion_id)
     solicitud = atencion.solicitud
 
     if request.method == "POST":
@@ -248,14 +272,36 @@ def editar_atencion(request, atencion_id):
 
 
 @login_required
+def eliminar_atencion(request, atencion_id):
+    if request.method != "POST":
+        raise PermissionDenied
+
+    usuario_actual, atencion = _obtener_atencion_editable(request, atencion_id)
+    atencion.activa = False
+    atencion.save(update_fields=["activa"])
+    return redirect("solicitudes:historial_atenciones")
+
+
+@login_required
 def historial_atenciones(request):
     usuario_actual = _obtener_profesional(request)
 
-    atenciones = (
+    atenciones = list(
         Atencion.objects.filter(profesional=usuario_actual)
         .select_related("solicitud", "beneficiario")
         .order_by("-fecha_atencion", "-hora_atencion", "-id_atencion")
     )
+
+    solicitud_ids = [a.solicitud_id for a in atenciones if a.activa]
+    asignaciones_vigentes = set(
+        AsignacionProfesional.objects.filter(
+            profesional=usuario_actual,
+            solicitud_id__in=solicitud_ids,
+            estado_asignacion__iexact="Asignada",
+        ).values_list("solicitud_id", flat=True)
+    )
+    for a in atenciones:
+        a.puede_editar = a.activa and a.solicitud_id in asignaciones_vigentes
 
     return render(
         request,
