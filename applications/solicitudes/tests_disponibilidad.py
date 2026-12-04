@@ -227,7 +227,7 @@ class CalendarioProfesionalTests(TestCase):
         dias = {d["fecha"].day: d for semana in semanas for d in semana if d["en_mes"]}
         self.assertEqual(dias[9]["citas"], 1)
         self.assertEqual(dias[15]["citas"], 0)
-        self.assertContains(resp, 'class="pf-punto"', count=2)
+        self.assertContains(resp, 'class="pf-punto"', count=1)
 
     def test_marca_los_dias_con_disponibilidad(self):
         resp = self.client.get(self.url, {"mes": "2026-12"})
@@ -235,18 +235,47 @@ class CalendarioProfesionalTests(TestCase):
         self.assertTrue(dias[9]["disponible"])
         self.assertFalse(dias[10]["disponible"])
 
-    def test_detalle_del_dia_muestra_atenciones_y_horas(self):
+    def test_resumen_del_dia_muestra_paciente_y_horas_libres(self):
         resp = self.client.get(self.url, {"dia": "2026-12-09"})
-        self.assertContains(resp, "Miércoles 09/12/2026")
+        self.assertContains(resp, "Miércoles 9 de diciembre")
+        self.assertContains(resp, "Bene Ficiario")
         self.assertContains(resp, "Entrevista inicial")
-        self.assertContains(resp, '<span class="pf-hora">09:00</span>', html=False)
-        self.assertContains(resp, '<span class="pf-hora">11:00</span>', html=False)
-        self.assertContains(resp, "10:00 · ocupada")
+        self.assertContains(resp, '<li class="libre"><span class="hora">09:00</span>', html=False)
+        self.assertContains(resp, '<li class="libre"><span class="hora">11:00</span>', html=False)
+        self.assertContains(resp, '<li class="ocupada">', count=1, html=False)
+        self.assertEqual(resp.context["total_citas"], 1)
+        self.assertEqual(resp.context["total_libres"], 2)
+        self.assertContains(resp, "Atiendes de 09:00 a 12:00")
+
+    def test_resumen_enlaza_a_la_solicitud(self):
+        resp = self.client.get(self.url, {"dia": "2026-12-09"})
+        solicitud = resp.context["resumen"][0]["citas"][0].solicitud
+        self.assertContains(resp, reverse("solicitudes:detalle_solicitud", args=[solicitud.id_solicitud]))
 
     def test_no_muestra_atenciones_de_otro_profesional(self):
         resp = self.client.get(self.url, {"dia": "2026-12-15"})
         self.assertNotContains(resp, "Atencion de otro profesional")
-        self.assertContains(resp, "No hay atenciones este día.")
+        self.assertContains(resp, "No atiendes este día y no tienes citas.")
+
+    def test_resumen_de_la_semana(self):
+        resp = self.client.get(self.url, {"dia": "2026-12-09", "vista": "semana"})
+        self.assertEqual(resp.context["vista"], "semana")
+        self.assertEqual(len(resp.context["resumen"]), 7)
+        self.assertContains(resp, "Semana del 7 de diciembre al 13 de diciembre")
+        self.assertContains(resp, 'class="pf-cita-chip"', count=1)
+        self.assertNotContains(resp, "Atencion de otro profesional")
+        self.assertContains(resp, "No atiendes")
+
+    def test_por_defecto_muestra_el_dia_de_hoy(self):
+        resp = self.client.get(self.url)
+        self.assertEqual(resp.context["vista"], "dia")
+        self.assertEqual(resp.context["dia_seleccionado"], resp.context["hoy"])
+
+    def test_explica_que_los_horarios_se_usan_para_pedir_citas(self):
+        resp = self.client.get(self.url)
+        self.assertContains(resp, "los solicitantes podrán <strong>pedir una cita</strong>", html=False)
+        self.assertContains(resp, "Tus horarios")
+        self.assertContains(resp, "09:00 – 12:00 · citas de 1 hora")
 
     def test_mes_invalido_usa_el_mes_actual(self):
         resp = self.client.get(self.url, {"mes": "hola"})

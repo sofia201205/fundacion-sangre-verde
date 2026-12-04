@@ -5,22 +5,76 @@
 {% block extra_css %}
 {% include "solicitudes/_estilos_profesional.html" %}
 <style>
-    /* Dos filas con las mismas columnas y tarjetas del mismo alto */
-    .pf-disp-grid {
-        display: grid;
-        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-        gap: 20px;
-        align-items: stretch;
-    }
+    /* ---------- Títulos de las dos partes ---------- */
+    .pf-parte { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 6px 0 10px; font-size: 1.15rem; color: var(--verde-principal); }
+    .pf-parte-num { width: 28px; height: 28px; border-radius: 50%; background: var(--verde-principal); color: var(--blanco); display: grid; place-items: center; font-size: 0.9rem; }
+    .pf-parte small { font-weight: 500; font-size: 0.88rem; color: var(--texto-suave); }
+    .pf-parte-2 { margin-top: 28px; }
+    .pf-caja { background: var(--blanco); border: 1px solid var(--borde); border-radius: 18px; padding: 22px 26px; box-shadow: 0 4px 14px rgba(22, 79, 53, 0.05); }
+    .pf-caja h3 { margin: 0 0 10px; font-size: 0.98rem; color: var(--verde-principal); }
+    .pf-dos { display: grid; gap: 28px; }
+    .pf-dos > .izq { border-right: 1px solid #eef0ec; padding-right: 24px; }
+    .pf-agenda { grid-template-columns: 320px minmax(0, 1fr); }
+    .pf-horarios { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+    .pf-fila-titulo { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 10px; }
+    .pf-fila-titulo h3 { margin: 0; }
+    .pf-ayuda-txt { font-size: 0.8rem; color: var(--texto-suave); }
 
-    .pf-disp-grid .pf-card + .pf-card,
-    .pf-cal-grid .pf-card + .pf-card { margin-top: 0; }
-    .pf-disp-grid > .pf-card,
-    .pf-cal-grid > .pf-card { display: flex; flex-direction: column; }
-    .pf-disp-grid > .pf-card > form { display: flex; flex-direction: column; flex: 1; }
-    .pf-disp-grid > .pf-card > form > .pf-card-cuerpo,
-    .pf-cal-grid > .pf-card > .pf-card-cuerpo { flex: 1; }
-    .pf-texto-ayuda { color: var(--texto-suave); font-size: 0.85rem; margin: 0; }
+    /* ---------- Calendario chico ---------- */
+    .pf-cal-nav { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+    .pf-cal-nav a { width: 30px; height: 30px; display: grid; place-items: center; border: 1px solid var(--borde); border-radius: 9px; background: var(--blanco); color: var(--verde-principal); font-weight: 800; text-decoration: none; }
+    .pf-cal-nav a:hover { background: var(--crema); }
+    .pf-cal-mes { min-width: 130px; text-align: center; font-weight: 800; color: var(--verde-principal); }
+    .pf .pf-mini { width: 100%; min-width: 0; border-collapse: collapse; table-layout: fixed; }
+    .pf .pf-mini th { background: none; border: none; padding: 6px 0; font-size: 0.7rem; font-weight: 800; color: var(--texto-suave); text-align: center; text-transform: uppercase; }
+    .pf .pf-mini td { background: none; border: none; padding: 2px; text-align: center; }
+    .pf-mini-dia { position: relative; display: inline-grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; font-weight: 700; color: var(--texto); text-decoration: none; }
+    .pf-mini-dia:hover { background: var(--verde-suave); }
+    .pf-mini-dia.sin-horario { color: #a3aaa2; font-weight: 500; }
+    .pf-mini-dia.fuera { color: #d3d7d1; font-weight: 400; }
+    .pf-mini-dia.hoy { box-shadow: inset 0 0 0 2px var(--amarillo); }
+    .pf-mini-dia.seleccionado { background: var(--verde-principal); color: var(--blanco); }
+    .pf-punto { position: absolute; bottom: 1px; left: 50%; width: 6px; height: 6px; margin-left: -3px; border-radius: 50%; background: var(--verde-oliva); }
+    .pf-mini-dia.seleccionado .pf-punto { background: var(--amarillo); }
+    .pf-cal-leyenda { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 10px; font-size: 0.78rem; color: var(--texto-suave); }
+    .pf-cal-leyenda .m-punto { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--verde-oliva); margin-right: 4px; vertical-align: 2px; }
+
+    /* ---------- Resumen ---------- */
+    .pf-seg { display: inline-flex; background: #f1f3ee; border-radius: 999px; padding: 3px; }
+    .pf-seg a { padding: 6px 16px; border-radius: 999px; font-weight: 700; font-size: 0.88rem; color: var(--verde-principal); text-decoration: none; }
+    .pf-seg a.activa { background: var(--verde-principal); color: var(--blanco); }
+    .pf-conteo { display: flex; gap: 8px; flex-wrap: wrap; margin: 0 0 14px; }
+    .pf-conteo span { font-size: 0.82rem; padding: 4px 12px; border-radius: 999px; background: #f1f3ee; color: var(--verde-principal); font-weight: 700; }
+    .pf-horas-dia { list-style: none; margin: 0; padding: 0; }
+    .pf-horas-dia li { display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; gap: 14px; align-items: center; padding: 11px 14px; border-radius: 12px; margin-bottom: 6px; }
+    .pf-horas-dia li.ocupada { background: #eaf1e4; border-left: 4px solid var(--verde-principal); }
+    .pf-horas-dia li.libre { background: #fafbf8; color: var(--texto-suave); }
+    .pf-horas-dia .hora { font-weight: 800; color: var(--verde-principal); }
+    .pf-horas-dia li.libre .hora { color: #9aa39b; }
+    .pf-horas-dia small { display: block; color: var(--texto-suave); }
+    .pf-horas-dia a { font-size: 0.82rem; font-weight: 700; color: var(--verde-principal); white-space: nowrap; }
+    .pf-semana-res { list-style: none; margin: 0; padding: 0; }
+    .pf-semana-res li { display: grid; grid-template-columns: 110px 120px minmax(0, 1fr); gap: 12px; padding: 11px 0; border-bottom: 1px solid #eef0ec; align-items: start; }
+    .pf-semana-res li:last-child { border-bottom: none; }
+    .pf-semana-res .dia { font-weight: 800; color: var(--verde-principal); text-decoration: none; }
+    .pf-semana-res .dia small { display: block; color: var(--texto-suave); font-weight: 600; }
+    .pf-semana-res .gris { font-size: 0.85rem; color: var(--texto-suave); }
+    .pf-cita-chip { display: inline-block; margin: 0 6px 6px 0; padding: 5px 10px; border-radius: 8px; background: var(--verde-principal); color: var(--blanco); font-size: 0.82rem; text-decoration: none; }
+    .pf-sin-horario-dia { padding: 18px; border-radius: 12px; background: #fafbf8; color: var(--texto-suave); text-align: center; }
+
+    /* ---------- Mis horarios ---------- */
+    .pf-aviso { display: flex; gap: 10px; align-items: flex-start; background: #fbf3d2; border: 1px solid #ead48a; border-radius: 12px; padding: 10px 14px; font-size: 0.88rem; color: #5c4a00; margin-bottom: 18px; }
+    .pf-guardados { list-style: none; margin: 0; padding: 0; }
+    .pf-guardados li { display: flex; align-items: center; gap: 12px; padding: 9px 0; border-bottom: 1px solid #eef0ec; font-size: 0.93rem; }
+    .pf-guardados li:last-child { border-bottom: none; }
+    .pf-guardados b { min-width: 92px; color: var(--verde-principal); }
+    .pf-guardados .txt { flex: 1; }
+    .pf-guardados form { margin: 0; }
+    .pf-quitar { background: none; border: none; padding: 0; color: var(--pf-rojo, #b3261e); font: inherit; font-weight: 700; font-size: 0.85rem; cursor: pointer; }
+    .pf-quitar:hover { text-decoration: underline; }
+    .pf-vacio-horarios { padding: 14px; border-radius: 12px; background: #fafbf8; color: var(--texto-suave); font-size: 0.9rem; }
+    .pf-form-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .pf-horarios .pf-campo { margin-bottom: 14px; }
 
     .pf-dias { border: none; padding: 0; margin: 0 0 18px; }
 
@@ -62,236 +116,24 @@
     .pf-dia-chip input:checked + span { background: var(--verde-principal); border-color: var(--verde-principal); color: var(--blanco); }
     .pf-dia-chip input:focus-visible + span { outline: 3px solid var(--amarillo); outline-offset: 2px; }
 
-    .pf-semana { list-style: none; margin: 0; padding: 0; }
 
-    .pf-dia {
-        display: grid;
-        grid-template-columns: 110px 1fr;
-        gap: 12px;
-        padding: 13px 22px;
-        border-bottom: 1px solid var(--borde);
-        align-items: start;
-    }
-
-    .pf-dia:last-child { border-bottom: none; }
-    .pf-dia-nombre { font-weight: 700; color: var(--verde-principal); padding-top: 4px; }
-    .pf-dia-vacio { color: var(--texto-suave); font-size: 0.88rem; padding-top: 4px; }
-
-    .pf-bloque {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 10px;
-        flex-wrap: wrap;
-        background: var(--verde-suave);
-        border: 1px solid #c3d4b8;
-        border-radius: 10px;
-        padding: 8px 12px;
-    }
-
-    .pf-bloque + .pf-bloque { margin-top: 8px; }
-    .pf-bloque-hora { font-weight: 700; color: var(--verde-principal); }
-    .pf-bloque-detalle { font-size: 0.84rem; color: var(--texto-suave); }
-    .pf-bloque form { margin: 0; }
-
-    .pf-quitar {
-        background: none;
-        border: none;
-        color: #b3261e;
-        font-family: inherit;
-        font-size: 0.84rem;
-        font-weight: 700;
-        cursor: pointer;
-        padding: 4px 6px;
-        border-radius: 6px;
-    }
-
-    .pf-quitar:hover { background: #fdecea; }
-
-    .pf-nota {
-        margin-top: 14px;
-        background: var(--crema);
-        border: 1px solid var(--borde);
-        border-radius: 12px;
-        padding: 12px 14px;
-        font-size: 0.88rem;
-        color: var(--texto-suave);
-    }
-
-    /* ---------- Calendario ---------- */
-    .pf-cal-grid {
-        display: grid;
-        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-        gap: 20px;
-        align-items: stretch;
-        margin-top: 20px;
-    }
-
-    .pf-cal-grid .pf-card + .pf-card { margin-top: 0; }
-
-    .pf-cal-nav { display: flex; align-items: center; gap: 6px; }
-
-    .pf-cal-nav a {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        width: 34px;
-        height: 34px;
-        border-radius: 10px;
-        border: 1px solid var(--borde);
-        color: var(--verde-principal);
-        text-decoration: none;
-        font-size: 1.1rem;
-        font-weight: 700;
-    }
-
-    .pf-cal-nav a:hover { background: var(--crema); }
-    .pf-cal-mes { font-weight: 800; color: var(--verde-principal); min-width: 150px; text-align: center; }
-
-    .pf-cal {
-        width: 100%;
-        border-collapse: collapse;
-        table-layout: fixed;
-        margin: 6px 0 4px;
-    }
-
-    .pf .pf-cal th {
-        background: none;
-        border: none;
-        padding: 10px 0 6px;
-        text-align: center;
-        font-size: 0.72rem;
-        font-weight: 700;
-        letter-spacing: 0.4px;
-        text-transform: uppercase;
-        color: var(--texto-suave);
-    }
-
-    .pf .pf-cal td { padding: 2px 0; border: none; text-align: center; }
-    .pf .pf-cal tbody tr:hover td { background: none; }
-
-    .pf-cal-dia {
-        display: inline-flex;
-        flex-direction: column;
-        align-items: center;
-        gap: 3px;
-        padding: 4px 0 6px;
-        min-width: 44px;
-        text-decoration: none;
-        color: var(--texto);
-    }
-
-    .pf-cal-numero {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        width: 36px;
-        height: 36px;
-        border-radius: 50%;
-        font-size: 1rem;
-        font-weight: 700;
-        transition: background-color 0.15s ease;
-    }
-
-    .pf-cal-dia:hover .pf-cal-numero { background: #eef1ea; }
-        .pf-cal-dia.sin-horario .pf-cal-numero { color: #a3aaa2; font-weight: 400; }
-    .pf-cal-dia.fuera .pf-cal-numero { color: #d3d7d1; font-weight: 400; }
-    .pf-cal-dia.hoy .pf-cal-numero { color: var(--verde-principal); font-weight: 800; box-shadow: inset 0 0 0 2px var(--amarillo); }
-    .pf-cal-dia.seleccionado .pf-cal-numero { background: var(--verde-principal); color: var(--blanco); font-weight: 700; }
-    .pf-cal-dia.seleccionado:hover .pf-cal-numero { background: var(--verde-principal); }
-
-    .pf-punto {
-        width: 6px;
-        height: 6px;
-        border-radius: 50%;
-        background: var(--verde-oliva);
-    }
-
-    .pf-punto-vacio { width: 6px; height: 6px; }
-
-    .pf-cal-leyenda {
-        display: flex;
-        gap: 8px 18px;
-        flex-wrap: wrap;
-        padding: 4px 22px 18px;
-        font-size: 0.82rem;
-        color: var(--texto-suave);
-    }
-
-    .pf-cal-leyenda span { display: inline-flex; align-items: center; gap: 6px; }
-        .pf-hoy-muestra {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        width: 24px;
-        height: 24px;
-        border-radius: 50%;
-        box-shadow: inset 0 0 0 2px var(--amarillo);
-        color: var(--verde-principal);
-        font-weight: 800;
-        font-size: 0.75rem;
-    }
-
-    .pf-sin-muestra { color: #a3aaa2; }
-
-    .pf-lista-citas { list-style: none; margin: 0; padding: 0; }
-
-    .pf-lista-citas li {
-        display: flex;
-        gap: 12px;
-        padding: 10px 0;
-        border-bottom: 1px solid var(--borde);
-    }
-
-    .pf-lista-citas li:last-child { border-bottom: none; }
-    .pf-cita-hora { font-weight: 800; color: var(--verde-principal); min-width: 52px; }
-    .pf-cita-texto { font-size: 0.9rem; }
-    .pf-cita-texto small { display: block; color: var(--texto-suave); }
-
-    .pf-horas { display: flex; flex-wrap: wrap; gap: 6px; }
-
-    .pf-hora {
-        background: var(--verde-suave);
-        color: var(--verde-principal);
-        border: 1px solid #c3d4b8;
-        border-radius: 999px;
-        padding: 3px 10px;
-        font-size: 0.82rem;
-        font-weight: 700;
-    }
-
-    .pf-hora.ocupada { background: #f0f1ee; color: #7a837c; border-color: #d9ddd6; }
-
-    .pf-subtitulo {
-        margin: 18px 0 8px;
-        font-size: 0.8rem;
-        font-weight: 800;
-        text-transform: uppercase;
-        letter-spacing: 0.4px;
-        color: var(--verde-oliva);
-    }
-
-    .pf-subtitulo:first-child { margin-top: 0; }
-
-    @media (max-width: 900px) {
-        .pf-disp-grid, .pf-cal-grid { grid-template-columns: 1fr; }
-    }
-
-    /* El calendario mantiene su forma de tabla también en celular. */
     @media (max-width: 720px) {
-        .pf .pf-cal { display: table; width: 100%; }
-        .pf .pf-cal thead { display: table-header-group; }
-        .pf .pf-cal tbody { display: table-row-group; }
-        .pf .pf-cal tr { display: table-row; padding: 0; border: none; }
-        .pf .pf-cal td, .pf .pf-cal th { display: table-cell; width: auto; padding: 0; }
-        .pf .pf-cal td::before { content: none; }
+        /* El calendario chico se mantiene como tabla en el celular */
+        .pf .pf-mini { display: table; width: 100%; }
+        .pf .pf-mini thead { display: table-header-group; }
+        .pf .pf-mini tbody { display: table-row-group; }
+        .pf .pf-mini tr { display: table-row; padding: 0; border: none; }
+        .pf .pf-mini td, .pf .pf-mini th { display: table-cell; width: auto; padding: 2px; border: none; }
+        .pf .pf-mini td::before { content: none; }
     }
 
-    @media (max-width: 520px) {
-        .pf-dia { grid-template-columns: 1fr; gap: 6px; padding: 12px 16px; }
-        .pf-cal-dia { min-width: 0; }
-        .pf-cal-numero { width: 32px; height: 32px; font-size: 0.92rem; }
-        .pf-cal-mes { min-width: 0; }
+    @media (max-width: 860px) {
+        .pf-agenda, .pf-horarios { grid-template-columns: minmax(0, 1fr); }
+        .pf-dos > .izq { border-right: none; padding-right: 0; }
+        .pf-caja { padding: 18px; }
+        .pf-semana-res li { grid-template-columns: 1fr; gap: 4px; }
+        .pf-horas-dia li { grid-template-columns: 54px minmax(0, 1fr); }
+        .pf-horas-dia li a { grid-column: 2; }
     }
 </style>
 {% endblock %}
@@ -300,7 +142,7 @@
 <section class="banner-seccion">
     <div class="banner-contenido">
         <h1>Mi disponibilidad</h1>
-        <p>Indica los días y horarios en que puedes atender. Con esta información se mostrarán las horas disponibles para agendar atenciones.</p>
+        <p>Revisa tus citas y configura los días y horas en que atiendes.</p>
     </div>
 </section>
 {% endblock %}
@@ -309,21 +151,124 @@
 <div class="pf">
     {% include "solicitudes/_tabs_profesional.html" with activa="disponibilidad" %}
 
-    <div class="pf-resumen">
-        <div class="pf-stat">
-            <span class="pf-stat-numero">{{ total_horas }}</span>
-            <span class="pf-stat-etiqueta">Horas de atención por semana</span>
-        </div>
-    </div>
-
-    <div class="pf-disp-grid">
-        <section class="pf-card">
-            <div class="pf-card-cabecera">
-                <h2>Agregar horario</h2>
+    {# =================== 1. MI AGENDA (CU53) =================== #}
+    <h2 class="pf-parte"><span class="pf-parte-num" aria-hidden="true">1</span>Mi agenda <small>Tus citas del día o de la semana</small></h2>
+    <section class="pf-caja" aria-label="Mi agenda">
+        <div class="pf-dos pf-agenda">
+            <div class="izq">
+                <h3>Elige un día</h3>
+                <div class="pf-cal-nav">
+                    <a href="?mes={{ mes_anterior }}&vista={{ vista }}" aria-label="Mes anterior">‹</a>
+                    <span class="pf-cal-mes">{{ nombre_mes }}</span>
+                    <a href="?mes={{ mes_siguiente }}&vista={{ vista }}" aria-label="Mes siguiente">›</a>
+                </div>
+                <table class="pf-mini">
+                    <thead>
+                        <tr>{% for nombre in dias_semana_cortos %}<th scope="col">{{ nombre|slice:":1" }}</th>{% endfor %}</tr>
+                    </thead>
+                    <tbody>
+                        {% for semana in semanas %}
+                        <tr>
+                            {% for dia in semana %}
+                            <td>
+                                <a href="?dia={{ dia.fecha|date:'Y-m-d' }}&vista={{ vista }}"
+                                   class="pf-mini-dia{% if not dia.en_mes %} fuera{% elif not dia.disponible %} sin-horario{% endif %}{% if dia.es_hoy %} hoy{% endif %}{% if dia.seleccionado %} seleccionado{% endif %}"
+                                   aria-label="{{ dia.fecha|date:'d/m/Y' }}{% if dia.citas == 1 %}, 1 cita{% elif dia.citas %}, {{ dia.citas }} citas{% endif %}">{{ dia.fecha.day }}{% if dia.citas %}<span class="pf-punto" aria-hidden="true"></span>{% endif %}</a>
+                            </td>
+                            {% endfor %}
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                <div class="pf-cal-leyenda">
+                    <span><span class="m-punto" aria-hidden="true"></span>Con citas</span>
+                    <span><strong>12</strong> Atiendes</span>
+                    <span style="color:#a3aaa2">12 No atiendes</span>
+                </div>
             </div>
-            <form method="post">
-                {% csrf_token %}
-                <div class="pf-card-cuerpo">
+
+            <div>
+                <div class="pf-fila-titulo">
+                    <h3>{{ titulo_resumen }}</h3>
+                    <nav class="pf-seg" aria-label="Ver resumen por">
+                        <a href="?dia={{ dia_seleccionado|date:'Y-m-d' }}&vista=dia"{% if vista == "dia" %} class="activa" aria-current="page"{% endif %}>Día</a>
+                        <a href="?dia={{ dia_seleccionado|date:'Y-m-d' }}&vista=semana"{% if vista == "semana" %} class="activa" aria-current="page"{% endif %}>Semana</a>
+                    </nav>
+                </div>
+                <div class="pf-conteo">
+                    <span>{{ total_citas }} {% if total_citas == 1 %}cita{% else %}citas{% endif %}</span>
+                    <span>{{ total_libres }} {% if total_libres == 1 %}espacio libre{% else %}espacios libres{% endif %}</span>
+                    {% if vista == "dia" and resumen.0.horario %}<span>Atiendes de {{ resumen.0.horario }}</span>{% endif %}
+                </div>
+
+                {% if vista == "dia" %}
+                {% with dia=resumen.0 %}
+                {% if dia.filas %}
+                <ul class="pf-horas-dia">
+                    {% for fila in dia.filas %}
+                    {% if fila.atencion %}
+                    <li class="ocupada">
+                        <span class="hora">{{ fila.hora|time:"H:i" }}</span>
+                        <span><b>{{ fila.atencion.beneficiario.nombres }} {{ fila.atencion.beneficiario.apellidos }}</b><small>{{ fila.atencion.tipo_atencion }} · {{ fila.atencion.solicitud.area.nombre_area }}</small></span>
+                        <a href="{% url 'solicitudes:detalle_solicitud' fila.atencion.solicitud.id_solicitud %}">Ver solicitud →</a>
+                    </li>
+                    {% else %}
+                    <li class="libre"><span class="hora">{{ fila.hora|time:"H:i" }}</span><span>Libre</span></li>
+                    {% endif %}
+                    {% endfor %}
+                </ul>
+                {% else %}
+                <p class="pf-sin-horario-dia">No atiendes este día y no tienes citas.</p>
+                {% endif %}
+                {% endwith %}
+                {% else %}
+                <ul class="pf-semana-res">
+                    {% for dia in resumen %}
+                    <li>
+                        <a class="dia" href="?dia={{ dia.fecha|date:'Y-m-d' }}&vista=dia">{{ dia.nombre_dia }}<small>{{ dia.fecha|date:"d/m" }}</small></a>
+                        <span class="gris">{% if dia.horario %}{{ dia.horario }}{% else %}No atiendes{% endif %}</span>
+                        <span>
+                            {% for cita in dia.citas %}<a class="pf-cita-chip" href="{% url 'solicitudes:detalle_solicitud' cita.solicitud.id_solicitud %}"><b>{{ cita.hora_atencion|time:"H:i" }}</b> {{ cita.beneficiario.nombres }} {{ cita.beneficiario.apellidos|slice:":1" }}.</a>{% endfor %}
+                            {% if dia.horario %}<span class="gris" style="display:block">{% if not dia.citas %}Sin citas · {% endif %}{{ dia.libres }} {% if dia.libres == 1 %}espacio libre{% else %}espacios libres{% endif %}</span>{% endif %}
+                        </span>
+                    </li>
+                    {% endfor %}
+                </ul>
+                {% endif %}
+            </div>
+        </div>
+    </section>
+
+    {# =================== 2. MIS HORARIOS (CU51 y CU52) =================== #}
+    <h2 class="pf-parte pf-parte-2"><span class="pf-parte-num" aria-hidden="true">2</span>Mis horarios de atención <small>Se configuran una vez</small></h2>
+    <section class="pf-caja" aria-label="Mis horarios de atención">
+        <div class="pf-aviso"><span aria-hidden="true">📅</span><span>Con estos horarios los solicitantes podrán <strong>pedir una cita</strong>. Solo verán las horas que estén libres.</span></div>
+        <div class="pf-dos pf-horarios">
+            <div class="izq">
+                <h3>Tus horarios</h3>
+                {% if horarios %}
+                <ul class="pf-guardados">
+                    {% for h in horarios %}
+                    <li>
+                        <b>{{ h.get_dia_semana_display }}</b>
+                        <span class="txt">{{ h.hora_inicio|time:"H:i" }} – {{ h.hora_fin|time:"H:i" }} · citas de {{ h.get_duracion_minutos_display }}</span>
+                        <form method="post" action="{% url 'solicitudes:eliminar_disponibilidad' h.id_disponibilidad %}" onsubmit="return confirm('¿Quitar este horario? Los solicitantes ya no podrán pedir citas en él.');">
+                            {% csrf_token %}
+                            <button type="submit" class="pf-quitar" aria-label="Quitar horario del {{ h.get_dia_semana_display }} de {{ h.hora_inicio|time:'H:i' }} a {{ h.hora_fin|time:'H:i' }}">Quitar</button>
+                        </form>
+                    </li>
+                    {% endfor %}
+                </ul>
+                <p class="pf-ayuda-txt" style="margin-top:10px">¿Atiendes mañana y tarde el mismo día? Agrega cada horario por separado.</p>
+                {% else %}
+                <p class="pf-vacio-horarios">Aún no has configurado tu disponibilidad. Agrega al menos un horario para que se puedan agendar atenciones contigo.</p>
+                {% endif %}
+            </div>
+
+            <div>
+                <h3>Agregar horario</h3>
+                <form method="post">
+                    {% csrf_token %}
                     {% if form.non_field_errors %}
                     <ul class="errorlist nonfield">
                         {% for error in form.non_field_errors %}<li>{{ error }}</li>{% endfor %}
@@ -331,7 +276,7 @@
                     {% endif %}
 
                     <fieldset class="pf-campo pf-dias">
-                        <legend>{{ form.dias.label }}<span class="pf-requerido" aria-hidden="true">*</span></legend>
+                        <legend>Días<span class="pf-requerido" aria-hidden="true">*</span></legend>
                         <div class="pf-dias-opciones">
                             {% for opcion in form.dias %}
                             <label class="pf-dia-chip" title="{{ opcion.choice_label }}">
@@ -340,155 +285,32 @@
                             </label>
                             {% endfor %}
                         </div>
-                        <span class="pf-ayuda">Marca todos los días en que atiendes con este mismo horario.</span>
                         {{ form.dias.errors }}
                     </fieldset>
 
-                    <div class="pf-form-grid">
+                    <div class="pf-form-2">
                         <div class="pf-campo">
-                            <label for="{{ form.hora_inicio.id_for_label }}">{{ form.hora_inicio.label }}<span class="pf-requerido" aria-hidden="true">*</span></label>
+                            <label for="{{ form.hora_inicio.id_for_label }}">Desde<span class="pf-requerido" aria-hidden="true">*</span></label>
                             {{ form.hora_inicio }}
                             {{ form.hora_inicio.errors }}
                         </div>
                         <div class="pf-campo">
-                            <label for="{{ form.hora_fin.id_for_label }}">{{ form.hora_fin.label }}<span class="pf-requerido" aria-hidden="true">*</span></label>
+                            <label for="{{ form.hora_fin.id_for_label }}">Hasta<span class="pf-requerido" aria-hidden="true">*</span></label>
                             {{ form.hora_fin }}
                             {{ form.hora_fin.errors }}
                         </div>
                     </div>
 
                     <div class="pf-campo">
-                        <label for="{{ form.duracion_minutos.id_for_label }}">{{ form.duracion_minutos.label }}<span class="pf-requerido" aria-hidden="true">*</span></label>
+                        <label for="{{ form.duracion_minutos.id_for_label }}">Duración de cada cita<span class="pf-requerido" aria-hidden="true">*</span></label>
                         {{ form.duracion_minutos }}
-                        <span class="pf-ayuda">El horario se dividirá en atenciones de esta duración.</span>
                         {{ form.duracion_minutos.errors }}
                     </div>
 
-                    <p class="pf-texto-ayuda">Si atiendes en horarios distintos según el día (por ejemplo, mañana y tarde), agrégalos por separado.</p>
-                </div>
-                <div class="pf-card-pie">
                     <button type="submit" class="pf-btn pf-btn-primario">Guardar horario</button>
-                </div>
-            </form>
-        </section>
-
-        <section class="pf-card" aria-label="Horarios configurados">
-            <div class="pf-card-cabecera">
-                <h2>Mi semana</h2>
+                </form>
             </div>
-            <ul class="pf-semana">
-                {% for dia in dias %}
-                <li class="pf-dia">
-                    <span class="pf-dia-nombre">{{ dia.nombre }}</span>
-                    <div>
-                        {% for bloque in dia.bloques %}
-                        <div class="pf-bloque">
-                            <div>
-                                <div class="pf-bloque-hora">{{ bloque.hora_inicio|time:"H:i" }} – {{ bloque.hora_fin|time:"H:i" }}</div>
-                                <div class="pf-bloque-detalle">{{ bloque.bloques|length }} {% if bloque.bloques|length == 1 %}atención{% else %}atenciones{% endif %} de {{ bloque.get_duracion_minutos_display }}</div>
-                            </div>
-                            <form method="post" action="{% url 'solicitudes:eliminar_disponibilidad' bloque.id_disponibilidad %}" onsubmit="return confirm('¿Quitar este horario de tu disponibilidad?');">
-                                {% csrf_token %}
-                                <button type="submit" class="pf-quitar" aria-label="Quitar horario del {{ dia.nombre }} de {{ bloque.hora_inicio|time:'H:i' }} a {{ bloque.hora_fin|time:'H:i' }}">Quitar</button>
-                            </form>
-                        </div>
-                        {% empty %}
-                        <span class="pf-dia-vacio">Sin horario</span>
-                        {% endfor %}
-                    </div>
-                </li>
-                {% endfor %}
-            </ul>
-        </section>
-    </div>
-
-
-    <div class="pf-cal-grid">
-        <section class="pf-card" aria-label="Calendario de atenciones">
-            <div class="pf-card-cabecera">
-                <h2>Calendario</h2>
-                <div class="pf-cal-nav">
-                    <a href="?mes={{ mes_anterior }}" aria-label="Mes anterior">‹</a>
-                    <span class="pf-cal-mes">{{ nombre_mes }}</span>
-                    <a href="?mes={{ mes_siguiente }}" aria-label="Mes siguiente">›</a>
-                </div>
-            </div>
-            <table class="pf-cal">
-                <thead>
-                    <tr>
-                        {% for nombre in dias_semana_cortos %}<th scope="col">{{ nombre }}</th>{% endfor %}
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for semana in semanas %}
-                    <tr>
-                        {% for dia in semana %}
-                        <td>
-                            <a href="?dia={{ dia.fecha|date:'Y-m-d' }}"
-                               class="pf-cal-dia{% if not dia.en_mes %} fuera{% elif not dia.disponible %} sin-horario{% endif %}{% if dia.es_hoy %} hoy{% endif %}{% if dia.seleccionado %} seleccionado{% endif %}"
-                               aria-label="{{ dia.fecha|date:'d/m/Y' }}{% if dia.citas == 1 %}, 1 atención{% elif dia.citas %}, {{ dia.citas }} atenciones{% endif %}{% if dia.disponible %}, con disponibilidad{% endif %}">
-                                <span class="pf-cal-numero">{{ dia.fecha.day }}</span>
-                                {% if dia.citas %}<span class="pf-punto" aria-hidden="true"></span>{% else %}<span class="pf-punto-vacio" aria-hidden="true"></span>{% endif %}
-                            </a>
-                        </td>
-                        {% endfor %}
-                    </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
-            <div class="pf-cal-leyenda">
-                <span><span class="pf-punto" aria-hidden="true"></span> Día con atenciones</span>
-                                <span><strong aria-hidden="true">12</strong> Días que atiendes</span>
-                <span><span class="pf-sin-muestra" aria-hidden="true">12</span> Días sin horario</span>
-                <span><span class="pf-hoy-muestra" aria-hidden="true">12</span> Hoy</span>
-            </div>
-        </section>
-
-        <section class="pf-card" aria-label="Detalle del día seleccionado">
-            {% if detalle_dia %}
-            <div class="pf-card-cabecera">
-                <h2>{{ detalle_dia.nombre_dia }} {{ detalle_dia.fecha|date:"d/m/Y" }}</h2>
-            </div>
-            <div class="pf-card-cuerpo">
-                <p class="pf-subtitulo">Atenciones</p>
-                {% if detalle_dia.atenciones %}
-                <ul class="pf-lista-citas">
-                    {% for atencion in detalle_dia.atenciones %}
-                    <li>
-                        <span class="pf-cita-hora">{{ atencion.hora_atencion|time:"H:i" }}</span>
-                        <span class="pf-cita-texto">
-                            {{ atencion.beneficiario.nombres }} {{ atencion.beneficiario.apellidos }}
-                            <small>{{ atencion.tipo_atencion }} · <a class="pf-link" href="{% url 'solicitudes:detalle_solicitud' atencion.solicitud.id_solicitud %}">Solicitud #{{ atencion.solicitud.id_solicitud }}</a></small>
-                        </span>
-                    </li>
-                    {% endfor %}
-                </ul>
-                {% else %}
-                <p class="pf-texto-ayuda">No hay atenciones este día.</p>
-                {% endif %}
-
-                <p class="pf-subtitulo">Horas de atención configuradas</p>
-                {% if detalle_dia.horas %}
-                <div class="pf-horas">
-                    {% for item in detalle_dia.horas %}<span class="pf-hora{% if item.ocupada %} ocupada{% endif %}"{% if item.ocupada %} title="Hora ocupada"{% endif %}>{{ item.hora|time:"H:i" }}{% if item.ocupada %} · ocupada{% endif %}</span>{% endfor %}
-                </div>
-                {% else %}
-                <p class="pf-texto-ayuda">No tienes horario configurado para los {{ detalle_dia.nombre_dia|lower }}.</p>
-                {% endif %}
-            </div>
-            {% else %}
-            <div class="pf-card-cabecera">
-                <h2>Detalle del día</h2>
-            </div>
-            <div class="pf-card-cuerpo">
-                <p class="pf-texto-ayuda">Selecciona un día del calendario para ver sus atenciones y tus horas de atención.</p>
-            </div>
-            {% endif %}
-        </section>
-    </div>
-
-    {% if not hay_disponibilidad %}
-    <div class="pf-nota">Aún no has configurado tu disponibilidad. Agrega al menos un horario para que se puedan agendar atenciones contigo.</div>
-    {% endif %}
+        </div>
+    </section>
 </div>
 {% endblock %}
