@@ -173,8 +173,8 @@
 
             border-radius: 7px;
 
-            font-size: 0.87rem;
-            font-weight: 600;
+            font-size: 1rem;
+            font-weight: 700;
 
             transition:
                 background 0.2s,
@@ -690,8 +690,8 @@
             text-decoration:
                 none;
 
-            font-size:
-                0.88rem;
+            font-size: 1rem;
+            line-height: 1.6;
         }
 
 
@@ -823,38 +823,9 @@
         </a>
 
 
-        <nav class="nav-principal">
+        <nav class="nav-principal" aria-label="Menú principal">
 
-            <a href="{% url 'core:inicio' %}">
-                Inicio
-            </a>
-
-            <a href="{% url 'solicitudes:acceso_solicitudes' %}">
-                Solicitudes
-            </a>
-
-            <a href="{% url 'presentar_postulacion' %}">
-                Voluntariado
-            </a>
-
-            <a href="{% url 'registrar_aportante_mensual' %}">
-                Donaciones
-            </a>
-
-            <a href="{% url 'lista_permutas' %}">
-                Permutas
-            </a>
-
-            <a href="{% url 'core:contenidos_publicos' %}">
-                Contenidos
-            </a>
-
-            {% if es_admin %}
-            <a href="{% url 'usuarios:lista_usuarios' %}">
-                Usuarios
-            </a>
-            {% endif %}
-
+            {% include "partials/enlaces_navegacion.html" %}
 
             <div class="usuario-nav">
 
@@ -868,10 +839,7 @@
 
                         {% csrf_token %}
 
-                        <button
-                            type="submit"
-                            class="btn-salir"
-                        >
+                        <button type="submit" class="btn-salir">
                             Cerrar sesión
                         </button>
 
@@ -879,10 +847,8 @@
 
                 {% else %}
 
-                    <a
-                        href="{% url 'solicitudes:ingresar' %}"
-                        class="btn-login"
-                    >
+                    <a href="{% url 'solicitudes:ingresar' %}"
+                    class="btn-login">
                         Iniciar sesión
                     </a>
 
@@ -950,21 +916,7 @@
 
             <div class="footer-enlaces">
 
-                <a href="{% url 'core:inicio' %}">
-                    Inicio
-                </a>
-
-                <a href="{% url 'solicitudes:acceso_solicitudes' %}">
-                    Solicitudes
-                </a>
-
-                <a href="{% url 'presentar_postulacion' %}">
-                    Voluntariado
-                </a>
-
-                <a href="{% url 'core:haz_tu_aporte' %}">
-                    Haz tu aporte
-                </a>
+                {% include "partials/enlaces_navegacion.html" %}
 
             </div>
 

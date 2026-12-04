@@ -1,6 +1,6 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
-from django.contrib.admin.views.decorators import staff_member_required
+from django.core.exceptions import PermissionDenied
 from django.contrib import messages
 from django.core.mail import send_mail
 from django.conf import settings
@@ -64,8 +64,10 @@ def lista_permutas(request):
     })
 
 # MAR05 y MAR06: Revisión administrativa (Aprobar o Rechazar con motivo) (RF29)
-@staff_member_required
+@login_required
 def revisar_permutas_admin(request):
+    if not request.user.is_active or not request.user.is_staff:
+        raise PermissionDenied
     pendientes = SolicitudPermuta.objects.filter(estado='pendiente').select_related('solicitante').prefetch_related('documentos')
 
     if request.method == 'POST':
@@ -136,8 +138,10 @@ def detectar_y_notificar_coincidencias(nueva_permuta):
                     fail_silently=True,
                 )
 
-@staff_member_required
+@login_required
 def descargar_credencial(request, documento_id):
+    if not request.user.is_active or not request.user.is_staff:
+        raise PermissionDenied
     from django.http import FileResponse, Http404
     from django.core.exceptions import PermissionDenied
     from pathlib import Path

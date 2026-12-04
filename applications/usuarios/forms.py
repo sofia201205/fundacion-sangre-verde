@@ -1,6 +1,7 @@
 from django import forms
 from django.contrib.auth.hashers import make_password
-from django.contrib.auth.password_validation import validate_password
+from django.contrib.auth.password_validation import validate_password, password_validators_help_text_html
+from django.contrib.auth import get_user_model
 from .models import Usuario
 
 
@@ -44,7 +45,16 @@ class UsuarioForm(forms.ModelForm):
         contrasena = self.cleaned_data.get("contrasena_hash")
 
         if contrasena:
-            validate_password(contrasena)
+            correo = self.cleaned_data.get("correo", "")
+
+            usuario_validacion = get_user_model()(
+                username=correo,
+                email=correo,
+                first_name=self.cleaned_data.get("nombres", ""),
+                last_name=self.cleaned_data.get("apellidos", ""),
+            )
+
+            validate_password(contrasena, user=usuario_validacion)
 
         return contrasena
 
@@ -61,7 +71,7 @@ class UsuarioForm(forms.ModelForm):
 
         if len(rut_limpio) < 8 or len(rut_limpio) > 9:
             raise forms.ValidationError(
-                "Ingrese un RUT válido."
+                "Escribe tu RUT como en este ejemplo: 12.345.678-5."
             )
 
         cuerpo = rut_limpio[:-1]
@@ -69,7 +79,7 @@ class UsuarioForm(forms.ModelForm):
 
         if not cuerpo.isdigit():
             raise forms.ValidationError(
-                "Ingrese un RUT válido."
+                "Escribe tu RUT como en este ejemplo: 12.345.678-5."
             )
 
         suma = 0
@@ -93,7 +103,7 @@ class UsuarioForm(forms.ModelForm):
 
         if dv_ingresado != dv_calculado:
             raise forms.ValidationError(
-                "El RUT ingresado no es válido."
+                "Revisa los números y el último dígito de tu RUT. Ejemplo: 12.345.678-5."
             )
 
         rut_normalizado = f"{cuerpo}-{dv_ingresado}"
@@ -113,7 +123,7 @@ class UsuarioForm(forms.ModelForm):
 
             if rut_existente == rut_limpio:
                 raise forms.ValidationError(
-                    "Ya existe un usuario registrado con este RUT."
+                    "Este RUT ya está registrado. Intenta iniciar sesión o recuperar tu contraseña."
                 )
 
         return rut_normalizado
@@ -134,12 +144,12 @@ class UsuarioForm(forms.ModelForm):
 
         if not telefono_limpio.isdigit():
             raise forms.ValidationError(
-                "El teléfono solo puede contener números."
+                "Escribe tu número de teléfono sin letras. Ejemplo: 912345678."
             )
 
         if len(telefono_limpio) != 9:
             raise forms.ValidationError(
-                "Ingrese un teléfono válido de 9 dígitos."
+                "Tu teléfono debe tener 9 dígitos. Ejemplo: 912345678."
             )
 
         return telefono_limpio
@@ -172,6 +182,66 @@ class RegistroPublicoForm(UsuarioForm):
         ],
         required=True
     )
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+
+        self.fields["nombres"].label = "Nombres"
+        self.fields["nombres"].widget.attrs.update({
+            "placeholder": "Ej.: María Elena",
+            "autocomplete": "given-name",
+        })
+
+        self.fields["apellidos"].label = "Apellidos"
+        self.fields["apellidos"].widget.attrs.update({
+            "placeholder": "Ej.: González Pérez",
+            "autocomplete": "family-name",
+        })
+
+        self.fields["rut"].label = "RUT"
+        self.fields["rut"].help_text = (
+            "Escribe tu RUT incluyendo el dígito verificador. "
+            "Ejemplo: 12.345.678-5."
+        )
+        self.fields["rut"].widget.attrs.update({
+            "placeholder": "12.345.678-5",
+        })
+
+        self.fields["ciudad_residencia"].label = "Ciudad donde vives"
+        self.fields["ciudad_residencia"].widget.attrs.update({
+            "placeholder": "Ej.: Coquimbo",
+        })
+
+        self.fields["correo"].label = "Correo electrónico"
+        self.fields["correo"].help_text = (
+            "Utilizarás este correo para iniciar sesión "
+            "y recuperar tu contraseña."
+        )
+        self.fields["correo"].widget.attrs.update({
+            "placeholder": "ejemplo@correo.cl",
+            "autocomplete": "email",
+        })
+
+        self.fields["telefono"].label = "Número de teléfono"
+        self.fields["telefono"].help_text = (
+            "Escribe los 9 dígitos de tu teléfono. "
+            "Ejemplo: 912345678."
+        )
+        self.fields["telefono"].widget.attrs.update({
+            "placeholder": "912345678",
+            "inputmode": "tel",
+            "autocomplete": "tel-national",
+        })
+
+        self.fields["contrasena_hash"].label = "Crea tu contraseña"
+        self.fields["contrasena_hash"].help_text = (
+            password_validators_help_text_html()
+        )
+
+        self.fields["tipo_solicitante"].label = "¿Quién eres?"
+        self.fields["tipo_solicitante"].help_text = (
+            "Selecciona la opción que corresponda a tu situación."
+        )
 
     class Meta(UsuarioForm.Meta):
         fields = [
