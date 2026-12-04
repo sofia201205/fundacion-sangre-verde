@@ -5,14 +5,21 @@
 {% block extra_css %}
 {% include "solicitudes/_estilos_profesional.html" %}
 <style>
+    /* Dos filas con las mismas columnas y tarjetas del mismo alto */
     .pf-disp-grid {
         display: grid;
-        grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
         gap: 20px;
-        align-items: start;
+        align-items: stretch;
     }
 
-    .pf-disp-grid .pf-card + .pf-card { margin-top: 0; }
+    .pf-disp-grid .pf-card + .pf-card,
+    .pf-cal-grid .pf-card + .pf-card { margin-top: 0; }
+    .pf-disp-grid > .pf-card,
+    .pf-cal-grid > .pf-card { display: flex; flex-direction: column; }
+    .pf-disp-grid > .pf-card > form { display: flex; flex-direction: column; flex: 1; }
+    .pf-disp-grid > .pf-card > form > .pf-card-cuerpo,
+    .pf-cal-grid > .pf-card > .pf-card-cuerpo { flex: 1; }
     .pf-texto-ayuda { color: var(--texto-suave); font-size: 0.85rem; margin: 0; }
 
     .pf-dias { border: none; padding: 0; margin: 0 0 18px; }
@@ -114,10 +121,10 @@
     /* ---------- Calendario ---------- */
     .pf-cal-grid {
         display: grid;
-        grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
         gap: 20px;
-        align-items: start;
-        margin-top: 24px;
+        align-items: stretch;
+        margin-top: 20px;
     }
 
     .pf-cal-grid .pf-card + .pf-card { margin-top: 0; }
@@ -451,7 +458,7 @@
                         <span class="pf-cita-hora">{{ atencion.hora_atencion|time:"H:i" }}</span>
                         <span class="pf-cita-texto">
                             {{ atencion.beneficiario.nombres }} {{ atencion.beneficiario.apellidos }}
-                            <small>{{ atencion.tipo_atencion }} · Solicitud #{{ atencion.solicitud.id_solicitud }}</small>
+                            <small>{{ atencion.tipo_atencion }} · <a class="pf-link" href="{% url 'solicitudes:detalle_solicitud' atencion.solicitud.id_solicitud %}">Solicitud #{{ atencion.solicitud.id_solicitud }}</a></small>
                         </span>
                     </li>
                     {% endfor %}
