@@ -1,3 +1,4 @@
+{% load static %}
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -102,25 +103,20 @@
 
 
         .marca-logo {
-            width: 46px;
-            height: 46px;
-
-            border-radius: 12px;
-
+            width: 85px;
+            height: 60px;
             display: flex;
             align-items: center;
             justify-content: center;
+            background: transparent;
+            flex-shrink: 0;
+        }
 
-            background:
-                var(--verde-principal);
-
-            color:
-                var(--amarillo);
-
-            font-weight: 900;
-            font-size: 1.05rem;
-
-            letter-spacing: 1px;
+        .marca-logo img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            display: block;
         }
 
 
@@ -805,7 +801,8 @@
         <a href="{% url 'core:inicio' %}" class="marca">
 
             <div class="marca-logo">
-                SV
+                <img src="{% static 'img/logo_sangre_verde.webp' %}"
+                    alt="Logo Fundación Sangre Verde">
             </div>
 
             <div class="marca-texto">
