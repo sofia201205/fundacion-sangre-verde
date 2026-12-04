@@ -104,8 +104,8 @@
                     </ul>
                 </div>
                 <div class="pf-card-pie">
-                    <a class="pf-btn pf-btn-sm pf-btn-secundario pf-btn-ancho" href="mailto:{{ solicitud.solicitante.correo }}?subject=Solicitud%20%23{{ solicitud.id_solicitud }}%20-%20Fundaci%C3%B3n%20Sangre%20Verde">✉ Enviar correo</a>
-                    <a class="pf-btn pf-btn-sm pf-btn-secundario pf-btn-ancho" href="tel:{{ solicitud.solicitante.telefono|cut:' ' }}">☎ Llamar</a>
+                    <a class="pf-btn pf-btn-sm pf-btn-secundario pf-btn-ancho" href="mailto:{{ solicitud.solicitante.correo }}?subject=Solicitud%20%23{{ solicitud.id_solicitud }}%20-%20Fundaci%C3%B3n%20Sangre%20Verde">Enviar correo</a>
+                    <a class="pf-btn pf-btn-sm pf-btn-secundario pf-btn-ancho" href="tel:{{ solicitud.solicitante.telefono|cut:' ' }}">Llamar</a>
                 </div>
             </section>
 
@@ -113,7 +113,7 @@
             <section class="pf-card pf-det-motivo" aria-labelledby="titulo-motivo">
                 <div class="pf-card-cabecera">
                     <h2 id="titulo-motivo">Motivo de la consulta</h2>
-                    <span class="pf-confidencial"><span aria-hidden="true">🔒</span> Información confidencial</span>
+                    <span class="pf-confidencial">Información confidencial</span>
                 </div>
                 <div class="pf-card-cuerpo">
                     <p class="pf-det-sub">Motivo</p>
@@ -161,7 +161,7 @@
                         <p class="pf-rapido-nota">Persona atendida: <strong>{{ solicitud.beneficiario.nombres }} {{ solicitud.beneficiario.apellidos }}</strong></p>
                     </div>
                     <div class="pf-card-pie">
-                        <button type="submit" class="pf-btn pf-btn-primario pf-btn-ancho">✓ Marcar como atendida</button>
+                        <button type="submit" class="pf-btn pf-btn-primario pf-btn-ancho">Marcar como atendida</button>
                     </div>
                 </form>
                 <script>
