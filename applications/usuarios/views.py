@@ -2,6 +2,7 @@ from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth import get_user_model
 from django.http import HttpResponseForbidden
+from django.core.exceptions import PermissionDenied
 from django.views.decorators.http import require_POST
 from django.db import transaction
 from .models import Usuario, Rol
@@ -36,7 +37,7 @@ def _es_administrador_general(user):
 @login_required
 def lista_usuarios(request):
     if not _es_administrador_general(request.user):
-        return HttpResponseForbidden("Acceso denegado. Solo el Administrador general puede consultar usuarios.")
+        raise PermissionDenied
     usuarios = Usuario.objects.select_related("rol").all()
 
     return render(
