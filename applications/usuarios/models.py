@@ -28,6 +28,13 @@ class Usuario(models.Model):
     contrasena_hash = models.CharField(max_length=255)
     tipo_solicitante = models.CharField(max_length=50)
     estado_cuenta = models.BooleanField(default=True)
+    area_coordinacion = models.ForeignKey(
+        AreaAtencion,
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="coordinadores",
+    )
 
     def __str__(self):
         return f"{self.nombres} {self.apellidos}"
