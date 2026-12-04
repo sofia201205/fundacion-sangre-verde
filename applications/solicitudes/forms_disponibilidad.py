@@ -3,43 +3,45 @@ from django import forms
 from .models import DisponibilidadProfesional
 
 
-class DisponibilidadForm(forms.ModelForm):
-    """Formulario para que el profesional agregue un bloque de disponibilidad semanal."""
+class DisponibilidadForm(forms.Form):
+    """Formulario para que el profesional agregue el mismo horario en uno o varios días."""
 
-    class Meta:
-        model = DisponibilidadProfesional
-        fields = ["dia_semana", "hora_inicio", "hora_fin", "duracion_minutos"]
-        labels = {
-            "dia_semana": "Día de la semana",
-            "hora_inicio": "Desde",
-            "hora_fin": "Hasta",
-            "duracion_minutos": "Duración de cada atención",
-        }
-        widgets = {
-            "hora_inicio": forms.TimeInput(attrs={"type": "time"}, format="%H:%M"),
-            "hora_fin": forms.TimeInput(attrs={"type": "time"}, format="%H:%M"),
-        }
-        error_messages = {
-            "dia_semana": {"required": "Selecciona un día."},
-            "hora_inicio": {"required": "Indica la hora de inicio.", "invalid": "Ingresa una hora válida."},
-            "hora_fin": {"required": "Indica la hora de término.", "invalid": "Ingresa una hora válida."},
-        }
+    dias = forms.TypedMultipleChoiceField(
+        label="Días de atención",
+        choices=DisponibilidadProfesional.DiaSemana.choices,
+        coerce=int,
+        widget=forms.CheckboxSelectMultiple,
+        error_messages={"required": "Selecciona al menos un día."},
+    )
+    hora_inicio = forms.TimeField(
+        label="Desde",
+        widget=forms.TimeInput(attrs={"type": "time"}, format="%H:%M"),
+        error_messages={"required": "Indica la hora de inicio.", "invalid": "Ingresa una hora válida."},
+    )
+    hora_fin = forms.TimeField(
+        label="Hasta",
+        widget=forms.TimeInput(attrs={"type": "time"}, format="%H:%M"),
+        error_messages={"required": "Indica la hora de término.", "invalid": "Ingresa una hora válida."},
+    )
+    duracion_minutos = forms.TypedChoiceField(
+        label="Duración de cada atención",
+        choices=DisponibilidadProfesional.DuracionAtencion.choices,
+        coerce=int,
+        initial=DisponibilidadProfesional.DuracionAtencion.SESENTA,
+    )
 
     def __init__(self, *args, profesional=None, **kwargs):
         super().__init__(*args, **kwargs)
         self.profesional = profesional
-        self.fields["dia_semana"].choices = [("", "Selecciona un día")] + list(
-            DisponibilidadProfesional.DiaSemana.choices
-        )
 
     def clean(self):
         datos = super().clean()
-        dia = datos.get("dia_semana")
+        dias = datos.get("dias")
         inicio = datos.get("hora_inicio")
         fin = datos.get("hora_fin")
         duracion = datos.get("duracion_minutos")
 
-        if inicio is None or fin is None or dia is None:
+        if not dias or inicio is None or fin is None:
             return datos
 
         if fin <= inicio:
@@ -52,18 +54,37 @@ class DisponibilidadForm(forms.ModelForm):
             )
 
         if self.profesional is not None:
-            choques = DisponibilidadProfesional.objects.filter(
-                profesional=self.profesional,
-                dia_semana=dia,
-                activa=True,
-                hora_inicio__lt=fin,
-                hora_fin__gt=inicio,
+            dias_con_cruce = sorted(
+                set(
+                    DisponibilidadProfesional.objects.filter(
+                        profesional=self.profesional,
+                        dia_semana__in=dias,
+                        activa=True,
+                        hora_inicio__lt=fin,
+                        hora_fin__gt=inicio,
+                    ).values_list("dia_semana", flat=True)
+                )
             )
-            if self.instance.pk:
-                choques = choques.exclude(pk=self.instance.pk)
-            if choques.exists():
+            if dias_con_cruce:
+                nombres = ", ".join(
+                    DisponibilidadProfesional.DiaSemana(d).label for d in dias_con_cruce
+                )
                 raise forms.ValidationError(
-                    "Este horario se cruza con otro que ya registraste para ese día."
+                    f"Este horario se cruza con otro que ya registraste para: {nombres}."
                 )
 
         return datos
+
+    def guardar(self, profesional):
+        """Crea un horario por cada día seleccionado."""
+        datos = self.cleaned_data
+        return [
+            DisponibilidadProfesional.objects.create(
+                profesional=profesional,
+                dia_semana=dia,
+                hora_inicio=datos["hora_inicio"],
+                hora_fin=datos["hora_fin"],
+                duracion_minutos=datos["duracion_minutos"],
+            )
+            for dia in sorted(datos["dias"])
+        ]

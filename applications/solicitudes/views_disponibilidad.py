@@ -76,9 +76,7 @@ def mi_disponibilidad(request):
     if request.method == "POST":
         form = DisponibilidadForm(request.POST, profesional=profesional)
         if form.is_valid():
-            disponibilidad = form.save(commit=False)
-            disponibilidad.profesional = profesional
-            disponibilidad.save()
+            form.guardar(profesional)
             return redirect("solicitudes:mi_disponibilidad")
     else:
         form = DisponibilidadForm(profesional=profesional)

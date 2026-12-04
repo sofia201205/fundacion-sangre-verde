@@ -15,6 +15,46 @@
     .pf-disp-grid .pf-card + .pf-card { margin-top: 0; }
     .pf-texto-ayuda { color: var(--texto-suave); font-size: 0.85rem; margin: 0; }
 
+    .pf-dias { border: none; padding: 0; margin: 0 0 18px; }
+
+    .pf-dias legend {
+        font-size: 0.88rem;
+        font-weight: 700;
+        color: var(--texto);
+        margin-bottom: 8px;
+        padding: 0;
+    }
+
+    .pf-dias-opciones { display: flex; flex-wrap: wrap; gap: 6px; }
+
+    .pf-dia-chip { position: relative; cursor: pointer; }
+
+    .pf-dia-chip input {
+        position: absolute;
+        opacity: 0;
+        width: 1px;
+        height: 1px;
+    }
+
+    .pf-dia-chip span {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 48px;
+        padding: 8px 10px;
+        border: 1px solid var(--borde);
+        border-radius: 999px;
+        background: var(--blanco);
+        color: var(--texto);
+        font-size: 0.88rem;
+        font-weight: 700;
+        transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .pf-dia-chip:hover span { border-color: var(--verde-oliva); }
+    .pf-dia-chip input:checked + span { background: var(--verde-principal); border-color: var(--verde-principal); color: var(--blanco); }
+    .pf-dia-chip input:focus-visible + span { outline: 3px solid var(--amarillo); outline-offset: 2px; }
+
     .pf-semana { list-style: none; margin: 0; padding: 0; }
 
     .pf-dia {
@@ -103,70 +143,89 @@
 
     .pf-cal {
         width: 100%;
-        border-collapse: separate;
-        border-spacing: 6px;
+        border-collapse: collapse;
         table-layout: fixed;
-        padding: 10px 16px 4px;
+        margin: 6px 0 4px;
     }
 
     .pf .pf-cal th {
         background: none;
         border: none;
-        padding: 4px 0;
+        padding: 10px 0 6px;
         text-align: center;
-        font-size: 0.75rem;
+        font-size: 0.72rem;
+        font-weight: 700;
+        letter-spacing: 0.4px;
+        text-transform: uppercase;
         color: var(--texto-suave);
     }
 
-    .pf .pf-cal td { padding: 0; border: none; }
+    .pf .pf-cal td { padding: 2px 0; border: none; text-align: center; }
     .pf .pf-cal tbody tr:hover td { background: none; }
 
     .pf-cal-dia {
-        position: relative;
-        display: flex;
+        display: inline-flex;
         flex-direction: column;
         align-items: center;
-        justify-content: center;
-        height: 52px;
-        border-radius: 12px;
-        border: 1px solid transparent;
-        color: var(--texto);
+        gap: 3px;
+        padding: 4px 0 6px;
+        min-width: 44px;
         text-decoration: none;
-        font-weight: 600;
-        font-size: 0.95rem;
+        color: var(--texto);
     }
 
-    .pf-cal-dia:hover { border-color: var(--verde-oliva); }
-    .pf-cal-dia.fuera { color: #b5bbb4; font-weight: 400; }
-    .pf-cal-dia.disponible { background: var(--verde-suave); }
-    .pf-cal-dia.fuera.disponible { background: #f1f4ee; }
-    .pf-cal-dia.hoy { border-color: var(--amarillo); border-width: 2px; }
-    .pf-cal-dia.seleccionado { background: var(--verde-principal); color: var(--blanco); }
+    .pf-cal-numero {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        font-size: 1rem;
+        font-weight: 700;
+        transition: background-color 0.15s ease;
+    }
+
+    .pf-cal-dia:hover .pf-cal-numero { background: #eef1ea; }
+        .pf-cal-dia.sin-horario .pf-cal-numero { color: #a3aaa2; font-weight: 400; }
+    .pf-cal-dia.fuera .pf-cal-numero { color: #d3d7d1; font-weight: 400; }
+    .pf-cal-dia.hoy .pf-cal-numero { color: var(--verde-principal); font-weight: 800; box-shadow: inset 0 0 0 2px var(--amarillo); }
+    .pf-cal-dia.seleccionado .pf-cal-numero { background: var(--verde-principal); color: var(--blanco); font-weight: 700; }
+    .pf-cal-dia.seleccionado:hover .pf-cal-numero { background: var(--verde-principal); }
 
     .pf-punto {
-        width: 7px;
-        height: 7px;
+        width: 6px;
+        height: 6px;
         border-radius: 50%;
-        background: var(--verde-principal);
-        margin-top: 4px;
+        background: var(--verde-oliva);
     }
 
-    .pf-cal-dia.seleccionado .pf-punto { background: var(--amarillo); }
-    .pf-punto-vacio { height: 7px; margin-top: 4px; }
+    .pf-punto-vacio { width: 6px; height: 6px; }
 
     .pf-cal-leyenda {
         display: flex;
         gap: 8px 18px;
         flex-wrap: wrap;
-        padding: 6px 22px 18px;
+        padding: 4px 22px 18px;
         font-size: 0.82rem;
         color: var(--texto-suave);
     }
 
     .pf-cal-leyenda span { display: inline-flex; align-items: center; gap: 6px; }
-    .pf-muestra { width: 14px; height: 14px; border-radius: 4px; display: inline-block; }
-    .pf-muestra.disponible { background: var(--verde-suave); border: 1px solid #c3d4b8; }
-    .pf-muestra.hoy { border: 2px solid var(--amarillo); }
+        .pf-hoy-muestra {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        box-shadow: inset 0 0 0 2px var(--amarillo);
+        color: var(--verde-principal);
+        font-weight: 800;
+        font-size: 0.75rem;
+    }
+
+    .pf-sin-muestra { color: #a3aaa2; }
 
     .pf-lista-citas { list-style: none; margin: 0; padding: 0; }
 
@@ -223,8 +282,8 @@
 
     @media (max-width: 520px) {
         .pf-dia { grid-template-columns: 1fr; gap: 6px; padding: 12px 16px; }
-        .pf-cal { border-spacing: 3px; padding: 8px 8px 4px; }
-        .pf-cal-dia { height: 42px; font-size: 0.85rem; border-radius: 9px; }
+        .pf-cal-dia { min-width: 0; }
+        .pf-cal-numero { width: 32px; height: 32px; font-size: 0.92rem; }
         .pf-cal-mes { min-width: 0; }
     }
 </style>
@@ -264,11 +323,19 @@
                     </ul>
                     {% endif %}
 
-                    <div class="pf-campo">
-                        <label for="{{ form.dia_semana.id_for_label }}">{{ form.dia_semana.label }}<span class="pf-requerido" aria-hidden="true">*</span></label>
-                        {{ form.dia_semana }}
-                        {{ form.dia_semana.errors }}
-                    </div>
+                    <fieldset class="pf-campo pf-dias">
+                        <legend>{{ form.dias.label }}<span class="pf-requerido" aria-hidden="true">*</span></legend>
+                        <div class="pf-dias-opciones">
+                            {% for opcion in form.dias %}
+                            <label class="pf-dia-chip" title="{{ opcion.choice_label }}">
+                                {{ opcion.tag }}
+                                <span>{{ opcion.choice_label|slice:":3" }}</span>
+                            </label>
+                            {% endfor %}
+                        </div>
+                        <span class="pf-ayuda">Marca todos los días en que atiendes con este mismo horario.</span>
+                        {{ form.dias.errors }}
+                    </fieldset>
 
                     <div class="pf-form-grid">
                         <div class="pf-campo">
@@ -290,7 +357,7 @@
                         {{ form.duracion_minutos.errors }}
                     </div>
 
-                    <p class="pf-texto-ayuda">Puedes agregar más de un horario por día, por ejemplo mañana y tarde.</p>
+                    <p class="pf-texto-ayuda">Si atiendes en horarios distintos según el día (por ejemplo, mañana y tarde), agrégalos por separado.</p>
                 </div>
                 <div class="pf-card-pie">
                     <button type="submit" class="pf-btn pf-btn-primario">Guardar horario</button>
@@ -351,9 +418,9 @@
                         {% for dia in semana %}
                         <td>
                             <a href="?dia={{ dia.fecha|date:'Y-m-d' }}"
-                               class="pf-cal-dia{% if not dia.en_mes %} fuera{% endif %}{% if dia.disponible %} disponible{% endif %}{% if dia.es_hoy %} hoy{% endif %}{% if dia.seleccionado %} seleccionado{% endif %}"
+                               class="pf-cal-dia{% if not dia.en_mes %} fuera{% elif not dia.disponible %} sin-horario{% endif %}{% if dia.es_hoy %} hoy{% endif %}{% if dia.seleccionado %} seleccionado{% endif %}"
                                aria-label="{{ dia.fecha|date:'d/m/Y' }}{% if dia.citas == 1 %}, 1 atención{% elif dia.citas %}, {{ dia.citas }} atenciones{% endif %}{% if dia.disponible %}, con disponibilidad{% endif %}">
-                                {{ dia.fecha.day }}
+                                <span class="pf-cal-numero">{{ dia.fecha.day }}</span>
                                 {% if dia.citas %}<span class="pf-punto" aria-hidden="true"></span>{% else %}<span class="pf-punto-vacio" aria-hidden="true"></span>{% endif %}
                             </a>
                         </td>
@@ -363,9 +430,10 @@
                 </tbody>
             </table>
             <div class="pf-cal-leyenda">
-                <span><span class="pf-punto" style="margin:0" aria-hidden="true"></span> Día con atenciones</span>
-                <span><span class="pf-muestra disponible" aria-hidden="true"></span> Día con disponibilidad</span>
-                <span><span class="pf-muestra hoy" aria-hidden="true"></span> Hoy</span>
+                <span><span class="pf-punto" aria-hidden="true"></span> Día con atenciones</span>
+                                <span><strong aria-hidden="true">12</strong> Días que atiendes</span>
+                <span><span class="pf-sin-muestra" aria-hidden="true">12</span> Días sin horario</span>
+                <span><span class="pf-hoy-muestra" aria-hidden="true">12</span> Hoy</span>
             </div>
         </section>
 
