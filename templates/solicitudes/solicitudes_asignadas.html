@@ -2,262 +2,83 @@
 
 {% block title %}Solicitudes asignadas | Fundación Sangre Verde{% endblock %}
 
+{% block extra_css %}{% include "solicitudes/_estilos_profesional.html" %}{% endblock %}
+
 {% block banner %}
 <section class="banner-seccion">
     <div class="banner-contenido">
         <h1>Solicitudes asignadas</h1>
-        <p>
-            Revisa las solicitudes de atención que tienes asignadas
-            y registra el seguimiento correspondiente.
-        </p>
+        <p>Revisa y gestiona las solicitudes de atención que tienes a cargo.</p>
     </div>
 </section>
 {% endblock %}
 
-{% block extra_css %}
-<style>
-    .cabecera-asignaciones {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        gap: 15px;
-        flex-wrap: wrap;
-        margin-bottom: 20px;
-    }
-
-    .cabecera-asignaciones h2 {
-        margin: 0;
-        color: var(--verde-principal);
-    }
-
-    .acciones-cabecera {
-        display: flex;
-        gap: 10px;
-        align-items: center;
-        flex-wrap: wrap;
-    }
-
-    .contador {
-        display: inline-block;
-        background: var(--amarillo);
-        color: var(--verde-oscuro);
-        padding: 7px 13px;
-        border-radius: 20px;
-        font-size: 0.82rem;
-        font-weight: 800;
-    }
-
-    .tabla-asignaciones {
-        background: var(--blanco);
-        border: 1px solid var(--borde);
-        border-radius: 14px;
-        box-shadow: var(--sombra);
-        overflow-x: auto;
-    }
-
-    .tabla-asignaciones table {
-        margin: 0;
-        min-width: 850px;
-    }
-
-    .numero-solicitud {
-        display: inline-block;
-        background: var(--verde-principal);
-        color: white;
-        padding: 5px 10px;
-        border-radius: 20px;
-        font-size: 0.82rem;
-        font-weight: 700;
-    }
-
-    .estado-solicitud {
-        display: inline-block;
-        background: var(--verde-suave);
-        color: var(--verde-principal);
-        padding: 6px 11px;
-        border-radius: 20px;
-        font-size: 0.8rem;
-        font-weight: 700;
-    }
-
-    .acciones-solicitud {
-        display: flex;
-        gap: 8px;
-        flex-wrap: wrap;
-    }
-
-    .btn-accion {
-        display: inline-block;
-        padding: 7px 11px;
-        border-radius: 7px;
-        text-decoration: none;
-        font-size: 0.8rem;
-        font-weight: 700;
-        background: var(--verde-principal);
-        color: white;
-    }
-
-    .btn-accion:hover {
-        background: var(--verde-oscuro);
-    }
-
-    .btn-atencion {
-        background: var(--verde-oliva);
-    }
-
-    .sin-asignaciones {
-        background: var(--blanco);
-        border: 1px solid var(--borde);
-        border-radius: 14px;
-        padding: 50px 25px;
-        text-align: center;
-        box-shadow: var(--sombra);
-    }
-
-    .sin-asignaciones h2 {
-        margin: 0 0 10px;
-        color: var(--verde-principal);
-    }
-
-    .sin-asignaciones p {
-        margin: 0;
-        color: var(--texto-suave);
-    }
-</style>
-{% endblock %}
-
 {% block content %}
+<div class="pf">
+    {% include "solicitudes/_tabs_profesional.html" with activa="asignadas" %}
 
-<div class="cabecera-asignaciones">
-
-    <h2>Mis asignaciones</h2>
-
-    <div class="acciones-cabecera">
-
-        <a
-            href="{% url 'solicitudes:historial_atenciones' %}"
-            class="btn-secundario"
-        >
-            Historial de atenciones
-        </a>
-
-        <span class="contador">
-            {{ asignaciones|length }} solicitud(es)
-        </span>
-
+    <div class="pf-resumen">
+        <div class="pf-stat">
+            <span class="pf-stat-numero">{{ asignaciones|length }}</span>
+            <span class="pf-stat-etiqueta">Solicitudes asignadas</span>
+        </div>
+        <div class="pf-leyenda" aria-label="Significado de los colores de estado">
+            <span>Estados:</span>
+            <span class="pf-badge pf-badge-amarillo">Asignada</span>
+            <span class="pf-badge pf-badge-verde">En atención</span>
+            <span class="pf-badge pf-badge-gris">Otro</span>
+        </div>
     </div>
 
-</div>
-
-{% if asignaciones %}
-
-    <div class="tabla-asignaciones">
-
-        <table>
-
-            <thead>
-                <tr>
-                    <th>Número</th>
-                    <th>Fecha</th>
-                    <th>Área</th>
-                    <th>Motivo</th>
-                    <th>Estado</th>
-                    <th>Acciones</th>
-                </tr>
-            </thead>
-
-            <tbody>
-
-                {% for asignacion in asignaciones %}
-
+    <section class="pf-card" aria-label="Listado de solicitudes asignadas">
+        {% if asignaciones %}
+        <div class="pf-tabla">
+            <table>
+                <thead>
                     <tr>
-
-                        <td>
-                            <span class="numero-solicitud">
-                                #{{ asignacion.solicitud.id_solicitud }}
-                            </span>
-                        </td>
-
-                        <td>
-                            {{ asignacion.solicitud.fecha_hora_recepcion|date:"d/m/Y H:i" }}
-                        </td>
-
-                        <td>
-                            {{ asignacion.solicitud.area }}
-                        </td>
-
-                        <td>
-                            {{ asignacion.solicitud.motivo_consulta|truncatechars:90 }}
-                        </td>
-
-                        <td>
-                            <span class="estado-solicitud">
-                                {{ asignacion.solicitud.estado_actual|capfirst }}
-                            </span>
-                        </td>
-
-                        <td>
-
-                            <div class="acciones-solicitud">
-
-                                <a
-                                    href="{% url 'solicitudes:detalle_solicitud' asignacion.solicitud.id_solicitud %}"
-                                    class="btn-accion"
-                                >
-                                    Ver detalles
-                                </a>
-
-                                {% with atencion_activa=asignacion.solicitud.atenciones_activas|first %}
-
-                                    {% if atencion_activa %}
-
-                                        <a
-                                            href="{% url 'solicitudes:editar_atencion' atencion_activa.id_atencion %}"
-                                            class="btn-accion btn-atencion"
-                                        >
-                                            Editar atención
-                                        </a>
-
-                                    {% else %}
-
-                                        <a
-                                            href="{% url 'solicitudes:registrar_atencion' asignacion.solicitud.id_solicitud %}"
-                                            class="btn-accion btn-atencion"
-                                        >
-                                            Registrar atención
-                                        </a>
-
-                                    {% endif %}
-
-                                {% endwith %}
-
-                            </div>
-
-                        </td>
-
+                        <th>N° solicitud</th>
+                        <th>Recepción</th>
+                        <th>Área</th>
+                        <th>Beneficiario</th>
+                        <th>Motivo</th>
+                        <th>Estado</th>
+                        <th><span class="pf-sr">Acciones</span></th>
                     </tr>
-
-                {% endfor %}
-
-            </tbody>
-
-        </table>
-
-    </div>
-
-{% else %}
-
-    <section class="sin-asignaciones">
-
-        <h2>No tienes solicitudes asignadas</h2>
-
-        <p>
-            Cuando se te asigne una solicitud de atención,
-            aparecerá automáticamente en esta sección.
-        </p>
-
+                </thead>
+                <tbody>
+                    {% for asignacion in asignaciones %}
+                    <tr>
+                        <td data-label="N° solicitud"><span class="pf-id">#{{ asignacion.solicitud.id_solicitud }}</span></td>
+                        <td class="pf-fecha" data-label="Recepción">{{ asignacion.solicitud.fecha_hora_recepcion|date:"d/m/Y H:i" }}</td>
+                        <td data-label="Área">{{ asignacion.solicitud.area.nombre_area }}</td>
+                        <td data-label="Beneficiario">{{ asignacion.solicitud.beneficiario.nombres }} {{ asignacion.solicitud.beneficiario.apellidos }}</td>
+                        <td class="pf-motivo" data-label="Motivo">
+                            <div class="pf-motivo-texto" title="{{ asignacion.solicitud.motivo_consulta }}">{{ asignacion.solicitud.motivo_consulta }}</div>
+                        </td>
+                        <td data-label="Estado">{% include "solicitudes/_badge_estado.html" with estado_texto=asignacion.solicitud.estado_actual %}</td>
+                        <td data-label="Acciones">
+                            <div class="pf-acciones">
+                                <a class="pf-btn pf-btn-sm pf-btn-secundario" href="{% url 'solicitudes:detalle_solicitud' asignacion.solicitud.id_solicitud %}"><span class="pf-icono" aria-hidden="true">›</span> Ver detalle</a>
+                                {% with atencion_activa=asignacion.solicitud.atenciones_activas|first %}
+                                {% if atencion_activa and atencion_activa.profesional_id == asignacion.profesional_id and asignacion.estado_asignacion|lower == "asignada" %}
+                                <a class="pf-btn pf-btn-sm pf-btn-secundario" href="{% url 'solicitudes:editar_atencion' atencion_activa.id_atencion %}"><span class="pf-icono" aria-hidden="true">✎</span> Editar atención</a>
+                                {% elif not atencion_activa %}
+                                <a class="pf-btn pf-btn-sm pf-btn-suave" href="{% url 'solicitudes:registrar_atencion' asignacion.solicitud.id_solicitud %}"><span class="pf-icono" aria-hidden="true">+</span> Registrar atención</a>
+                                {% endif %}
+                                {% endwith %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="pf-vacio">
+            <h3>No tienes solicitudes asignadas</h3>
+            <p>Cuando se te asigne una nueva solicitud de atención, aparecerá aquí para que puedas revisarla.</p>
+        </div>
+        {% endif %}
     </section>
-
-{% endif %}
-
+</div>
 {% endblock %}
