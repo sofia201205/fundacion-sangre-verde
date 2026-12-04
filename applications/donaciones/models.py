@@ -22,3 +22,18 @@ class RecordatorioAporte(models.Model):
     def __str__(self):
         return f"Recordatorio a {self.aportante.correo} - {self.fecha_envio:%d/%m/%Y}"
 
+class ConfiguracionAportes(models.Model):
+    titular = models.CharField(max_length=150, default="Fundación Sangre Verde")
+    rut = models.CharField(max_length=20)
+    banco = models.CharField(max_length=100)
+    tipo_cuenta = models.CharField(max_length=50)
+    numero_cuenta = models.CharField(max_length=50)
+    correo_contacto = models.EmailField()
+    fecha_actualizacion = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = "Configuración de Aportes"
+        verbose_name_plural = "Configuración de Aportes"
+
+    def __str__(self):
+        return f"{self.titular} - {self.banco} ({self.numero_cuenta})"

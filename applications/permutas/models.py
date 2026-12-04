@@ -19,10 +19,13 @@ class SolicitudPermuta(models.Model):
         return f"{self.solicitante} ({self.ciudad_origen} -> {self.ciudad_destino})"
 
 class DocumentoPermuta(models.Model):
-    permuta = models.OneToOneField(SolicitudPermuta, on_delete=models.CASCADE, related_name='documento')
+    permuta = models.ForeignKey(SolicitudPermuta, on_delete=models.CASCADE, related_name='documentos')
     tipo = models.CharField(max_length=50, default='TICAR')
     archivo = models.FileField(upload_to='permutas/credenciales_privadas/')
     fecha_subida = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"{self.tipo} - Solicitud #{self.permuta.id}"
 
 class CoincidenciaPermuta(models.Model):
     permuta_1 = models.ForeignKey(SolicitudPermuta, on_delete=models.CASCADE, related_name='coincidencias_como_1')
@@ -32,4 +35,5 @@ class CoincidenciaPermuta(models.Model):
 
     class Meta:
         unique_together = ('permuta_1', 'permuta_2')
+
 
