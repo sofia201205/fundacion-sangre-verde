@@ -1,6 +1,6 @@
 {% extends "base_sangre_verde.html" %}
 
-{% block title %}Ingresar | Fundación Sangre Verde{% endblock %}
+{% block title %}Iniciar sesión | Fundación Sangre Verde{% endblock %}
 
 {% block extra_css %}
 <style>
@@ -9,75 +9,106 @@
         display: flex;
         align-items: center;
         justify-content: center;
-        padding: 35px 0;
+        padding: 35px 15px;
     }
 
     .login-card {
         width: 100%;
-        max-width: 460px;
+        max-width: 520px;
+        box-sizing: border-box;
         background: var(--blanco);
         border: 1px solid var(--borde);
         border-radius: 16px;
-        padding: 35px;
+        padding: 30px;
         box-shadow: var(--sombra);
         border-top: 5px solid var(--verde-principal);
+        font-size: 16px;
+        line-height: 1.6;
     }
 
     .login-card h1 {
-        margin: 0 0 8px;
+        margin: 0 0 10px;
         color: var(--verde-principal);
         text-align: center;
-        font-size: 1.8rem;
+        font-size: 1.9rem;
     }
 
     .login-subtitulo {
         text-align: center;
         color: var(--texto-suave);
-        margin-bottom: 28px;
-        line-height: 1.5;
+        margin-bottom: 25px;
     }
 
-    .login-card form p {
-        margin-bottom: 18px;
+    .campo-login {
+        margin-bottom: 22px;
     }
 
     .login-card label {
         display: block;
-        margin-bottom: 6px;
+        margin-bottom: 8px;
+        font-size: 16px;
         font-weight: 700;
         color: var(--verde-oscuro);
     }
 
-    .login-card input {
+    .login-card input:not([type="hidden"]) {
         width: 100%;
+        box-sizing: border-box;
+        min-height: 48px;
+        font-size: 16px;
+        padding: 12px;
+    }
+
+    .login-card input:focus,
+    .login-card button:focus-visible,
+    .login-card a:focus-visible {
+        outline: 3px solid #397d54;
+        outline-offset: 3px;
+    }
+
+    .ayuda-campo {
+        font-size: 14px;
+        color: #46554b;
+        margin-top: 6px;
+    }
+
+    .mostrar-contrasena {
+        background: transparent;
+        border: 1px solid var(--verde-principal);
+        color: var(--verde-principal);
+        border-radius: 6px;
+        padding: 8px 14px;
+        min-height: 44px;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        margin-top: 8px;
     }
 
     .recuperar-contrasena {
-        text-align: right;
-        margin: -5px 0 15px;
+        margin-bottom: 18px;
+        text-align: center;
     }
 
     .recuperar-contrasena a {
+        display: inline-block;
+        padding: 10px;
         color: var(--verde-principal);
-        font-size: 0.9rem;
         font-weight: 700;
-        text-decoration: none;
-    }
-
-    .recuperar-contrasena a:hover {
         text-decoration: underline;
     }
 
     .btn-ingresar {
+        display: block;
         width: 100%;
-        margin-top: 8px;
-        padding: 12px;
+        min-height: 50px;
+        padding: 13px;
         border: none;
         border-radius: 8px;
         background: var(--verde-principal);
         color: white;
-        font-size: 1rem;
-        font-weight: 800;
+        font-size: 16px;
+        font-weight: 700;
         cursor: pointer;
     }
 
@@ -86,30 +117,49 @@
     }
 
     .login-error {
-        background: #FBE8E8;
-        color: #8E2C2C;
+        background: #fff0f0;
+        color: #842020;
+        border: 1px solid #b83232;
         border-radius: 8px;
-        padding: 12px 14px;
-        margin-bottom: 18px;
-        text-align: center;
+        padding: 15px;
+        margin-bottom: 22px;
     }
 
     .crear-cuenta {
         text-align: center;
-        margin-top: 22px;
-        padding-top: 20px;
+        margin-top: 25px;
+        padding-top: 22px;
         border-top: 1px solid var(--borde);
-        color: var(--texto-suave);
     }
 
-    .crear-cuenta a {
+    .crear-cuenta h2 {
         color: var(--verde-principal);
-        font-weight: 800;
-        text-decoration: none;
+        font-size: 18px;
+        margin-bottom: 10px;
     }
 
-    .crear-cuenta a:hover {
-        text-decoration: underline;
+    .btn-crear-cuenta {
+        display: block;
+        box-sizing: border-box;
+        width: 100%;
+        min-height: 48px;
+        border: 2px solid var(--verde-principal);
+        color: var(--verde-principal);
+        border-radius: 8px;
+        padding: 12px;
+        font-weight: 700;
+        text-decoration: none;
+        margin-top: 15px;
+    }
+
+    .btn-crear-cuenta:hover {
+        background: #edf4e9;
+    }
+
+    @media (max-width: 480px) {
+        .login-card {
+            padding: 20px;
+        }
     }
 </style>
 {% endblock %}
@@ -120,15 +170,23 @@
 
     <section class="login-card">
 
-        <h1>Iniciar sesión</h1>
+        <h1>¡Bienvenido!</h1>
 
         <p class="login-subtitulo">
-            Ingresa a la plataforma de Fundación Sangre Verde.
+            Ingresa a tu cuenta para acceder a los
+            servicios de Fundación Sangre Verde.
         </p>
 
         {% if form.errors %}
-            <div class="login-error">
-                Usuario o contraseña incorrectos.
+            <div class="login-error" role="alert">
+                <strong>No pudimos iniciar tu sesión.</strong>
+
+                <p>
+                    Revisa tu correo y contraseña.
+                    Si creaste tu cuenta recientemente,
+                    es posible que todavía esté pendiente
+                    de aprobación.
+                </p>
             </div>
         {% endif %}
 
@@ -136,14 +194,43 @@
 
             {% csrf_token %}
 
-            {{ form.as_p }}
+            <div class="campo-login">
+
+                <label for="{{ form.username.id_for_label }}">
+                    Correo electrónico
+                </label>
+
+                {{ form.username }}
+
+                <p class="ayuda-campo">
+                    Escribe el correo que utilizaste al registrarte.
+                    Si eres administrador, también puedes ingresar
+                    con tu nombre de usuario.
+                </p>
+
+            </div>
+
+            <div class="campo-login">
+
+                <label for="{{ form.password.id_for_label }}">
+                    Contraseña
+                </label>
+
+                {{ form.password }}
+
+                <button
+                    type="button"
+                    class="mostrar-contrasena"
+                    id="boton-contrasena"
+                    hidden
+                >
+                    Mostrar contraseña
+                </button>
+
+            </div>
 
             {% if next %}
-                <input
-                    type="hidden"
-                    name="next"
-                    value="{{ next }}"
-                >
+                <input type="hidden" name="next" value="{{ next }}">
             {% endif %}
 
             <div class="recuperar-contrasena">
@@ -152,24 +239,54 @@
                 </a>
             </div>
 
-            <button
-                type="submit"
-                class="btn-ingresar"
-            >
-                Ingresar
+            <button type="submit" class="btn-ingresar">
+                Iniciar sesión
             </button>
 
         </form>
 
         <div class="crear-cuenta">
-            ¿No tienes una cuenta?
-            <a href="{% url 'usuarios:registrar_cuenta' %}">
-                Crear cuenta
+
+            <h2>¿Es tu primera vez aquí?</h2>
+
+            <p>
+                Crea una cuenta para solicitar atención
+                para ti o tu familia.
+            </p>
+
+            <a href="{% url 'usuarios:registrar_cuenta' %}"
+               class="btn-crear-cuenta">
+                Crear mi cuenta
             </a>
+
         </div>
 
     </section>
 
 </div>
+
+<script>
+    const campoContrasena = document.getElementById(
+        "{{ form.password.id_for_label|escapejs }}"
+    );
+
+    const botonContrasena = document.getElementById(
+        "boton-contrasena"
+    );
+
+    if (campoContrasena && botonContrasena) {
+        botonContrasena.hidden = false;
+
+        botonContrasena.addEventListener("click", function () {
+            const mostrar = campoContrasena.type === "password";
+
+            campoContrasena.type = mostrar ? "text" : "password";
+
+            botonContrasena.textContent = mostrar
+                ? "Ocultar contraseña"
+                : "Mostrar contraseña";
+        });
+    }
+</script>
 
 {% endblock %}
