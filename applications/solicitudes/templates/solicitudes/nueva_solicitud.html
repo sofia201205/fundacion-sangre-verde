@@ -1,0 +1,131 @@
+{% extends "base_sangre_verde.html" %}
+
+{% block title %}Nueva solicitud | Fundación Sangre Verde{% endblock %}
+
+{% block banner %}
+<section class="banner-seccion">
+    <div class="banner-contenido">
+        <h1>Nueva solicitud</h1>
+        <p>Solicita apoyo a Fundación Sangre Verde.</p>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .solicitud-formulario {
+        max-width: 700px;
+        margin: 0 auto 35px;
+        padding: 30px;
+        background: var(--blanco);
+        border: 1px solid var(--borde);
+        border-radius: 14px;
+        box-shadow: var(--sombra);
+    }
+
+    .solicitud-formulario h2 {
+        color: var(--verde-principal);
+        margin-top: 0;
+        margin-bottom: 15px;
+    }
+
+    .solicitud-formulario p {
+        margin-bottom: 18px;
+    }
+
+    .solicitud-formulario label {
+        display: block;
+        font-weight: 700;
+        color: var(--verde-principal);
+        margin-bottom: 7px;
+    }
+
+    .solicitud-formulario input,
+    .solicitud-formulario select,
+    .solicitud-formulario textarea {
+        width: 100%;
+        padding: 11px;
+        border: 1px solid var(--borde);
+        border-radius: 7px;
+        box-sizing: border-box;
+        font-family: inherit;
+    }
+
+    .solicitud-formulario textarea {
+        resize: vertical;
+    }
+
+    .solicitud-formulario .errorlist {
+        color: #8B3434;
+        font-size: 0.9rem;
+    }
+
+    .acciones-solicitud {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-top: 25px;
+    }
+
+    .btn-enviar-solicitud {
+        background: var(--verde-principal);
+        color: white;
+        padding: 12px 20px;
+        border: none;
+        border-radius: 8px;
+        font-weight: 700;
+        cursor: pointer;
+    }
+
+    .btn-enviar-solicitud:hover {
+        background: var(--verde-oscuro);
+    }
+
+    .btn-volver-solicitud {
+        display: inline-block;
+        padding: 12px 20px;
+        border: 1px solid var(--verde-principal);
+        border-radius: 8px;
+        color: var(--verde-principal);
+        text-decoration: none;
+        font-weight: 700;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="solicitud-formulario">
+
+    <h2>Solicitud de atención</h2>
+
+    <p>
+        Completa los siguientes datos para solicitar atención.
+        Nuestro equipo revisará tu solicitud y podrás consultar
+        su estado desde la plataforma.
+    </p>
+
+    <form method="post" enctype="multipart/form-data">
+
+        {% csrf_token %}
+
+        {{ form.as_p }}
+
+        <div class="acciones-solicitud">
+
+            <button type="submit" class="btn-enviar-solicitud">
+                Enviar solicitud
+            </button>
+
+            <a href="{% url 'solicitudes:mis_solicitudes' %}"
+               class="btn-volver-solicitud">
+                Volver
+            </a>
+
+        </div>
+
+    </form>
+
+</div>
+
+{% endblock %}

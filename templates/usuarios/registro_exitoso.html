@@ -1,0 +1,99 @@
+{% extends "base_sangre_verde.html" %}
+
+{% block title %}Registro exitoso | Fundación Sangre Verde{% endblock %}
+
+{% block extra_css %}
+<style>
+    .registro-contenedor {
+        min-height: 520px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 35px 0;
+    }
+
+    .registro-card {
+        width: 100%;
+        max-width: 460px;
+        background: var(--blanco);
+        border: 1px solid var(--borde);
+        border-top: 5px solid var(--verde-principal);
+        border-radius: 16px;
+        padding: 35px;
+        box-shadow: var(--sombra);
+        text-align: center;
+    }
+
+    .registro-icono {
+        background: var(--verde-principal);
+        color: white;
+        width: 65px;
+        height: 65px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 32px;
+        margin: 0 auto 22px;
+    }
+
+    .registro-card h1 {
+        color: var(--verde-principal);
+        font-size: 26px;
+        margin-bottom: 18px;
+    }
+
+    .registro-card p {
+        color: var(--texto-suave);
+        line-height: 1.6;
+        margin-bottom: 20px;
+    }
+
+    .btn-volver {
+        display: block;
+        background: var(--verde-principal);
+        color: white;
+        padding: 12px;
+        border-radius: 8px;
+        text-decoration: none;
+        font-weight: 700;
+    }
+
+    .btn-volver:hover {
+        background: var(--verde-oscuro);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="registro-contenedor">
+    <section class="registro-card">
+
+        <div class="registro-icono">✓</div>
+
+        <h1>¡Registro exitoso!</h1>
+
+        <p>
+            Tu solicitud de registro se ha realizado correctamente.
+        </p>
+
+        <p>
+            Tu cuenta está pendiente de habilitación por parte
+            del administrador de Fundación Sangre Verde.
+        </p>
+
+        <p>
+            Una vez habilitada, podrás iniciar sesión
+            con tu correo y contraseña.
+        </p>
+
+        <a href="{% url 'solicitudes:ingresar' %}"
+           class="btn-volver">
+            Volver a iniciar sesión
+        </a>
+
+    </section>
+</div>
+
+{% endblock %}

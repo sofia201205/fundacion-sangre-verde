@@ -2,172 +2,44 @@
 
 {% block title %}Registrar atención | Fundación Sangre Verde{% endblock %}
 
+{% block extra_css %}{% include "solicitudes/_estilos_profesional.html" %}{% endblock %}
+
 {% block banner %}
 <section class="banner-seccion">
     <div class="banner-contenido">
         <h1>Registrar atención</h1>
-        <p>
-            Registra la atención realizada para la solicitud seleccionada.
-        </p>
+        <p>Ingresa la fecha, hora, persona atendida y tipo de atención realizada.</p>
     </div>
 </section>
-{% endblock %}
-
-{% block extra_css %}
-<style>
-    .atencion-card {
-        max-width: 760px;
-        margin: 0 auto;
-        background: var(--blanco);
-        border: 1px solid var(--borde);
-        border-radius: 14px;
-        box-shadow: var(--sombra);
-        overflow: hidden;
-    }
-
-    .atencion-cabecera {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        gap: 15px;
-        flex-wrap: wrap;
-        padding: 20px 24px;
-        border-bottom: 1px solid var(--borde);
-    }
-
-    .atencion-cabecera h2 {
-        margin: 0;
-        color: var(--verde-principal);
-        font-size: 1.2rem;
-    }
-
-    .numero-solicitud {
-        display: inline-block;
-        background: var(--verde-principal);
-        color: white;
-        padding: 6px 12px;
-        border-radius: 20px;
-        font-size: 0.82rem;
-        font-weight: 700;
-    }
-
-    .atencion-contenido {
-        padding: 24px;
-    }
-
-    .atencion-contenido form p {
-        margin: 0 0 18px;
-    }
-
-    .atencion-contenido label {
-        display: block;
-        margin-bottom: 6px;
-        color: var(--verde-oliva);
-        font-size: 0.82rem;
-        font-weight: 700;
-    }
-
-    .atencion-contenido input,
-    .atencion-contenido select,
-    .atencion-contenido textarea {
-        width: 100%;
-        padding: 10px 12px;
-        border: 1px solid var(--borde);
-        border-radius: 8px;
-        background: white;
-        color: var(--texto);
-        font-family: inherit;
-        font-size: 0.95rem;
-    }
-
-    .atencion-contenido input:focus,
-    .atencion-contenido select:focus,
-    .atencion-contenido textarea:focus {
-        outline: none;
-        border-color: var(--verde-oliva);
-        box-shadow: 0 0 0 3px rgba(102, 114, 67, 0.12);
-    }
-
-    .atencion-contenido .helptext {
-        display: block;
-        margin-top: 5px;
-        color: var(--texto-suave);
-        font-size: 0.78rem;
-    }
-
-    .atencion-contenido .errorlist {
-        margin: 6px 0;
-        padding-left: 18px;
-        color: #A33232;
-        font-size: 0.85rem;
-    }
-
-    .acciones-atencion {
-        display: flex;
-        gap: 10px;
-        flex-wrap: wrap;
-        margin-top: 24px;
-    }
-
-    .btn-guardar {
-        border: none;
-        border-radius: 8px;
-        padding: 10px 16px;
-        background: var(--verde-principal);
-        color: white;
-        font-family: inherit;
-        font-size: 0.9rem;
-        font-weight: 700;
-        cursor: pointer;
-    }
-
-    .btn-guardar:hover {
-        background: var(--verde-oscuro);
-    }
-</style>
 {% endblock %}
 
 {% block content %}
+<div class="pf">
+    {% include "solicitudes/_tabs_profesional.html" with activa="asignadas" %}
 
-<section class="atencion-card">
+    <ol class="pf-migas" aria-label="Migas de pan">
+        <li><a href="{% url 'solicitudes:solicitudes_asignadas' %}">Solicitudes asignadas</a></li>
+        <li><a href="{% url 'solicitudes:detalle_solicitud' solicitud.id_solicitud %}">Solicitud #{{ solicitud.id_solicitud }}</a></li>
+        <li aria-current="page">Registrar atención</li>
+    </ol>
 
-    <div class="atencion-cabecera">
-
-        <h2>Nueva atención</h2>
-
-        <span class="numero-solicitud">
-            Solicitud #{{ solicitud.id }}
-        </span>
-
-    </div>
-
-    <div class="atencion-contenido">
-
-        <form method="post">
-
-            {% csrf_token %}
-
-            {{ form.as_p }}
-
-            <div class="acciones-atencion">
-
-                <button type="submit" class="btn-guardar">
-                    Guardar atención
-                </button>
-
-                <a
-                    href="{% url 'solicitudes:solicitudes_asignadas' %}"
-                    class="btn-secundario"
-                >
-                    Cancelar
-                </a>
-
+    <div class="pf-angosto">
+        <section class="pf-card">
+            <div class="pf-card-cabecera">
+                <h2>Nueva atención</h2>
+                <span class="pf-id">Solicitud #{{ solicitud.id_solicitud }}</span>
             </div>
-
-        </form>
-
+            <form method="post">
+                {% csrf_token %}
+                <div class="pf-card-cuerpo">
+                    {% include "solicitudes/_campos_atencion.html" %}
+                </div>
+                <div class="pf-card-pie">
+                    <button type="submit" class="pf-btn pf-btn-primario">Guardar atención</button>
+                    <a class="pf-btn pf-btn-secundario" href="{% url 'solicitudes:solicitudes_asignadas' %}">Cancelar</a>
+                </div>
+            </form>
+        </section>
     </div>
-
-</section>
-
+</div>
 {% endblock %}

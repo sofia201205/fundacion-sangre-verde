@@ -1,0 +1,5 @@
+{# Pestañas del módulo del profesional. Recibe "activa" = "asignadas" o "historial". #}
+<nav class="pf-tabs" aria-label="Secciones del profesional">
+    <a class="pf-tab" href="{% url 'solicitudes:solicitudes_asignadas' %}"{% if activa == "asignadas" %} aria-current="page"{% endif %}>Solicitudes asignadas</a>
+    <a class="pf-tab" href="{% url 'solicitudes:historial_atenciones' %}"{% if activa == "historial" %} aria-current="page"{% endif %}>Atenciones realizadas</a>
+</nav>

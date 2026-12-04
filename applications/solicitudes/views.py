@@ -7,7 +7,7 @@ from django.views.generic import DetailView, ListView, TemplateView
 from django.views.generic.edit import FormMixin
 from django.http import Http404, FileResponse
 from django.contrib.auth import get_user_model
-from django.contrib.auth.views import LoginView
+from django.contrib.auth.views import LoginView, PasswordResetConfirmView
 from django.urls import reverse
 
 from django.contrib.auth.mixins import LoginRequiredMixin, PermissionRequiredMixin
@@ -15,18 +15,36 @@ from applications.voluntarios.models import Profesional
 from applications.usuarios.models import Usuario
 
 from .forms import AtencionForm, AsignacionSolicitudForm, EstadoSolicitudForm, RevisionSolicitudForm
-from .models import AsignacionProfesional, Atencion, Beneficiario, NotificacionSolicitud, SolicitudAtencion, VinculoProfesional, Solicitud
+from .models import (
+    AsignacionProfesional,
+    AsignacionSolicitud,
+    Atencion,
+    Beneficiario,
+    NotificacionSolicitud,
+    SolicitudAtencion,
+    VinculoProfesional,
+    Solicitud,
+    RevisionSolicitud,
+)
 
 
 def _obtener_profesional(request):
+    user = getattr(request, "user", None)
+    if user is None or not user.is_authenticated or not user.is_active:
+        raise PermissionDenied
+
     try:
-        vinculo = request.user.vinculo_profesional
+        vinculo = user.vinculo_profesional
     except VinculoProfesional.DoesNotExist:
         raise PermissionDenied
 
     usuario_actual = vinculo.usuario
+    if not usuario_actual.estado_cuenta:
+        raise PermissionDenied
+
     if usuario_actual.rol.nombre_rol.strip().lower() != "profesional":
         raise PermissionDenied
+
     return usuario_actual
 
 def _es_coordinador_o_admin(user):
@@ -50,6 +68,29 @@ def _es_coordinador_o_admin(user):
 
     return rol in ["coordinador de área", "administrador general"]
 
+def _solicitudes_por_area(user, queryset):
+    if not _es_coordinador_o_admin(user):
+        raise PermissionDenied
+
+    if user.is_superuser:
+        return queryset
+
+    usuario = Usuario.objects.select_related(
+        "rol", "area_coordinacion"
+    ).get(correo=user.email or user.username)
+
+    rol = usuario.rol.nombre_rol.strip().lower()
+
+    if rol == "administrador general":
+        return queryset
+
+    if not usuario.area_coordinacion_id:
+        return queryset.none()
+
+    return queryset.filter(
+        area_id=usuario.area_coordinacion_id
+    )
+
 class LoginPorRolView(LoginView):
     template_name = "solicitudes/ingresar.html"
 
@@ -65,8 +106,23 @@ class LoginPorRolView(LoginView):
         except PermissionDenied:
             return reverse("core:inicio")
 
+class RecuperarContrasenaConfirmView(PasswordResetConfirmView):
 
+    @transaction.atomic
+    def form_valid(self, form):
+        respuesta = super().form_valid(form)
+        cuenta = self.user
 
+        perfiles = Usuario.objects.filter(
+            correo=cuenta.email
+        )
+
+        if perfiles.count() == 1 and cuenta.email:
+            perfiles.update(
+                contrasena_hash=cuenta.password
+            )
+
+        return respuesta
 
 @login_required
 def solicitudes_asignadas(request):
@@ -166,8 +222,15 @@ def registrar_atencion(request, solicitud_id):
     )
 
 
-@login_required
-def editar_atencion(request, atencion_id):
+def _asignacion_vigente(solicitud, profesional):
+    return AsignacionProfesional.objects.filter(
+        solicitud=solicitud,
+        profesional=profesional,
+        estado_asignacion__iexact="Asignada",
+    ).exists()
+
+
+def _obtener_atencion_editable(request, atencion_id):
     usuario_actual = _obtener_profesional(request)
 
     atencion = get_object_or_404(
@@ -178,6 +241,15 @@ def editar_atencion(request, atencion_id):
     if not atencion.activa:
         raise PermissionDenied
 
+    if not _asignacion_vigente(atencion.solicitud, usuario_actual):
+        raise PermissionDenied
+
+    return usuario_actual, atencion
+
+
+@login_required
+def editar_atencion(request, atencion_id):
+    usuario_actual, atencion = _obtener_atencion_editable(request, atencion_id)
     solicitud = atencion.solicitud
 
     if request.method == "POST":
@@ -200,14 +272,36 @@ def editar_atencion(request, atencion_id):
 
 
 @login_required
+def eliminar_atencion(request, atencion_id):
+    if request.method != "POST":
+        raise PermissionDenied
+
+    usuario_actual, atencion = _obtener_atencion_editable(request, atencion_id)
+    atencion.activa = False
+    atencion.save(update_fields=["activa"])
+    return redirect("solicitudes:historial_atenciones")
+
+
+@login_required
 def historial_atenciones(request):
     usuario_actual = _obtener_profesional(request)
 
-    atenciones = (
+    atenciones = list(
         Atencion.objects.filter(profesional=usuario_actual)
         .select_related("solicitud", "beneficiario")
         .order_by("-fecha_atencion", "-hora_atencion", "-id_atencion")
     )
+
+    solicitud_ids = [a.solicitud_id for a in atenciones if a.activa]
+    asignaciones_vigentes = set(
+        AsignacionProfesional.objects.filter(
+            profesional=usuario_actual,
+            solicitud_id__in=solicitud_ids,
+            estado_asignacion__iexact="Asignada",
+        ).values_list("solicitud_id", flat=True)
+    )
+    for a in atenciones:
+        a.puede_editar = a.activa and a.solicitud_id in asignaciones_vigentes
 
     return render(
         request,
@@ -232,10 +326,14 @@ class SolicitudesCoordinadorView(LoginRequiredMixin, ListView):
         return super().dispatch(request, *args, **kwargs)
 
     def get_queryset(self):
-        return (
+        queryset = (
             Solicitud.objects
             .select_related("solicitante", "area")
             .order_by("-fecha_solicitud", "-id")
+        )
+
+        return _solicitudes_por_area(
+            self.request.user, queryset
         )
 
 
@@ -265,7 +363,7 @@ class SolicitudDetalleView(
     http_method_names = ["get", "head", "options"]
 
     def get_queryset(self):
-        return (
+        queryset = (
             super()
             .get_queryset()
             .select_related(
@@ -275,6 +373,10 @@ class SolicitudDetalleView(
                 "asignacion__asignado_por",
             )
             .prefetch_related("documentos")
+        )
+
+        return _solicitudes_por_area(
+            self.request.user, queryset
         )
 
 
@@ -344,12 +446,27 @@ class RegistrarRevisionView(SolicitudDetalleView):
                     solicitud=solicitud,
                     defaults={
                         "resultado": formulario.cleaned_data["resultado"],
-                        "observaciones": formulario.cleaned_data[
-                            "observaciones"
-                        ],
+                        "observaciones": formulario.cleaned_data["observaciones"],
                         "revisado_por": request.user,
                     },
                 )
+
+                nuevo_estado = formulario.cleaned_data["resultado"]
+
+                if solicitud.estado != nuevo_estado:
+                    solicitud.estado = nuevo_estado
+                    solicitud.save(update_fields=["estado"])
+
+                    NotificacionSolicitud.objects.create(
+                        solicitud=solicitud,
+                        destinatario=solicitud.solicitante,
+                        estado=nuevo_estado,
+                        mensaje=(
+                            f"Tu solicitud #{solicitud.pk} "
+                            f"cambió de estado a "
+                            f"{solicitud.get_estado_display()}."
+                        ),
+                    )
 
             return redirect(
                 "solicitudes:solicitud_detalle",
@@ -460,18 +577,75 @@ class AsignarProfesionalView(SolicitudDetalleView):
                         "para esta área.",
                     )
                 else:
-                    AsignacionSolicitud.objects.update_or_create(
-                        solicitud=self.object,
-                        defaults={
-                            "profesional": profesional,
-                            "asignado_por": request.user,
-                        },
-                    )
+                    asignador = Usuario.objects.filter(
+                        correo=request.user.email,
+                        estado_cuenta=True,
+                    ).first()
 
-                    return redirect(
-                        "solicitudes:solicitud_detalle",
-                        pk=self.object.pk,
-                    )
+                    if asignador is None:
+                        formulario.add_error(
+                            None,
+                            "La cuenta debe tener un perfil de usuario asociado.",
+                        )
+                    else:
+                        solicitante = self.object.solicitante
+                        if self.object.beneficiario.strip().lower() != str(solicitante).strip().lower():
+                            formulario.add_error(
+                                None,
+                                "Faltan los datos personales del beneficiario"
+                            )
+                        else:
+                            beneficiario, _ = Beneficiario.objects.get_or_create(
+                                usuario=solicitante,
+                                rut=solicitante.rut,
+                                defaults={
+                                    "nombres": solicitante.nombres,
+                                    "apellidos": solicitante.apellidos,
+                                    "tipo_beneficiario": solicitante.tipo_solicitante,
+                                    "vinculo_funcionario": "Titular",
+                                },
+                            )
+                            solicitud_atencion, _ = SolicitudAtencion.objects.get_or_create(
+                                solicitud_origen=self.object,
+                                defaults={
+                                    "solicitante": solicitante,
+                                    "beneficiario": beneficiario,
+                                    "area": self.object.area,
+                                    "motivo_consulta": self.object.motivo,
+                                    "antecedentes": self.object.antecedentes,
+                                    "fecha_hora_recepcion": self.object.fecha_solicitud,
+                                    "estado_actual": self.object.estado,
+                                },
+                            )
+                            if Atencion.objects.filter(
+                                solicitud=solicitud_atencion
+                            ).exists():
+                                formulario.add_error(
+                                    None,
+                                    "La solicitud ya tiene atenciones registradas.",
+                                )
+                            else:
+                                AsignacionSolicitud.objects.update_or_create(
+                                    solicitud=self.object,
+                                    defaults={
+                                        "profesional": profesional,
+                                        "asignado_por": request.user,
+                                    },
+                                )
+                                AsignacionProfesional.objects.update_or_create(
+                                    solicitud=solicitud_atencion,
+                                    defaults={
+                                        "profesional": profesional.usuario,
+                                        "asignador": asignador,
+                                        "fecha_asignacion": self.object.fecha_solicitud.date(),
+                                        "estado_asignacion": "Asignada",
+                                    },
+                                )
+
+                                return redirect(
+                                    "solicitudes:solicitud_detalle",
+                                    pk=self.object.pk,
+                                )
 
         return self.render_to_response(
             self.get_context_data(form=formulario)
@@ -505,8 +679,28 @@ class ActualizarEstadoView(SolicitudDetalleView):
         formulario = self.obtener_formulario(request.POST)
 
         if formulario.is_valid():
-            solicitud = formulario.save(commit=False)
-            solicitud.save(update_fields=["estado"])
+            nuevo_estado = formulario.cleaned_data["estado"]
+
+            with transaction.atomic():
+                solicitud = get_object_or_404(
+                    self.get_queryset().select_for_update(of=("self",)),
+                    pk=self.object.pk,
+                )
+
+                if solicitud.estado != nuevo_estado:
+                    solicitud.estado = nuevo_estado
+                    solicitud.save(update_fields=["estado"])
+
+                    NotificacionSolicitud.objects.create(
+                        solicitud=solicitud,
+                        destinatario=solicitud.solicitante,
+                        estado=nuevo_estado,
+                        mensaje=(
+                            f"Tu solicitud #{solicitud.pk} "
+                            f"cambió de estado a "
+                            f"{solicitud.get_estado_display()}."
+                        ),
+                    )
 
             return redirect(
                 "solicitudes:solicitud_detalle",
@@ -516,3 +710,85 @@ class ActualizarEstadoView(SolicitudDetalleView):
         return self.render_to_response(
             self.get_context_data(form=formulario)
         )
+
+@login_required(login_url="/solicitudes/ingresar/")
+def mis_solicitudes(request):
+    solicitante = get_object_or_404(
+        Usuario,
+        correo=request.user.email,
+        estado_cuenta=True,
+        rol__nombre_rol__iexact="Solicitante",
+    )
+
+    solicitudes = Solicitud.objects.filter(
+        solicitante=solicitante
+    ).select_related("area").order_by("-fecha_solicitud")
+
+    return render(
+        request,
+        "solicitudes/mis_solicitudes.html",
+        {"solicitudes": solicitudes},
+    )
+
+@login_required(login_url="/solicitudes/ingresar/")
+def nueva_solicitud(request):
+    from .forms import NuevaSolicitudForm
+    from .models import DocumentoSolicitud
+
+    solicitante = get_object_or_404(
+        Usuario,
+        correo=request.user.email,
+        estado_cuenta=True,
+        rol__nombre_rol__iexact="Solicitante",
+    )
+
+    if request.method == "POST":
+        form = NuevaSolicitudForm(
+            request.POST,
+            request.FILES,
+        )
+
+        if form.is_valid():
+            with transaction.atomic():
+                solicitud = form.save(commit=False)
+                solicitud.solicitante = solicitante
+                solicitud.estado = Solicitud.Estado.RECIBIDA
+                solicitud.save()
+
+                for archivo in form.cleaned_data["archivos"]:
+                    DocumentoSolicitud.objects.create(
+                        solicitud=solicitud,
+                        nombre=archivo.name,
+                        archivo=archivo,
+                    )
+
+            return redirect("solicitudes:mis_solicitudes")
+    else:
+        form = NuevaSolicitudForm()
+
+    return render(
+        request,
+        "solicitudes/nueva_solicitud.html",
+        {"form": form},
+    )
+
+@login_required(login_url="/solicitudes/ingresar/")
+def acceso_solicitudes(request):
+
+    if _es_coordinador_o_admin(request.user):
+        return redirect("solicitudes:coordinador_lista")
+
+    try:
+        _obtener_profesional(request)
+        return redirect("solicitudes:solicitudes_asignadas")
+    except PermissionDenied:
+        pass
+
+    if Usuario.objects.filter(
+        correo=request.user.email,
+        estado_cuenta=True,
+        rol__nombre_rol__iexact="Solicitante",
+    ).exists():
+        return redirect("solicitudes:mis_solicitudes")
+
+    raise PermissionDenied

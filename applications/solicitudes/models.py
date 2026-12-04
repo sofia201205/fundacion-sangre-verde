@@ -92,6 +92,13 @@ class Beneficiario(models.Model):
 
 class SolicitudAtencion(models.Model):
     id_solicitud = models.AutoField(primary_key=True)
+    solicitud_origen = models.OneToOneField(
+        "Solicitud",
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="solicitud_atencion",
+    )
     solicitante = models.ForeignKey(
         "usuarios.Usuario",
         on_delete=models.CASCADE,
@@ -225,7 +232,11 @@ class RevisionSolicitud(models.Model):
         choices=[("aprobada", "Aprobada"), ("rechazada", "Rechazada")],
     )
     observaciones = models.TextField(blank=True)
-    fecha_evaluacion = models.DateTimeField(auto_now_add=True)
+    fecha_evaluacion = models.DateTimeField(
+        auto_now_add=True,
+        db_column="fecha_revision",
+    )
+    fecha_actualizacion = models.DateTimeField(auto_now=True)
     revisado_por = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.PROTECT,
@@ -236,21 +247,50 @@ class RevisionSolicitud(models.Model):
         return f"Notificación de solicitud {self.solicitud_id}"
 
 class NotificacionSolicitud(models.Model):
-    solicitud = models.OneToOneField(
+    solicitud = models.ForeignKey(
         Solicitud,
         on_delete=models.CASCADE,
-        related_name='notificacion',
+        related_name="notificaciones",
     )
     destinatario = models.ForeignKey(
-        'usuarios.Usuario',
+        "usuarios.Usuario",
         on_delete=models.PROTECT,
-        related_name='notificaciones_solicitud',
+        related_name="notificaciones",
     )
+    estado = models.CharField(
+        max_length=20,
+        choices=[
+            ("recibida", "Recibida"),
+            ("revisada", "Revisada"),
+            ("aprobada", "Aprobada"),
+            ("rechazada", "Rechazada"),
+        ],
+    )
+    mensaje = models.TextField()
     fecha_creacion = models.DateTimeField(auto_now_add=True)
+    leida = models.BooleanField(default=False)
 
     class Meta:
-        verbose_name = 'Notificación de solicitud'
-        verbose_name_plural = 'Notificaciones de solicitud'
+        ordering = ["-fecha_creacion"]
 
     def __str__(self):
-        return f'Notificación de solicitud {self.solicitud_id}'
+        return f"Notificación de solicitud {self.solicitud_id}"
+
+
+class AccesoSolicitudes(models.Model):
+    todas_las_areas = models.BooleanField(default=False)
+    area = models.ForeignKey(
+        "usuarios.AreaAtencion",
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+    )
+    usuario = models.OneToOneField(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="acceso_solicitudes",
+    )
+
+    class Meta:
+        verbose_name = "Acceso a solicitudes"
+        verbose_name_plural = "Accesos a solicitudes"

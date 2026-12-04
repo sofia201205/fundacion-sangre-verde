@@ -4,6 +4,8 @@ from applications.voluntarios.models import Profesional
 
 from .models import AsignacionSolicitud, Atencion, Beneficiario, RevisionSolicitud, Solicitud
 
+from datetime import datetime
+from django.utils import timezone
 
 class AtencionForm(forms.ModelForm):
     class Meta:
@@ -16,7 +18,7 @@ class AtencionForm(forms.ModelForm):
             "tipo_atencion": "Tipo de atencion",
         }
         widgets = {
-            "fecha_atencion": forms.DateInput(attrs={"type": "date"}),
+            "fecha_atencion": forms.DateInput(format="%Y-%m-%d", attrs={"type": "date"}),
             "hora_atencion": forms.TimeInput(attrs={"type": "time"}),
         }
 
@@ -38,6 +40,24 @@ class AtencionForm(forms.ModelForm):
                 "La persona atendida debe corresponder al beneficiario de la solicitud."
             )
         return beneficiario
+
+    def clean(self):
+        datos = super().clean()
+
+        fecha = datos.get("fecha_atencion")
+        hora = datos.get("hora_atencion")
+
+        if fecha and hora:
+            fecha_hora = datetime.combine(fecha, hora)
+            ahora = timezone.localtime().replace(tzinfo=None)
+
+            if fecha_hora <= ahora:
+                self.add_error(
+                    "hora_atencion",
+                    "La fecha y hora de atención deben ser futuras.",
+                )
+
+        return datos
 
 
 class EstadoSolicitudForm(forms.ModelForm):
@@ -113,3 +133,106 @@ class RevisionSolicitudForm(forms.ModelForm):
             ),
             "observaciones": forms.Textarea(attrs={"rows": 4}),
         }
+
+class ArchivosSolicitudInput(forms.ClearableFileInput):
+    allow_multiple_selected = True
+
+
+class ArchivosSolicitudField(forms.FileField):
+    def clean(self, data, initial=None):
+        if not data:
+            return []
+
+        archivos = data if isinstance(data, (list, tuple)) else [data]
+
+        if len(archivos) > 5:
+            raise forms.ValidationError(
+                "Puedes adjuntar un máximo de 5 archivos."
+            )
+
+        resultado = []
+
+        for archivo in archivos:
+            archivo = super().clean(archivo, initial)
+
+            if archivo.size > 5 * 1024 * 1024:
+                raise forms.ValidationError(
+                    "Cada archivo debe pesar como máximo 5 MB."
+                )
+
+            extension = archivo.name.rsplit(".", 1)[-1].lower()
+
+            if extension not in ("jpg", "jpeg", "png", "pdf"):
+                raise forms.ValidationError(
+                    "Solo se permiten archivos JPG, PNG y PDF."
+                )
+
+            if extension in ("jpg", "jpeg", "png"):
+                archivo = forms.ImageField().clean(archivo)
+
+                formato_esperado = (
+                    "PNG" if extension == "png" else "JPEG"
+                )
+
+                if archivo.image.format != formato_esperado:
+                    raise forms.ValidationError(
+                        "El contenido de la imagen no coincide con su extensión."
+                    )
+
+            elif extension == "pdf":
+                if archivo.read(5) != b"%PDF-":
+                    raise forms.ValidationError(
+                        "El archivo no tiene un formato PDF válido."
+                    )
+
+            archivo.seek(0)
+            resultado.append(archivo)
+
+        return resultado
+
+
+class NuevaSolicitudForm(forms.ModelForm):
+    archivos = ArchivosSolicitudField(
+        required=False,
+        max_length=200,
+        label="Fotografías y documentos adjuntos",
+        widget=ArchivosSolicitudInput(
+            attrs={"accept": ".jpg,.jpeg,.png,.pdf", "multiple": True}
+        ),
+        help_text="Máximo 5 archivos de 5 MB cada uno.",
+    )
+
+
+    class Meta:
+        model = Solicitud
+        fields = [
+            "area",
+            "beneficiario",
+            "motivo",
+            "antecedentes",
+        ]
+
+        labels = {
+            "area": "Área de atención",
+            "beneficiario": "Nombre completo del beneficiario",
+            "motivo": "Motivo de la solicitud",
+            "antecedentes": "Antecedentes adicionales",
+        }
+
+        widgets = {
+            "motivo": forms.Textarea(attrs={"rows": 4}),
+            "antecedentes": forms.Textarea(attrs={"rows": 4}),
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+
+        self.fields["area"].queryset = (
+            self.fields["area"].queryset.filter(
+                estado_area=True
+            )
+        )
+
+        self.fields["area"].empty_label = (
+            "Seleccione un área de atención"
+        )
