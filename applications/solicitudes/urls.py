@@ -5,6 +5,7 @@ from django.contrib.auth.views import (
     PasswordResetCompleteView,
 )
 from django.urls import path
+from .views_disponibilidad import eliminar_disponibilidad, mi_disponibilidad
 from .views import (
     LoginPorRolView,
     RecuperarContrasenaConfirmView,
@@ -50,6 +51,12 @@ urlpatterns = [
         "atenciones/<int:atencion_id>/eliminar/",
         eliminar_atencion,
         name="eliminar_atencion",
+    ),
+    path("disponibilidad/", mi_disponibilidad, name="mi_disponibilidad"),
+    path(
+        "disponibilidad/<int:disponibilidad_id>/eliminar/",
+        eliminar_disponibilidad,
+        name="eliminar_disponibilidad",
     ),
     path("historial/", historial_atenciones, name="historial_atenciones"),
     path("ingresar/", LoginPorRolView.as_view(), name="ingresar"),
