@@ -5,38 +5,149 @@
 {% block banner %}
 <section class="banner-seccion">
     <div class="banner-contenido">
-        <h1>Crear cuenta</h1>
-        <p>Regístrate para solicitar apoyo a Fundación Sangre Verde.</p>
+        <h1>Crea tu cuenta</h1>
+        <p>Estamos aquí para apoyarte a ti y a tu familia.</p>
     </div>
 </section>
 {% endblock %}
 
 {% block content %}
 
+<style>
+    .registro-amigable {
+        font-size: 16px;
+        line-height: 1.6;
+    }
+
+    .registro-amigable .aviso-registro {
+        background: #edf4e9;
+        border-left: 5px solid #174d36;
+        border-radius: 8px;
+        padding: 18px;
+        margin-bottom: 25px;
+    }
+
+    .registro-amigable label {
+        font-size: 16px;
+        font-weight: 600;
+    }
+
+    .registro-amigable input,
+    .registro-amigable select {
+        font-size: 16px;
+        min-height: 48px;
+    }
+
+    .registro-amigable .helptext {
+        display: block;
+        font-size: 14px;
+        color: #46554b;
+        margin-top: 6px;
+        line-height: 1.5;
+    }
+
+    .registro-amigable input:focus,
+    .registro-amigable select:focus {
+        outline: 3px solid #397d54;
+        outline-offset: 2px;
+    }
+
+    .registro-amigable .acciones-formulario {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        margin-top: 25px;
+    }
+
+    .registro-amigable .acciones-formulario button,
+    .registro-amigable .acciones-formulario a {
+        font-size: 16px;
+        min-height: 48px;
+        padding: 12px;
+        text-align: center;
+        box-sizing: border-box;
+    }
+
+    .registro-amigable .aviso-error {
+        background: #fff0f0;
+        border: 1px solid #b83232;
+        color: #842020;
+        border-radius: 8px;
+        padding: 15px;
+        margin-bottom: 20px;
+    }
+
+    .registro-amigable .errorlist {
+        color: #842020;
+        font-size: 14px;
+    }
+</style>
+
 <div class="usuario-form-contenedor">
 
-    <section class="usuario-form-card">
+    <section class="usuario-form-card registro-amigable">
 
-        <p style="margin-bottom: 20px;">
-            Completa tus datos personales para solicitar una cuenta.
-            Tu cuenta deberá ser habilitada antes de iniciar sesión.
-        </p>
+        <div class="aviso-registro">
+            <strong>¿Es tu primera vez aquí?</strong>
+
+            <p>
+                Completa tus datos para crear una cuenta
+                y acceder a nuestros servicios de atención.
+            </p>
+
+            <p>
+                La Fundación revisará tus datos antes
+                de que puedas iniciar sesión.
+            </p>
+        </div>
+
+        {% if form.errors %}
+        <div class="aviso-error" role="alert">
+            <strong>Necesitamos que revises algunos datos.</strong>
+            <p>
+                Lee los mensajes que aparecen junto a los campos
+                y corrige la información para continuar.
+            </p>
+        </div>
+        {% endif %}
 
         <form method="post">
 
             {% csrf_token %}
 
-            {{ form.as_p }}
+        {{ form.non_field_errors }}
+
+        {% for field in form %}
+            <div style="margin-bottom: 20px;">
+
+                {{ field.label_tag }}
+
+                {{ field }}
+
+                {% if field.errors %}
+                    <div role="alert" style="background: #fff0f0; color: #842020; padding: 10px; border-radius: 6px; margin-top: 8px; font-size: 16px;">
+                        {{ field.errors }}
+                    </div>
+                {% endif %}
+
+                {% if field.help_text %}
+                    <div class="helptext" id="{{ field.auto_id }}_helptext">
+                        {{ field.help_text }}
+                    </div>
+                {% endif %}
+
+            </div>
+        {% endfor %}
 
             <div class="acciones-formulario">
 
                 <button type="submit" class="btn-guardar">
-                    Crear cuenta
+                    Crear mi cuenta
                 </button>
 
                 <a href="{% url 'solicitudes:ingresar' %}"
                    class="btn-secundario">
-                    Volver a iniciar sesión
+                    Ya tengo una cuenta
                 </a>
 
             </div>
