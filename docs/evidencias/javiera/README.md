@@ -53,22 +53,19 @@ La pestaña tiene dos partes:
 
 | N° | Actividad | Resultado esperado | Resultado | Evidencia |
 |---|---|---|---|---|
-| 1 | Abrir «Solicitudes asignadas» | Se ven solo las solicitudes por atender, sin el motivo de consulta | Aprobada | `01_asignadas_por_atender.png` |
-| 2 | Abrir una solicitud pendiente | Se ven resumen, contacto, motivo confidencial y el registro de la atención | Aprobada | `02_detalle_solicitud_pendiente.png` |
-| 3 | Registrar la atención (07/12 a las 10:00, orientación familiar) | Vuelve al detalle con la atención registrada y el estado «Atendida» | Aprobada | `03_atencion_registrada.png` |
-| 4 | Volver a «Solicitudes asignadas» | La solicitud atendida ya no aparece en la lista y se indica que está en «Atenciones realizadas» | Aprobada | `04_asignadas_despues_de_atender.png` |
-| 5 | Abrir «Atenciones realizadas» | Se ven las atenciones vigentes con fecha, hora, solicitud, persona y tipo | Aprobada | `05_atenciones_realizadas.png` |
-| 6 | Abrir «Ver atenciones anuladas» | Las atenciones anuladas aparecen aparte, sin acciones | Aprobada | `06_atenciones_anuladas.png` |
-| 7 | Editar una atención | Se ve el formulario con la persona atendida fija y un solo botón «Anular» | Aprobada | `07_editar_atencion.png` |
-| 8 | En «Mi disponibilidad», elegir el lunes 7 en el calendario | El resumen del día muestra cada hora con el paciente o «Libre» | Aprobada | `08_agenda_dia.png` |
-| 9 | Cambiar el resumen a «Semana» | Se ven los 7 días con su horario, las citas (hora y nombre) y los espacios libres | Aprobada | `09_agenda_semana.png` |
-| 10 | Agregar un horario que se cruza (lunes 12:00–14:00) | No se guarda y se muestra «Este horario se cruza con otro que ya registraste para: Lunes» | Aprobada | `10_validacion_horario_cruzado.png` |
-| 11 | Agregar el sábado de 10:00 a 12:00 | El horario aparece en «Tus horarios» y el sábado pasa a ser día de atención | Aprobada | `11_horario_agregado.png` |
-| 12 | Quitar el horario del sábado | Desaparece de «Tus horarios» (queda inactivo, no se borra) | Aprobada | `12_horario_quitado.png` |
-| 13 | Entrar por la dirección a una solicitud asignada a otro profesional | El sistema responde «no encontrada» (404) | Aprobada | `13_privacidad_solicitud_de_otro.png` |
-| 14 | Revisar «Mi disponibilidad» en celular | Todo queda en una columna y el calendario sigue viéndose como calendario | Aprobada | `14_celular_mi_disponibilidad.png` |
-| 15 | Revisar el detalle de una solicitud en celular | Los cuadros quedan uno debajo del otro y se pueden usar los botones | Aprobada | `15_celular_detalle.png` |
-| 16 | Pruebas automáticas (`python manage.py test applications.solicitudes`) | Todas pasan | 86 pruebas OK | — |
+| 1 | Abrir «Solicitudes asignadas» | Se ven solo las solicitudes por atender, sin el motivo de consulta | Aprobada | `01_lista_por_atender.png` |
+| 2 | Abrir una solicitud pendiente | Se ven resumen, contacto, motivo confidencial y el registro de la atención | Aprobada | `02_detalle_solicitud.png` |
+| 3 | Registrar la atención (07/12 a las 10:00, orientación familiar) | La atención queda registrada y el estado cambia a «Atendida» | Aprobada | `03_registro_de_atencion.png` |
+| 4 | Volver a «Solicitudes asignadas» | La solicitud atendida ya no aparece (quedan 4 por atender) y se indica que está en «Atenciones realizadas» | Aprobada | `04_lista_despues_de_atender.png` |
+| 5 | Abrir «Atenciones realizadas» y desplegar las anuladas | Se ven las atenciones vigentes con fecha, hora, solicitud, persona y tipo; las anuladas aparecen aparte, sin acciones | Aprobada | `05_atenciones_realizadas.png` |
+| 6 | Editar una atención | Se ve el formulario con la persona atendida fija y un solo botón «Anular» | Aprobada | `06_editar_atencion.png` |
+| 7 | En «Mi disponibilidad», elegir el lunes 7 en el calendario | El resumen del día muestra cada hora con el paciente o «Libre» | Aprobada | `07_agenda_dia.png` |
+| 8 | Cambiar el resumen a «Semana» | Se ven los 7 días con su horario, las citas (hora y nombre) y los espacios libres | Aprobada | `08_agenda_semana.png` |
+| 9 | Agregar un horario que se cruza (lunes 12:00–14:00) | No se guarda y se muestra «Este horario se cruza con otro que ya registraste para: Lunes» | Aprobada | `09_validacion_horario_cruzado.png` |
+| 10 | Agregar el sábado de 10:00 a 12:00 y luego quitarlo | El horario aparece en «Tus horarios» y, al quitarlo, desaparece (queda inactivo, no se borra) | Aprobada | `10_agregar_y_quitar_horario.png` |
+| 11 | Entrar por la dirección a una solicitud asignada a otro profesional | El sistema responde «no encontrada» (404) | Aprobada | `11_privacidad_solicitud_de_otro.png` |
+| 12 | Revisar «Mi disponibilidad» y el detalle en celular | Todo queda en una columna y se puede usar sin desplazamiento horizontal | Aprobada | `12_vista_celular.png` |
+| 13 | Pruebas automáticas (`python manage.py test applications.solicitudes`) | Todas pasan | 86 pruebas OK | — |
 
 ## Pruebas automáticas incluidas
 
