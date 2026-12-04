@@ -18,7 +18,7 @@ class AtencionForm(forms.ModelForm):
             "tipo_atencion": "Tipo de atencion",
         }
         widgets = {
-            "fecha_atencion": forms.DateInput(attrs={"type": "date"}),
+            "fecha_atencion": forms.DateInput(format="%Y-%m-%d", attrs={"type": "date"}),
             "hora_atencion": forms.TimeInput(attrs={"type": "time"}),
         }
 

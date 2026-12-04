@@ -22,7 +22,7 @@
         
         {% for doc in p.documentos.all %}
             <p style="margin-bottom: 1rem;">
-                <a href="{{ doc.archivo.url }}" target="_blank" class="btn-secundario" style="padding: 0.35rem 0.8rem; font-size: 0.85rem;">
+                                    <a href="{% url 'descargar_credencial' doc.pk %}" target="_blank" class="btn-secundario" style="padding: 0.35rem 0.8rem; font-size: 0.85rem;"></a>
                     Ver {{ doc.tipo }} adjunto
                 </a>
             </p>

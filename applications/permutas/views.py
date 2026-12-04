@@ -136,3 +136,33 @@ def detectar_y_notificar_coincidencias(nueva_permuta):
                     fail_silently=True,
                 )
 
+@staff_member_required
+def descargar_credencial(request, documento_id):
+    from django.http import FileResponse, Http404
+    from django.core.exceptions import PermissionDenied
+    from pathlib import Path
+
+    if not request.user.has_perm("permutas.view_documentopermuta"):
+        raise PermissionDenied
+
+    documento = get_object_or_404(
+        DocumentoPermuta,
+        pk=documento_id,
+    )
+
+    try:
+        archivo = documento.archivo.open("rb")
+    except (OSError, ValueError):
+        raise Http404("Documento no disponible.")
+
+    respuesta = FileResponse(
+        archivo,
+        as_attachment=True,
+        filename=Path(documento.archivo.name).name,
+        content_type="application/octet-stream",
+    )
+
+    respuesta["Cache-Control"] = "private, no-store"
+    respuesta["X-Content-Type-Options"] = "nosniff"
+
+    return respuesta

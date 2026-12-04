@@ -82,10 +82,19 @@
 
     <h2>Listado de mis solicitudes</h2>
 
-    <a href="{% url 'solicitudes:nueva_solicitud' %}"
-       class="btn-olivo">
-        + Nueva solicitud
-    </a>
+    <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+
+        <a href="{% url 'solicitudes:mis_notificaciones' %}"
+           class="btn-secundario">
+            Mis notificaciones
+        </a>
+
+        <a href="{% url 'solicitudes:nueva_solicitud' %}"
+           class="btn-olivo">
+            + Nueva solicitud
+        </a>
+
+    </div>
 
 </div>
 

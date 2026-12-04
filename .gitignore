@@ -6,3 +6,5 @@ db.sqlite3
 staticfiles/
 # Documentos privados de las solicitudes
 /documentos_privados/
+# Archivos subidos por usuarios
+/media/
