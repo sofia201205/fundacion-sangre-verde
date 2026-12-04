@@ -1,5 +1,5 @@
 import calendar
-from datetime import date
+from datetime import date, timedelta
 
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
@@ -14,6 +14,7 @@ MESES = [
     "Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio",
     "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre",
 ]
+DIAS_CORTOS = ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"]
 
 
 def _leer_mes(valor, hoy):
@@ -34,8 +35,63 @@ def _leer_dia(valor):
         return None
 
 
+def _nombre_dia(fecha):
+    return DisponibilidadProfesional.DiaSemana(fecha.weekday()).label
+
+
+def _texto_horario(bloques):
+    """'9:00 a 13:00 y 15:00 a 18:00' a partir de los horarios de un día."""
+    partes = [
+        f"{b.hora_inicio.strftime('%H:%M')} a {b.hora_fin.strftime('%H:%M')}"
+        for b in sorted(bloques, key=lambda b: b.hora_inicio)
+    ]
+    if len(partes) <= 1:
+        return "".join(partes)
+    return ", ".join(partes[:-1]) + " y " + partes[-1]
+
+
+def _resumen(fechas, profesional, disponibilidades):
+    """Para cada fecha: su horario, sus citas (con el paciente) y las horas libres."""
+    atenciones = (
+        Atencion.objects.filter(
+            profesional=profesional, activa=True, fecha_atencion__range=(fechas[0], fechas[-1])
+        )
+        .select_related("solicitud", "solicitud__area", "beneficiario")
+        .order_by("hora_atencion")
+    )
+    citas_por_fecha = {}
+    for atencion in atenciones:
+        citas_por_fecha.setdefault(atencion.fecha_atencion, []).append(atencion)
+
+    dias = []
+    for fecha in fechas:
+        bloques = [d for d in disponibilidades if d.dia_semana == fecha.weekday()]
+        horas = sorted({h for b in bloques for h in b.bloques()})
+        citas = citas_por_fecha.get(fecha, [])
+        ocupadas = {c.hora_atencion.replace(second=0, microsecond=0): c for c in citas}
+
+        filas = [{"hora": h, "atencion": ocupadas.get(h)} for h in horas]
+        # Citas registradas fuera del horario configurado también se muestran.
+        for hora, cita in ocupadas.items():
+            if hora not in horas:
+                filas.append({"hora": hora, "atencion": cita})
+        filas.sort(key=lambda f: f["hora"])
+
+        dias.append(
+            {
+                "fecha": fecha,
+                "nombre_dia": _nombre_dia(fecha),
+                "horario": _texto_horario(bloques),
+                "filas": filas,
+                "citas": citas,
+                "libres": sum(1 for h in horas if h not in ocupadas),
+            }
+        )
+    return dias
+
+
 def _armar_calendario(profesional, disponibilidades, anio, mes, hoy, dia_seleccionado):
-    """Arma las semanas del mes con los días que tienen atenciones y disponibilidad."""
+    """Arma las semanas del mes con los días que tienen citas y los días que se atiende."""
     semanas_fechas = calendar.Calendar(firstweekday=0).monthdatescalendar(anio, mes)
     primer_dia = semanas_fechas[0][0]
     ultimo_dia = semanas_fechas[-1][-1]
@@ -70,7 +126,7 @@ def _armar_calendario(profesional, disponibilidades, anio, mes, hoy, dia_selecci
 
 @login_required
 def mi_disponibilidad(request):
-    """Permite al profesional ver y agregar sus horarios de atención y revisar su calendario."""
+    """Agenda del profesional (calendario + resumen) y configuración de sus horarios."""
     profesional = _obtener_profesional(request)
 
     if request.method == "POST":
@@ -85,62 +141,60 @@ def mi_disponibilidad(request):
         DisponibilidadProfesional.objects.filter(profesional=profesional, activa=True)
     )
 
-    dias = []
-    for valor, nombre in DisponibilidadProfesional.DiaSemana.choices:
-        bloques = [d for d in disponibilidades if d.dia_semana == valor]
-        dias.append({"nombre": nombre, "bloques": bloques})
-
-    total_horas = sum(len(d.bloques()) for d in disponibilidades)
-
-    # ---- Calendario del mes ----
+    # ---- 1. Mi agenda: día elegido, calendario chico y resumen ----
     hoy = timezone.localdate()
-    dia_seleccionado = _leer_dia(request.GET.get("dia"))
-    if dia_seleccionado:
-        anio, mes = dia_seleccionado.year, dia_seleccionado.month
-    else:
+    dia_seleccionado = _leer_dia(request.GET.get("dia")) or hoy
+    if request.GET.get("mes") and not request.GET.get("dia"):
         anio, mes = _leer_mes(request.GET.get("mes"), hoy)
+    else:
+        anio, mes = dia_seleccionado.year, dia_seleccionado.month
+
+    vista = "semana" if request.GET.get("vista") == "semana" else "dia"
 
     semanas = _armar_calendario(profesional, disponibilidades, anio, mes, hoy, dia_seleccionado)
     mes_anterior = f"{anio - 1}-12" if mes == 1 else f"{anio}-{mes - 1:02d}"
     mes_siguiente = f"{anio + 1}-01" if mes == 12 else f"{anio}-{mes + 1:02d}"
 
-    detalle_dia = None
-    if dia_seleccionado:
-        horas_disponibles = []
-        for d in disponibilidades:
-            if d.dia_semana == dia_seleccionado.weekday():
-                horas_disponibles.extend(d.bloques())
-        atenciones_dia = list(
-            Atencion.objects.filter(
-                profesional=profesional, activa=True, fecha_atencion=dia_seleccionado
-            )
-            .select_related("solicitud", "beneficiario")
-            .order_by("hora_atencion")
+    if vista == "semana":
+        lunes = dia_seleccionado - timedelta(days=dia_seleccionado.weekday())
+        resumen = _resumen([lunes + timedelta(days=i) for i in range(7)], profesional, disponibilidades)
+        domingo = lunes + timedelta(days=6)
+        titulo_resumen = (
+            f"Semana del {lunes.day} de {MESES[lunes.month - 1].lower()} "
+            f"al {domingo.day} de {MESES[domingo.month - 1].lower()}"
         )
-        horas_ocupadas = {a.hora_atencion.replace(second=0, microsecond=0) for a in atenciones_dia}
-        detalle_dia = {
-            "fecha": dia_seleccionado,
-            "nombre_dia": DisponibilidadProfesional.DiaSemana(dia_seleccionado.weekday()).label,
-            "atenciones": atenciones_dia,
-            "horas": [
-                {"hora": h, "ocupada": h in horas_ocupadas} for h in sorted(horas_disponibles)
-            ],
-        }
+    else:
+        resumen = _resumen([dia_seleccionado], profesional, disponibilidades)
+        titulo_resumen = (
+            f"{_nombre_dia(dia_seleccionado)} {dia_seleccionado.day} de "
+            f"{MESES[dia_seleccionado.month - 1].lower()}"
+        )
+
+    total_citas = sum(len(d["citas"]) for d in resumen)
+    total_libres = sum(d["libres"] for d in resumen)
+
+    # ---- 2. Mis horarios de atención ----
+    horarios = sorted(disponibilidades, key=lambda d: (d.dia_semana, d.hora_inicio))
 
     return render(
         request,
         "solicitudes/mi_disponibilidad.html",
         {
             "form": form,
-            "dias": dias,
-            "total_horas": total_horas,
+            "horarios": horarios,
             "hay_disponibilidad": bool(disponibilidades),
+            "hoy": hoy,
+            "dia_seleccionado": dia_seleccionado,
+            "vista": vista,
             "semanas": semanas,
             "nombre_mes": f"{MESES[mes - 1]} {anio}",
             "mes_anterior": mes_anterior,
             "mes_siguiente": mes_siguiente,
-            "dias_semana_cortos": ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"],
-            "detalle_dia": detalle_dia,
+            "dias_semana_cortos": DIAS_CORTOS,
+            "resumen": resumen,
+            "titulo_resumen": titulo_resumen,
+            "total_citas": total_citas,
+            "total_libres": total_libres,
         },
     )
 

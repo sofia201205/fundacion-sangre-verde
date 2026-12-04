@@ -1,4 +1,4 @@
-from datetime import date, datetime, time
+from datetime import date, datetime, time, timedelta
 
 from django.contrib.auth.models import User
 from django.test import TestCase
@@ -126,20 +126,19 @@ class ListaPendientesAtendidasTests(NavegacionSolicitudesAtencionesTests):
         super().setUp()
         self.url_lista = reverse("solicitudes:solicitudes_asignadas")
 
-    def test_sin_atencion_aparece_en_pendientes_con_registrar(self):
+    def test_sin_atencion_aparece_en_pendientes_y_lleva_a_atender(self):
         resp = self.client.get(self.url_lista)
         self.assertEqual(len(resp.context["pendientes"]), 1)
         self.assertEqual(len(resp.context["atendidas"]), 0)
-        self.assertContains(
-            resp, reverse("solicitudes:registrar_atencion", args=[self.solicitud.id_solicitud])
-        )
+        self.assertContains(resp, "Abrir y atender")
+        self.assertContains(resp, self.url_detalle)
 
-    def test_con_atencion_aparece_en_atendidas_solo_con_ver_detalle(self):
+    def test_con_atencion_sale_de_pendientes(self):
         atencion = self._crear_atencion()
         resp = self.client.get(self.url_lista)
         self.assertEqual(len(resp.context["pendientes"]), 0)
         self.assertEqual(len(resp.context["atendidas"]), 1)
-        self.assertContains(resp, self.url_detalle)
+        self.assertNotContains(resp, self.url_detalle)
         self.assertNotContains(
             resp, reverse("solicitudes:editar_atencion", args=[atencion.id_atencion])
         )
@@ -179,3 +178,51 @@ class HistorialAtencionesTests(NavegacionSolicitudesAtencionesTests):
         atencion = self._crear_atencion()
         resp = self.client.get(reverse("solicitudes:editar_atencion", args=[atencion.id_atencion]))
         self.assertContains(resp, ">Anular atención</button>", count=1)
+
+
+class RegistroRapidoTests(NavegacionSolicitudesAtencionesTests):
+    """Desde el detalle se marca la atención eligiendo solo hora y tipo (RF15)."""
+
+    def test_detalle_pendiente_muestra_el_registro_rapido(self):
+        resp = self.client.get(self.url_detalle)
+        self.assertContains(resp, "Marcar como atendida")
+        self.assertContains(resp, f'name="beneficiario" value="{self.beneficiario.pk}"')
+
+    def test_marcar_como_atendida_guarda_los_cuatro_datos_y_vuelve_al_detalle(self):
+        hoy = timezone.localdate() + timedelta(days=1)  # las atenciones deben ser futuras reverse("solicitudes:registrar_atencion", args=[self.solicitud.id_solicitud])
+        url = reverse("solicitudes:registrar_atencion", args=[self.solicitud.id_solicitud])
+        resp = self.client.post(url, {
+            "fecha_atencion": hoy.isoformat(),
+            "hora_atencion": "10:00",
+            "beneficiario": self.beneficiario.pk,
+            "tipo_atencion": "Entrevista inicial",
+        })
+        if resp.status_code == 200:  # si el formulario no fue válido, mostrar por qué
+            self.fail(f"El formulario fue rechazado: {resp.context['form'].errors.as_text()}")
+        self.assertRedirects(resp, self.url_detalle)
+        atencion = Atencion.objects.get(solicitud=self.solicitud, activa=True)
+        self.assertEqual(atencion.fecha_atencion, hoy)
+        self.assertEqual(atencion.hora_atencion, time(10, 0))
+        self.assertEqual(atencion.beneficiario, self.beneficiario)
+        self.assertEqual(atencion.tipo_atencion, "Entrevista inicial")
+
+    def test_sin_hora_no_se_registra(self):
+        url = reverse("solicitudes:registrar_atencion", args=[self.solicitud.id_solicitud])
+        self.client.post(url, {
+            "fecha_atencion": timezone.localdate().isoformat(),
+            "beneficiario": self.beneficiario.pk,
+            "tipo_atencion": "Entrevista inicial",
+        })
+        self.assertFalse(Atencion.objects.filter(solicitud=self.solicitud).exists())
+
+
+class AtendidasUnaSolaVezTests(NavegacionSolicitudesAtencionesTests):
+    """Una solicitud atendida no se repite en la lista: queda en Atenciones realizadas."""
+
+    def test_atendida_sale_de_la_lista_y_queda_en_el_historial(self):
+        self._crear_atencion()
+        resp = self.client.get(reverse("solicitudes:solicitudes_asignadas"))
+        self.assertNotContains(resp, self.url_detalle)
+        self.assertContains(resp, "solicitud ya atendida")
+        resp = self.client.get(reverse("solicitudes:historial_atenciones"))
+        self.assertContains(resp, f'href="{self.url_detalle}"', count=1)

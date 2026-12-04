@@ -173,6 +173,24 @@ def detalle_solicitud(request, solicitud_id):
     atencion_activa = Atencion.objects.filter(solicitud=solicitud, activa=True).first()
     asignacion_vigente = asignacion.estado_asignacion.lower() == "asignada"
 
+    # Registro rápido: fecha de hoy y horas libres de hoy según la disponibilidad del profesional.
+    from django.utils import timezone
+
+    from .models import DisponibilidadProfesional
+
+    hoy = timezone.localdate()
+    horas_sugeridas = []
+    for disponibilidad in DisponibilidadProfesional.objects.filter(
+        profesional=usuario_actual, activa=True, dia_semana=hoy.weekday()
+    ):
+        horas_sugeridas.extend(disponibilidad.bloques())
+    ocupadas = set(
+        Atencion.objects.filter(
+            profesional=usuario_actual, activa=True, fecha_atencion=hoy
+        ).values_list("hora_atencion", flat=True)
+    )
+    horas_sugeridas = [h for h in sorted(horas_sugeridas) if h not in ocupadas]
+
     return render(
         request,
         "solicitudes/detalle_solicitud.html",
@@ -180,6 +198,18 @@ def detalle_solicitud(request, solicitud_id):
             "solicitud": solicitud,
             "atenciones": atenciones,
             "atencion_activa": atencion_activa,
+            "hoy": hoy,
+            "horas_sugeridas": horas_sugeridas,
+            "tipo_sugerido": "Sesión de seguimiento" if atenciones else "Entrevista inicial",
+            "tipos_atencion": [
+                "Entrevista inicial",
+                "Sesión de seguimiento",
+                "Orientación familiar",
+                "Visita domiciliaria",
+                "Atención telefónica",
+                "Asesoría legal",
+                "Cierre del caso",
+            ],
             "puede_registrar": asignacion_vigente and atencion_activa is None,
             "puede_editar": (
                 asignacion_vigente
@@ -232,7 +262,7 @@ def registrar_atencion(request, solicitud_id):
                         "solicitudes:editar_atencion", atencion_id=existente.id_atencion
                     )
                 raise
-            return redirect("solicitudes:solicitudes_asignadas")
+            return redirect("solicitudes:detalle_solicitud", solicitud_id=solicitud.id_solicitud)
     else:
         form = AtencionForm(solicitud=solicitud)
 

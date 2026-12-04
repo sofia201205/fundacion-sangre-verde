@@ -11,6 +11,9 @@
     .pf .pf-anuladas .pf-det-ayuda { margin: 10px 0 6px; color: var(--texto-suave); font-size: 0.88rem; }
     .pf .pf-anuladas ul { margin: 0; padding-left: 18px; color: var(--texto-suave); font-size: 0.92rem; line-height: 1.8; }
     @media (max-width: 720px) { .pf .pf-hist-acc { text-align: left; width: auto; } }
+    .pf .pf-resumen { align-items: center; }
+    .pf .pf-como { margin: 0; max-width: 620px; font-size: 0.92rem; color: var(--texto-suave); line-height: 1.5; }
+    .pf .pf-como strong { color: var(--verde-principal); }
 </style>
 {% endblock %}
 
@@ -32,6 +35,7 @@
             <span class="pf-stat-numero">{{ activas|length }}</span>
             <span class="pf-stat-etiqueta">Atenciones registradas</span>
         </div>
+        <p class="pf-como"><strong>Aquí quedan las solicitudes que ya atendiste.</strong> Si te equivocaste en la fecha, la hora o el tipo, usa «Editar».</p>
     </div>
 
     <section class="pf-card" aria-label="Atenciones realizadas">
