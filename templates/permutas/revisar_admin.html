@@ -20,13 +20,14 @@
         <p style="margin-bottom: 0.3rem;"><strong>Solicitante:</strong> {{ p.solicitante.get_full_name }} ({{ p.solicitante.email }})</p>
         <p style="margin-bottom: 0.5rem;"><strong>Ruta solicitada:</strong> {{ p.ciudad_origen }} → {{ p.ciudad_destino }} | <strong>Grado:</strong> {{ p.grado }}</p>
         
-        {% if p.documento %}
+        {% for doc in p.documentos.all %}
             <p style="margin-bottom: 1rem;">
-                <a href="{{ p.documento.archivo.url }}" target="_blank" class="btn-secundario" style="padding: 0.35rem 0.8rem; font-size: 0.85rem;">
-                    Ver Credencial TICAR adjunta
+                <a href="{{ doc.archivo.url }}" target="_blank" class="btn-secundario" style="padding: 0.35rem 0.8rem; font-size: 0.85rem;">
+                    Ver {{ doc.tipo }} adjunto
                 </a>
             </p>
-        {% endif %}
+        {% endfor %}
+
 
         <div style="display: flex; flex-wrap: wrap; gap: 0.8rem; align-items: center;">
             <form method="POST" style="display: inline;">
