@@ -2,7 +2,17 @@
 
 {% block title %}Atenciones realizadas | Fundación Sangre Verde{% endblock %}
 
-{% block extra_css %}{% include "solicitudes/_estilos_profesional.html" %}{% endblock %}
+{% block extra_css %}{% include "solicitudes/_estilos_profesional.html" %}
+<style>
+    .pf .pf-hist td { vertical-align: middle; }
+    .pf .pf-hist th:last-child, .pf .pf-hist-acc { text-align: right; width: 1%; white-space: nowrap; }
+    .pf .pf-anuladas { margin-top: 18px; background: #fff; border: 1px solid var(--borde); border-radius: 14px; padding: 14px 20px; }
+    .pf .pf-anuladas summary { cursor: pointer; font-weight: 700; color: var(--verde-principal); }
+    .pf .pf-anuladas .pf-det-ayuda { margin: 10px 0 6px; color: var(--texto-suave); font-size: 0.88rem; }
+    .pf .pf-anuladas ul { margin: 0; padding-left: 18px; color: var(--texto-suave); font-size: 0.92rem; line-height: 1.8; }
+    @media (max-width: 720px) { .pf .pf-hist-acc { text-align: left; width: auto; } }
+</style>
+{% endblock %}
 
 {% block banner %}
 <section class="banner-seccion">
@@ -19,49 +29,35 @@
 
     <div class="pf-resumen">
         <div class="pf-stat">
-            <span class="pf-stat-numero">{{ atenciones|length }}</span>
+            <span class="pf-stat-numero">{{ activas|length }}</span>
             <span class="pf-stat-etiqueta">Atenciones registradas</span>
         </div>
     </div>
 
-    <section class="pf-card" aria-label="Listado de atenciones realizadas">
-        {% if atenciones %}
+    <section class="pf-card" aria-label="Atenciones realizadas">
+        {% if activas %}
         <div class="pf-tabla">
-            <table>
+            <table class="pf-hist">
                 <thead>
                     <tr>
-                        <th>N° solicitud</th>
-                        <th>Fecha</th>
-                        <th>Hora</th>
+                        <th>Fecha y hora</th>
+                        <th>Solicitud</th>
                         <th>Persona atendida</th>
                         <th>Tipo de atención</th>
-                        <th>Estado</th>
                         <th><span class="pf-sr">Acciones</span></th>
                     </tr>
                 </thead>
                 <tbody>
-                    {% for atencion in atenciones %}
+                    {% for atencion in activas %}
                     <tr>
-                        <td data-label="N° solicitud"><span class="pf-id">#{{ atencion.solicitud.id_solicitud }}</span></td>
-                        <td class="pf-fecha" data-label="Fecha">{{ atencion.fecha_atencion|date:"d/m/Y" }}</td>
-                        <td class="pf-fecha" data-label="Hora">{{ atencion.hora_atencion|time:"H:i" }}</td>
+                        <td data-label="Fecha y hora"><strong>{{ atencion.fecha_atencion|date:"d/m/Y" }}</strong> · {{ atencion.hora_atencion|time:"H:i" }}</td>
+                        <td data-label="Solicitud">{% if atencion.puede_ver_detalle %}<a class="pf-id pf-link" href="{% url 'solicitudes:detalle_solicitud' atencion.solicitud.id_solicitud %}" title="Ver la solicitud">#{{ atencion.solicitud.id_solicitud }}</a>{% else %}<span class="pf-id">#{{ atencion.solicitud.id_solicitud }}</span>{% endif %}</td>
                         <td data-label="Persona atendida">{{ atencion.beneficiario.nombres }} {{ atencion.beneficiario.apellidos }}</td>
                         <td data-label="Tipo de atención">{{ atencion.tipo_atencion }}</td>
-                        <td data-label="Estado">
-                            {% if atencion.activa %}
-                            <span class="pf-badge pf-badge-verde">Activa</span>
-                            {% else %}
-                            <span class="pf-badge pf-badge-gris">Anulada</span>
+                        <td data-label="Acciones" class="pf-hist-acc">
+                            {% if atencion.puede_editar %}
+                            <a class="pf-btn pf-btn-sm pf-btn-secundario" href="{% url 'solicitudes:editar_atencion' atencion.id_atencion %}"><span class="pf-icono" aria-hidden="true">✎</span> Editar</a>
                             {% endif %}
-                        </td>
-                        <td data-label="Acciones">
-                            <div class="pf-acciones">
-                                {% if atencion.puede_editar %}
-                                <a class="pf-btn pf-btn-sm pf-btn-secundario" href="{% url 'solicitudes:editar_atencion' atencion.id_atencion %}"><span class="pf-icono" aria-hidden="true">✎</span> Editar</a>
-                                {% else %}
-                                <span class="pf-suave">Solo lectura</span>
-                                {% endif %}
-                            </div>
                         </td>
                     </tr>
                     {% endfor %}
@@ -75,5 +71,17 @@
         </div>
         {% endif %}
     </section>
+
+    {% if anuladas %}
+    <details class="pf-anuladas">
+        <summary>Ver atenciones anuladas ({{ anuladas|length }})</summary>
+        <p class="pf-det-ayuda">Son registros que se anularon por error. No se borran para mantener el historial.</p>
+        <ul>
+            {% for atencion in anuladas %}
+            <li><strong>{{ atencion.fecha_atencion|date:"d/m/Y" }} · {{ atencion.hora_atencion|time:"H:i" }}</strong> — Solicitud #{{ atencion.solicitud.id_solicitud }} · {{ atencion.beneficiario.nombres }} {{ atencion.beneficiario.apellidos }} · {{ atencion.tipo_atencion }}</li>
+            {% endfor %}
+        </ul>
+    </details>
+    {% endif %}
 </div>
 {% endblock %}

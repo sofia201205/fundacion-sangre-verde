@@ -2,13 +2,41 @@
 
 {% block title %}Solicitud #{{ solicitud.id_solicitud }} | Fundación Sangre Verde{% endblock %}
 
-{% block extra_css %}{% include "solicitudes/_estilos_profesional.html" %}{% endblock %}
+{% block extra_css %}{% include "solicitudes/_estilos_profesional.html" %}
+<style>
+    .pf .pf-det-grid { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 20px; align-items: stretch; }
+    .pf .pf-det-motivo .pf-card-cuerpo { min-height: 240px; }
+    .pf .pf-motivo-grande { font-size: 1.12rem; line-height: 1.6; color: var(--texto, #2b2b2b); font-weight: 500; }
+    .pf .pf-det-grid > .pf-card { margin: 0; display: flex; flex-direction: column; }
+    .pf .pf-det-grid > .pf-card > .pf-card-cuerpo { flex: 1; }
+    .pf .pf-det-texto { margin: 0; line-height: 1.6; white-space: pre-line; }
+    .pf .pf-det-sub { margin: 18px 0 6px; font-size: 0.75rem; font-weight: 800; letter-spacing: 0.5px; text-transform: uppercase; color: var(--verde-oliva); }
+    .pf .pf-det-sub:first-child { margin-top: 0; }
+    .pf .pf-confidencial { display: inline-flex; align-items: center; gap: 6px; font-size: 0.8rem; font-weight: 700; color: var(--texto-suave); }
+    .pf .pf-contacto { list-style: none; margin: 0; padding: 0; }
+    .pf .pf-contacto li { display: flex; flex-direction: column; padding: 10px 0; border-bottom: 1px solid var(--borde); }
+    .pf .pf-contacto li:first-child { padding-top: 0; }
+    .pf .pf-contacto li:last-child { border-bottom: none; padding-bottom: 0; }
+    .pf .pf-contacto span { font-size: 0.75rem; font-weight: 800; letter-spacing: 0.5px; text-transform: uppercase; color: var(--verde-oliva); }
+    .pf .pf-contacto strong, .pf .pf-contacto a { font-size: 0.97rem; margin-top: 2px; }
+    .pf .pf-lista-atenciones { list-style: none; margin: 0; padding: 0; }
+    .pf .pf-lista-atenciones li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 10px; padding: 10px 0; border-bottom: 1px solid var(--borde); }
+    .pf .pf-lista-atenciones li:first-child { padding-top: 0; }
+    .pf .pf-lista-atenciones li:last-child { border-bottom: none; padding-bottom: 0; }
+    .pf .pf-lista-atenciones small { display: block; color: var(--texto-suave); }
+    .pf .pf-card-pie .pf-btn-ancho { flex: 1; }
+    .pf .pf-det-volver { margin-top: 22px; }
+    .pf .pf-det-ayuda { margin: 0; color: var(--texto-suave); font-size: 0.92rem; line-height: 1.5; white-space: normal; }
+    .pf .pf-contacto a { overflow-wrap: anywhere; }
+    @media (max-width: 900px) { .pf .pf-det-grid { grid-template-columns: minmax(0, 1fr); } .pf .pf-det-motivo .pf-card-cuerpo { min-height: 0; } .pf .pf-motivo-grande { font-size: 1.05rem; } }
+</style>
+{% endblock %}
 
 {% block banner %}
 <section class="banner-seccion">
     <div class="banner-contenido">
         <h1>Solicitud #{{ solicitud.id_solicitud }}</h1>
-        <p>Datos de la solicitud y contacto del solicitante para coordinar la atención.</p>
+        <p>Revisa el caso, contacta al solicitante y registra la atención.</p>
     </div>
 </section>
 {% endblock %}
@@ -22,56 +50,101 @@
         <li aria-current="page">Solicitud #{{ solicitud.id_solicitud }}</li>
     </ol>
 
-    <section class="pf-card">
-        <div class="pf-card-cabecera">
-            <h2>Resumen de la solicitud</h2>
-            {% include "solicitudes/_badge_estado.html" with estado_texto=solicitud.estado_actual %}
-        </div>
-        <div class="pf-card-cuerpo">
-            <div class="pf-datos">
-                <div class="pf-dato">
-                    <span class="pf-dato-label">Área</span>
-                    <span class="pf-dato-valor">{{ solicitud.area.nombre_area }}</span>
+    <div class="pf-det-grid">
+            {# RF11: identificador, área, fecha de recepción, beneficiario y estado #}
+            <section class="pf-card" aria-labelledby="titulo-resumen">
+                <div class="pf-card-cabecera">
+                    <h2 id="titulo-resumen">Resumen de la solicitud</h2>
+                    {% include "solicitudes/_badge_estado.html" with estado_texto=solicitud.estado_actual %}
                 </div>
-                <div class="pf-dato">
-                    <span class="pf-dato-label">Beneficiario</span>
-                    <span class="pf-dato-valor">{{ solicitud.beneficiario.nombres }} {{ solicitud.beneficiario.apellidos }}</span>
+                <div class="pf-card-cuerpo">
+                    <div class="pf-datos">
+                        <div class="pf-dato">
+                            <span class="pf-dato-label">Área</span>
+                            <span class="pf-dato-valor">{{ solicitud.area.nombre_area }}</span>
+                        </div>
+                        <div class="pf-dato">
+                            <span class="pf-dato-label">Fecha de recepción</span>
+                            <span class="pf-dato-valor">{{ solicitud.fecha_hora_recepcion|date:"d/m/Y H:i" }}</span>
+                        </div>
+                        <div class="pf-dato">
+                            <span class="pf-dato-label">Beneficiario</span>
+                            <span class="pf-dato-valor">{{ solicitud.beneficiario.nombres }} {{ solicitud.beneficiario.apellidos }}</span>
+                        </div>
+                        <div class="pf-dato">
+                            <span class="pf-dato-label">Tipo de beneficiario</span>
+                            <span class="pf-dato-valor">{{ solicitud.beneficiario.tipo_beneficiario }}{% if solicitud.beneficiario.vinculo_funcionario %} · {{ solicitud.beneficiario.vinculo_funcionario }}{% endif %}</span>
+                        </div>
+                    </div>
                 </div>
-                <div class="pf-dato">
-                    <span class="pf-dato-label">Fecha de recepción</span>
-                    <span class="pf-dato-valor">{{ solicitud.fecha_hora_recepcion|date:"d/m/Y H:i" }}</span>
-                </div>
-                <div class="pf-dato pf-dato-ancho">
-                    <span class="pf-dato-label">Motivo de consulta</span>
-                    <span class="pf-dato-valor">{{ solicitud.motivo_consulta }}</span>
-                </div>
-            </div>
-        </div>
-    </section>
+            </section>
 
-    <section class="pf-card">
-        <div class="pf-card-cabecera">
-            <h2>Datos de contacto del solicitante</h2>
-        </div>
-        <div class="pf-card-cuerpo">
-            <div class="pf-datos">
-                <div class="pf-dato">
-                    <span class="pf-dato-label">Nombre</span>
-                    <span class="pf-dato-valor">{{ solicitud.solicitante.nombres }} {{ solicitud.solicitante.apellidos }}</span>
+            {# RF12: datos de contacto del solicitante #}
+            <section class="pf-card" aria-labelledby="titulo-contacto">
+                <div class="pf-card-cabecera">
+                    <h2 id="titulo-contacto">Contacto del solicitante</h2>
                 </div>
-                <div class="pf-dato">
-                    <span class="pf-dato-label">Correo</span>
-                    <span class="pf-dato-valor"><a class="pf-link" href="mailto:{{ solicitud.solicitante.correo }}">{{ solicitud.solicitante.correo }}</a></span>
+                <div class="pf-card-cuerpo">
+                    <ul class="pf-contacto">
+                        <li><span>Nombre</span><strong>{{ solicitud.solicitante.nombres }} {{ solicitud.solicitante.apellidos }}</strong></li>
+                        <li><span>Correo</span><a class="pf-link" href="mailto:{{ solicitud.solicitante.correo }}">{{ solicitud.solicitante.correo }}</a></li>
+                        <li><span>Teléfono</span><a class="pf-link" href="tel:{{ solicitud.solicitante.telefono|cut:' ' }}">{{ solicitud.solicitante.telefono }}</a></li>
+                        {% if solicitud.solicitante.ciudad_residencia %}
+                        <li><span>Ciudad</span><strong>{{ solicitud.solicitante.ciudad_residencia }}</strong></li>
+                        {% endif %}
+                    </ul>
                 </div>
-                <div class="pf-dato">
-                    <span class="pf-dato-label">Teléfono</span>
-                    <span class="pf-dato-valor"><a class="pf-link" href="tel:{{ solicitud.solicitante.telefono|cut:' ' }}">{{ solicitud.solicitante.telefono }}</a></span>
+                <div class="pf-card-pie">
+                    <a class="pf-btn pf-btn-sm pf-btn-secundario pf-btn-ancho" href="mailto:{{ solicitud.solicitante.correo }}?subject=Solicitud%20%23{{ solicitud.id_solicitud }}%20-%20Fundaci%C3%B3n%20Sangre%20Verde">✉ Enviar correo</a>
+                    <a class="pf-btn pf-btn-sm pf-btn-secundario pf-btn-ancho" href="tel:{{ solicitud.solicitante.telefono|cut:' ' }}">☎ Llamar</a>
                 </div>
-            </div>
-        </div>
-        <div class="pf-card-pie">
-            <a class="pf-btn pf-btn-secundario" href="{% url 'solicitudes:solicitudes_asignadas' %}">Volver a solicitudes asignadas</a>
-        </div>
-    </section>
+            </section>
+
+            {# RF05: motivo de consulta y antecedentes #}
+            <section class="pf-card pf-det-motivo" aria-labelledby="titulo-motivo">
+                <div class="pf-card-cabecera">
+                    <h2 id="titulo-motivo">Motivo de la consulta</h2>
+                    <span class="pf-confidencial"><span aria-hidden="true">🔒</span> Información confidencial</span>
+                </div>
+                <div class="pf-card-cuerpo">
+                    <p class="pf-det-sub">Motivo</p>
+                    <p class="pf-det-texto pf-motivo-grande">{{ solicitud.motivo_consulta }}</p>
+                    <p class="pf-det-sub">Antecedentes</p>
+                    <p class="pf-det-texto">{{ solicitud.antecedentes|default:"El solicitante no agregó antecedentes." }}</p>
+                </div>
+            </section>
+
+            {# RF15: registrar la atención realizada (la edición se hace en Atenciones realizadas, RF16) #}
+            <section class="pf-card" aria-labelledby="titulo-atencion">
+                <div class="pf-card-cabecera">
+                    <h2 id="titulo-atencion">Registro de la atención</h2>
+                    {% if atencion_activa %}
+                    <span class="pf-badge pf-badge-verde">Atendida</span>
+                    {% else %}
+                    <span class="pf-badge pf-badge-amarillo">Pendiente</span>
+                    {% endif %}
+                </div>
+                <div class="pf-card-cuerpo">
+                    {% if atencion_activa %}
+                    <p class="pf-det-sub">Atención registrada</p>
+                    <p class="pf-det-texto"><strong>{{ atencion_activa.fecha_atencion|date:"d/m/Y" }} a las {{ atencion_activa.hora_atencion|time:"H:i" }}</strong><br>{{ atencion_activa.tipo_atencion }}</p>
+                    <p class="pf-det-ayuda" style="margin-top:12px">Si necesitas editarla, hazlo desde «Atenciones realizadas».</p>
+                    {% else %}
+                    <p class="pf-det-ayuda">Después de atender a {{ solicitud.beneficiario.nombres }}, deja constancia de la fecha, la hora y el tipo de atención. Así queda en tu historial.</p>
+                    {% endif %}
+                </div>
+                <div class="pf-card-pie">
+                    {% if puede_registrar %}
+                    <a class="pf-btn pf-btn-primario pf-btn-ancho" href="{% url 'solicitudes:registrar_atencion' solicitud.id_solicitud %}"><span class="pf-icono" aria-hidden="true">+</span> Registrar atención realizada</a>
+                    {% elif atencion_activa %}
+                    <a class="pf-btn pf-btn-secundario pf-btn-ancho" href="{% url 'solicitudes:historial_atenciones' %}">Ver en atenciones realizadas</a>
+                    {% endif %}
+                </div>
+            </section>
+    </div>
+
+    <div class="pf-det-volver">
+        <a class="pf-btn pf-btn-secundario" href="{% url 'solicitudes:solicitudes_asignadas' %}">← Volver a solicitudes asignadas</a>
+    </div>
 </div>
 {% endblock %}

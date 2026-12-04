@@ -140,11 +140,14 @@ def solicitudes_asignadas(request):
         )
         .order_by("-solicitud__fecha_hora_recepcion", "-fecha_asignacion")
     )
+    asignaciones = list(asignaciones)
+    pendientes = [a for a in asignaciones if not a.solicitud.atenciones_activas]
+    atendidas = [a for a in asignaciones if a.solicitud.atenciones_activas]
 
     return render(
         request,
         "solicitudes/solicitudes_asignadas.html",
-        {"asignaciones": asignaciones},
+        {"asignaciones": asignaciones, "pendientes": pendientes, "atendidas": atendidas},
     )
 
 
@@ -162,10 +165,28 @@ def detalle_solicitud(request, solicitud_id):
         profesional=usuario_actual,
     )
 
+    solicitud = asignacion.solicitud
+    atenciones = list(
+        Atencion.objects.filter(solicitud=solicitud, profesional=usuario_actual)
+        .order_by("-fecha_atencion", "-hora_atencion", "-id_atencion")
+    )
+    atencion_activa = Atencion.objects.filter(solicitud=solicitud, activa=True).first()
+    asignacion_vigente = asignacion.estado_asignacion.lower() == "asignada"
+
     return render(
         request,
         "solicitudes/detalle_solicitud.html",
-        {"solicitud": asignacion.solicitud},
+        {
+            "solicitud": solicitud,
+            "atenciones": atenciones,
+            "atencion_activa": atencion_activa,
+            "puede_registrar": asignacion_vigente and atencion_activa is None,
+            "puede_editar": (
+                asignacion_vigente
+                and atencion_activa is not None
+                and atencion_activa.profesional_id == usuario_actual.pk
+            ),
+        },
     )
 
 
@@ -300,13 +321,24 @@ def historial_atenciones(request):
             estado_asignacion__iexact="Asignada",
         ).values_list("solicitud_id", flat=True)
     )
+    solicitudes_con_detalle = set(
+        AsignacionProfesional.objects.filter(
+            profesional=usuario_actual,
+            solicitud_id__in=[a.solicitud_id for a in atenciones],
+        ).values_list("solicitud_id", flat=True)
+    )
     for a in atenciones:
         a.puede_editar = a.activa and a.solicitud_id in asignaciones_vigentes
+        a.puede_ver_detalle = a.solicitud_id in solicitudes_con_detalle
 
     return render(
         request,
         "solicitudes/historial_atenciones.html",
-        {"atenciones": atenciones},
+        {
+            "atenciones": atenciones,
+            "activas": [a for a in atenciones if a.activa],
+            "anuladas": [a for a in atenciones if not a.activa],
+        },
     )
 
 
