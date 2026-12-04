@@ -1,0 +1,91 @@
+<a href="{% url 'core:inicio' %}">Inicio</a>
+
+{% if not user.is_authenticated %}
+
+    <a href="{% url 'usuarios:registrar_cuenta' %}">
+        Solicitar atención
+    </a>
+
+    <a href="{% url 'presentar_postulacion' %}">
+        Ser voluntario
+    </a>
+
+    <a href="{% url 'core:haz_tu_aporte' %}">
+        Donaciones
+    </a>
+
+    <a href="{% url 'core:contenidos_publicos' %}">
+        Noticias
+    </a>
+
+{% elif rol_navegacion == "solicitante" %}
+
+    <a href="{% url 'solicitudes:nueva_solicitud' %}">
+        Solicitar atención
+    </a>
+
+    <a href="{% url 'solicitudes:mis_solicitudes' %}">
+        Mis solicitudes
+    </a>
+
+    <a href="{% url 'solicitudes:mis_notificaciones' %}">
+        Mis notificaciones
+    </a>
+
+    <a href="{% url 'lista_permutas' %}">
+        Permutas
+    </a>
+
+{% elif rol_navegacion == "coordinador" %}
+
+    <a href="{% url 'solicitudes:coordinador_lista' %}">
+        Solicitudes de mi área
+    </a>
+
+    <a href="{% url 'solicitudes:para_asignar' %}">
+        Solicitudes para asignar
+    </a>
+
+{% elif rol_navegacion == "profesional" %}
+
+    <a href="{% url 'solicitudes:solicitudes_asignadas' %}">
+        Solicitudes asignadas
+    </a>
+
+    <a href="{% url 'solicitudes:historial_atenciones' %}">
+        Historial de atenciones
+    </a>
+
+{% elif rol_navegacion == "administrador" %}
+
+    <a href="{% url 'usuarios:lista_usuarios' %}">
+        Usuarios
+    </a>
+
+    <a href="{% url 'solicitudes:coordinador_lista' %}">
+        Solicitudes
+    </a>
+
+    <a href="{% url 'presentar_postulacion' %}">
+        Voluntariado
+    </a>
+
+    <a href="{% url 'registrar_aportante_mensual' %}">
+        Donaciones
+    </a>
+
+    <a href="{% url 'lista_permutas' %}">
+        Permutas
+    </a>
+
+    {% if user.is_staff %}
+        <a href="{% url 'revisar_permutas_admin' %}">
+            Revisar permutas
+        </a>
+    {% endif %}
+
+    <a href="{% url 'core:contenidos_publicos' %}">
+        Contenidos
+    </a>
+
+{% endif %}
