@@ -451,8 +451,22 @@ class RegistrarRevisionView(SolicitudDetalleView):
                     },
                 )
 
-                solicitud.estado = formulario.cleaned_data["resultado"]
-                solicitud.save(update_fields=["estado"])
+                nuevo_estado = formulario.cleaned_data["resultado"]
+
+                if solicitud.estado != nuevo_estado:
+                    solicitud.estado = nuevo_estado
+                    solicitud.save(update_fields=["estado"])
+
+                    NotificacionSolicitud.objects.create(
+                        solicitud=solicitud,
+                        destinatario=solicitud.solicitante,
+                        estado=nuevo_estado,
+                        mensaje=(
+                            f"Tu solicitud #{solicitud.pk} "
+                            f"cambió de estado a "
+                            f"{solicitud.get_estado_display()}."
+                        ),
+                    )
 
             return redirect(
                 "solicitudes:solicitud_detalle",
@@ -665,8 +679,28 @@ class ActualizarEstadoView(SolicitudDetalleView):
         formulario = self.obtener_formulario(request.POST)
 
         if formulario.is_valid():
-            solicitud = formulario.save(commit=False)
-            solicitud.save(update_fields=["estado"])
+            nuevo_estado = formulario.cleaned_data["estado"]
+
+            with transaction.atomic():
+                solicitud = get_object_or_404(
+                    self.get_queryset().select_for_update(of=("self",)),
+                    pk=self.object.pk,
+                )
+
+                if solicitud.estado != nuevo_estado:
+                    solicitud.estado = nuevo_estado
+                    solicitud.save(update_fields=["estado"])
+
+                    NotificacionSolicitud.objects.create(
+                        solicitud=solicitud,
+                        destinatario=solicitud.solicitante,
+                        estado=nuevo_estado,
+                        mensaje=(
+                            f"Tu solicitud #{solicitud.pk} "
+                            f"cambió de estado a "
+                            f"{solicitud.get_estado_display()}."
+                        ),
+                    )
 
             return redirect(
                 "solicitudes:solicitud_detalle",
