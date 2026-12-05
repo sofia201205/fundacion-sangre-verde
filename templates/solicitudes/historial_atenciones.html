@@ -14,6 +14,11 @@
     .pf .pf-resumen { align-items: center; }
     .pf .pf-como { margin: 0; max-width: 620px; font-size: 0.92rem; color: var(--texto-suave); line-height: 1.5; }
     .pf .pf-como strong { color: var(--verde-principal); }
+    .pf .pf-proximas { margin-bottom: 20px; }
+    .pf .pf-proximas-lista { list-style: none; margin: 0; padding: 0 22px; }
+    .pf .pf-proximas-lista li { display: grid; grid-template-columns: 170px minmax(0, 1fr) auto auto; gap: 14px; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--borde); }
+    .pf .pf-proximas-lista li:last-child { border-bottom: none; }
+    @media (max-width: 720px) { .pf .pf-proximas-lista li { grid-template-columns: 1fr auto; } }
 </style>
 {% endblock %}
 
@@ -33,10 +38,26 @@
     <div class="pf-resumen">
         <div class="pf-stat">
             <span class="pf-stat-numero">{{ activas|length }}</span>
-            <span class="pf-stat-etiqueta">Atenciones registradas</span>
+            <span class="pf-stat-etiqueta">Atenciones realizadas</span>
         </div>
-        <p class="pf-como"><strong>Aquí quedan las solicitudes que ya atendiste.</strong> Si te equivocaste en la fecha, la hora o el tipo, usa «Editar».</p>
+        <p class="pf-como"><strong>Aquí quedan las atenciones que ya ocurrieron.</strong> Las que todavía no llegan aparecen en «Próximas atenciones». Si te equivocaste en la fecha, la hora o el tipo, usa «Editar».</p>
     </div>
+
+    {% if proximas %}
+    <section class="pf-card pf-proximas" aria-labelledby="titulo-proximas">
+        <div class="pf-card-cabecera"><h2 id="titulo-proximas">Próximas atenciones</h2><span class="pf-badge pf-badge-amarillo">Agendadas</span></div>
+        <ul class="pf-proximas-lista">
+            {% for atencion in proximas %}
+            <li>
+                <strong>{{ atencion.fecha_atencion|date:"d/m/Y" }} · {{ atencion.hora_atencion|time:"H:i" }}</strong>
+                <span>{{ atencion.beneficiario.nombres }} {{ atencion.beneficiario.apellidos }} · {{ atencion.tipo_atencion }}</span>
+                {% if atencion.puede_ver_detalle %}<a class="pf-id pf-link" href="{% url 'solicitudes:detalle_solicitud' atencion.solicitud.id_solicitud %}">#{{ atencion.solicitud.id_solicitud }}</a>{% else %}<span class="pf-id">#{{ atencion.solicitud.id_solicitud }}</span>{% endif %}
+                {% if atencion.puede_editar %}<a class="pf-btn pf-btn-sm pf-btn-secundario" href="{% url 'solicitudes:editar_atencion' atencion.id_atencion %}"><span class="pf-icono" aria-hidden="true">✎</span> Editar</a>{% endif %}
+            </li>
+            {% endfor %}
+        </ul>
+    </section>
+    {% endif %}
 
     <section class="pf-card" aria-label="Atenciones realizadas">
         {% if activas %}
@@ -70,8 +91,8 @@
         </div>
         {% else %}
         <div class="pf-vacio">
-            <h3>Aún no has registrado atenciones</h3>
-            <p>Cuando registres una atención desde tus solicitudes asignadas, aparecerá aquí.</p>
+            <h3>Aún no tienes atenciones realizadas</h3>
+            <p>Cuando pase la fecha de una atención agendada, aparecerá aquí.</p>
         </div>
         {% endif %}
     </section>

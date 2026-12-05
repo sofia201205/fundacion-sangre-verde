@@ -206,15 +206,15 @@
                 {% if dia.filas %}
                 <ul class="pf-horas-dia">
                     {% for fila in dia.filas %}
-                    {% if fila.atencion %}
+                    {% for cita in fila.atenciones %}
                     <li class="ocupada">
                         <span class="hora">{{ fila.hora|time:"H:i" }}</span>
-                        <span><b>{{ fila.atencion.beneficiario.nombres }} {{ fila.atencion.beneficiario.apellidos }}</b><small>{{ fila.atencion.tipo_atencion }} · {{ fila.atencion.solicitud.area.nombre_area }}</small></span>
-                        <a href="{% url 'solicitudes:detalle_solicitud' fila.atencion.solicitud.id_solicitud %}">Ver solicitud →</a>
+                        <span><b>{{ cita.beneficiario.nombres }} {{ cita.beneficiario.apellidos }}</b><small>{{ cita.tipo_atencion }} · {{ cita.solicitud.area.nombre_area }} · Solicitud #{{ cita.solicitud.id_solicitud }} · {% if cita.realizada %}Realizada{% else %}Agendada{% endif %}</small></span>
+                        <a href="{% url 'solicitudes:detalle_solicitud' cita.solicitud.id_solicitud %}">Ver solicitud →</a>
                     </li>
-                    {% else %}
+                    {% empty %}
                     <li class="libre"><span class="hora">{{ fila.hora|time:"H:i" }}</span><span>Libre</span></li>
-                    {% endif %}
+                    {% endfor %}
                     {% endfor %}
                 </ul>
                 {% else %}
