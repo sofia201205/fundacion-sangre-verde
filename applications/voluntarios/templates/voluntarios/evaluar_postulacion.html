@@ -1,3 +1,4 @@
+
 {% extends "base_sangre_verde.html" %}
 
 {% block title %}Evaluar postulación | Fundación Sangre Verde{% endblock %}
@@ -202,7 +203,6 @@
 <div class="evaluacion-contenedor">
 
     <section class="seccion-evaluacion">
-
         <h2>Información del postulante</h2>
 
         <div class="datos-grid">
@@ -241,31 +241,25 @@
             </div>
 
         </div>
-
     </section>
 
     <section class="seccion-evaluacion">
-
         <h2>Antecedentes generales</h2>
 
         <div class="texto-detalle">
             {{ postulacion.antecedentes_generales|default:"Sin información registrada." }}
         </div>
-
     </section>
 
     <section class="seccion-evaluacion">
-
         <h2>Motivación para postular</h2>
 
         <div class="texto-detalle">
             {{ postulacion.motivacion|default:"Sin información registrada." }}
         </div>
-
     </section>
 
     <section class="seccion-evaluacion">
-
         <h2>Documentos adjuntos</h2>
 
         {% if postulacion.documentos.all %}
@@ -273,9 +267,7 @@
             <ul class="lista-documentos">
 
                 {% for documento in postulacion.documentos.all %}
-
                     <li>
-
                         <strong>
                             {{ documento.get_tipo_documento_display }}
                         </strong>
@@ -286,9 +278,7 @@
                         >
                             Consultar documento
                         </a>
-
                     </li>
-
                 {% endfor %}
 
             </ul>
@@ -300,21 +290,17 @@
             </div>
 
         {% endif %}
-
     </section>
 
     <section class="seccion-evaluacion">
-
         <h2>Registrar resultado de evaluación</h2>
 
         <div class="formulario-evaluacion">
 
             <form method="POST">
-
                 {% csrf_token %}
 
                 {{ form.non_field_errors }}
-
                 {{ form.as_p }}
 
                 <div class="acciones-evaluacion">
@@ -334,11 +320,9 @@
                     </a>
 
                 </div>
-
             </form>
 
         </div>
-
     </section>
 
 </div>
