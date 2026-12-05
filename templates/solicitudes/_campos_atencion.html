@@ -11,13 +11,13 @@
         <label for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %}<span class="pf-requerido" aria-hidden="true">*</span>{% endif %}</label>
         {{ field }}
         {% if field.name == 'fecha_atencion' %}
-        <span class="pf-ayuda">Día en que se realizó la atención.</span>
+        <span class="pf-ayuda">Selecciona la fecha en que se realizó la atención.</span>
         {% elif field.name == 'hora_atencion' %}
-        <span class="pf-ayuda">Hora en que comenzó la atención.</span>
+        <span class="pf-ayuda">Indica la hora de inicio de la atención.</span>
         {% elif field.name == 'beneficiario' %}
-        <span class="pf-ayuda">Corresponde al beneficiario de esta solicitud.</span>
+        <span class="pf-ayuda">Persona beneficiaria asociada a esta solicitud.</span>
         {% elif field.name == 'tipo_atencion' %}
-        <span class="pf-ayuda">Por ejemplo: entrevista inicial, sesión de seguimiento u orientación.</span>
+        <span class="pf-ayuda">Indica el tipo de atención realizada, por ejemplo, entrevista inicial, seguimiento u orientación.</span>
         {% elif field.help_text %}
         <span class="pf-ayuda">{{ field.help_text }}</span>
         {% endif %}
