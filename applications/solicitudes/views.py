@@ -124,6 +124,38 @@ class RecuperarContrasenaConfirmView(PasswordResetConfirmView):
 
         return respuesta
 
+def _ya_ocurrio(atencion):
+    """Una atención agendada pasa a ser realizada cuando llega su fecha y hora."""
+    from datetime import datetime
+
+    from django.utils import timezone
+
+    momento = timezone.make_aware(datetime.combine(atencion.fecha_atencion, atencion.hora_atencion))
+    return momento <= timezone.now()
+
+
+def _hora_ocupada(form, profesional, excluir_id=None):
+    """Evita que un profesional tenga dos atenciones activas el mismo día a la misma hora."""
+    fecha = form.cleaned_data.get("fecha_atencion")
+    hora = form.cleaned_data.get("hora_atencion")
+    if not fecha or not hora:
+        return False
+    choque = Atencion.objects.filter(
+        profesional=profesional, activa=True, fecha_atencion=fecha, hora_atencion=hora
+    )
+    if excluir_id is not None:
+        choque = choque.exclude(id_atencion=excluir_id)
+    choque = choque.first()
+    if choque is None:
+        return False
+    form.add_error(
+        "hora_atencion",
+        f"Ya tienes una atención el {fecha.strftime('%d/%m/%Y')} a las {hora.strftime('%H:%M')} "
+        f"(solicitud #{choque.solicitud_id}). Elige otra hora.",
+    )
+    return True
+
+
 @login_required
 def solicitudes_asignadas(request):
     usuario_actual = _obtener_profesional(request)
@@ -140,11 +172,27 @@ def solicitudes_asignadas(request):
         )
         .order_by("-solicitud__fecha_hora_recepcion", "-fecha_asignacion")
     )
+    asignaciones = list(asignaciones)
+    pendientes, agendadas, atendidas = [], [], []
+    for a in asignaciones:
+        a.cita = a.solicitud.atenciones_activas[0] if a.solicitud.atenciones_activas else None
+        if a.cita is None:
+            pendientes.append(a)
+        elif _ya_ocurrio(a.cita):
+            atendidas.append(a)
+        else:
+            agendadas.append(a)
 
     return render(
         request,
         "solicitudes/solicitudes_asignadas.html",
-        {"asignaciones": asignaciones},
+        {
+            "asignaciones": asignaciones,
+            "pendientes": pendientes,
+            "agendadas": agendadas,
+            "atendidas": atendidas,
+            "por_atender": len(pendientes) + len(agendadas),
+        },
     )
 
 
@@ -162,10 +210,59 @@ def detalle_solicitud(request, solicitud_id):
         profesional=usuario_actual,
     )
 
+    solicitud = asignacion.solicitud
+    atenciones = list(
+        Atencion.objects.filter(solicitud=solicitud, profesional=usuario_actual)
+        .order_by("-fecha_atencion", "-hora_atencion", "-id_atencion")
+    )
+    atencion_activa = Atencion.objects.filter(solicitud=solicitud, activa=True).first()
+    asignacion_vigente = asignacion.estado_asignacion.lower() == "asignada"
+
+    # Registro rápido: fecha de hoy y horas libres de hoy según la disponibilidad del profesional.
+    from django.utils import timezone
+
+    from .models import DisponibilidadProfesional
+
+    hoy = timezone.localdate()
+    horas_sugeridas = []
+    for disponibilidad in DisponibilidadProfesional.objects.filter(
+        profesional=usuario_actual, activa=True, dia_semana=hoy.weekday()
+    ):
+        horas_sugeridas.extend(disponibilidad.bloques())
+    ocupadas = set(
+        Atencion.objects.filter(
+            profesional=usuario_actual, activa=True, fecha_atencion=hoy
+        ).values_list("hora_atencion", flat=True)
+    )
+    horas_sugeridas = [h for h in sorted(horas_sugeridas) if h not in ocupadas]
+
     return render(
         request,
         "solicitudes/detalle_solicitud.html",
-        {"solicitud": asignacion.solicitud},
+        {
+            "solicitud": solicitud,
+            "atenciones": atenciones,
+            "atencion_activa": atencion_activa,
+            "cita_agendada": atencion_activa is not None and not _ya_ocurrio(atencion_activa),
+            "hoy": hoy,
+            "horas_sugeridas": horas_sugeridas,
+            "tipo_sugerido": "Sesión de seguimiento" if atenciones else "Entrevista inicial",
+            "tipos_atencion": [
+                "Entrevista inicial",
+                "Sesión de seguimiento",
+                "Orientación familiar",
+                "Visita domiciliaria",
+                "Atención telefónica",
+                "Asesoría legal",
+                "Cierre del caso",
+            ],
+            "puede_registrar": asignacion_vigente and atencion_activa is None,
+            "puede_editar": (
+                asignacion_vigente
+                and atencion_activa is not None
+                and atencion_activa.profesional_id == usuario_actual.pk
+            ),
+        },
     )
 
 
@@ -186,7 +283,7 @@ def registrar_atencion(request, solicitud_id):
 
     if request.method == "POST":
         form = AtencionForm(request.POST, solicitud=solicitud)
-        if form.is_valid():
+        if form.is_valid() and not _hora_ocupada(form, usuario_actual):
             try:
                 with transaction.atomic():
                     existente = (
@@ -211,7 +308,7 @@ def registrar_atencion(request, solicitud_id):
                         "solicitudes:editar_atencion", atencion_id=existente.id_atencion
                     )
                 raise
-            return redirect("solicitudes:solicitudes_asignadas")
+            return redirect("solicitudes:detalle_solicitud", solicitud_id=solicitud.id_solicitud)
     else:
         form = AtencionForm(solicitud=solicitud)
 
@@ -254,7 +351,7 @@ def editar_atencion(request, atencion_id):
 
     if request.method == "POST":
         form = AtencionForm(request.POST, instance=atencion, solicitud=solicitud)
-        if form.is_valid():
+        if form.is_valid() and not _hora_ocupada(form, usuario_actual, excluir_id=atencion.id_atencion):
             atencion_editada = form.save(commit=False)
             atencion_editada.solicitud = solicitud
             atencion_editada.profesional = usuario_actual
@@ -300,13 +397,28 @@ def historial_atenciones(request):
             estado_asignacion__iexact="Asignada",
         ).values_list("solicitud_id", flat=True)
     )
+    solicitudes_con_detalle = set(
+        AsignacionProfesional.objects.filter(
+            profesional=usuario_actual,
+            solicitud_id__in=[a.solicitud_id for a in atenciones],
+        ).values_list("solicitud_id", flat=True)
+    )
     for a in atenciones:
         a.puede_editar = a.activa and a.solicitud_id in asignaciones_vigentes
+        a.puede_ver_detalle = a.solicitud_id in solicitudes_con_detalle
 
     return render(
         request,
         "solicitudes/historial_atenciones.html",
-        {"atenciones": atenciones},
+        {
+            "atenciones": atenciones,
+            "activas": [a for a in atenciones if a.activa and _ya_ocurrio(a)],
+            "proximas": sorted(
+                (a for a in atenciones if a.activa and not _ya_ocurrio(a)),
+                key=lambda a: (a.fecha_atencion, a.hora_atencion),
+            ),
+            "anuladas": [a for a in atenciones if not a.activa],
+        },
     )
 
 
@@ -315,6 +427,7 @@ class SolicitudesCoordinadorView(LoginRequiredMixin, ListView):
     template_name = "solicitudes/coordinador_lista.html"
     context_object_name = "solicitudes"
     login_url = "/solicitudes/ingresar/"
+    paginate_by = 10
 
     def dispatch(self, request, *args, **kwargs):
         if not request.user.is_authenticated:
@@ -346,7 +459,8 @@ class SolicitudesParaAsignarView(SolicitudesCoordinadorView):
 
     def get_queryset(self):
         return super().get_queryset().filter(
-            estado=Solicitud.Estado.APROBADA,
+            estado=Solicitud.Estado.APROBADA, 
+            asignacion__isnull=True,
         )
 
 
