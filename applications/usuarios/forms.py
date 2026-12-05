@@ -1,0 +1,256 @@
+from django import forms
+from django.contrib.auth.hashers import make_password
+from django.contrib.auth.password_validation import validate_password, password_validators_help_text_html
+from django.contrib.auth import get_user_model
+from .models import Usuario
+
+
+class UsuarioForm(forms.ModelForm):
+    contrasena_hash = forms.CharField(
+        label="Contraseña",
+        widget=forms.PasswordInput(
+            attrs={
+                "autocomplete": "new-password",
+            }
+        ),
+        required=False
+    )
+
+    class Meta:
+        model = Usuario
+        fields = [
+            "rol",
+            "nombres",
+            "apellidos",
+            "rut",
+            "ciudad_residencia",
+            "correo",
+            "telefono",
+            "contrasena_hash",
+            "tipo_solicitante",
+        ]
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+
+        # Al crear un usuario nuevo, la contraseña es obligatoria.
+        # Al editar, puede quedar vacía para conservar la anterior.
+        if not self.instance.pk:
+            self.fields["contrasena_hash"].required = True
+            self.fields["contrasena_hash"].error_messages["required"] = (
+                "Debe ingresar una contraseña."
+            )
+
+    def clean_contrasena_hash(self):
+        contrasena = self.cleaned_data.get("contrasena_hash")
+
+        if contrasena:
+            correo = self.cleaned_data.get("correo", "")
+
+            usuario_validacion = get_user_model()(
+                username=correo,
+                email=correo,
+                first_name=self.cleaned_data.get("nombres", ""),
+                last_name=self.cleaned_data.get("apellidos", ""),
+            )
+
+            validate_password(contrasena, user=usuario_validacion)
+
+        return contrasena
+
+
+    def clean_rut(self):
+        rut = self.cleaned_data.get("rut", "")
+
+        rut_limpio = (
+            rut.replace(".", "")
+            .replace("-", "")
+            .replace(" ", "")
+            .upper()
+        )
+
+        if len(rut_limpio) < 8 or len(rut_limpio) > 9:
+            raise forms.ValidationError(
+                "Escribe tu RUT como en este ejemplo: 12.345.678-5."
+            )
+
+        cuerpo = rut_limpio[:-1]
+        dv_ingresado = rut_limpio[-1]
+
+        if not cuerpo.isdigit():
+            raise forms.ValidationError(
+                "Escribe tu RUT como en este ejemplo: 12.345.678-5."
+            )
+
+        suma = 0
+        multiplicador = 2
+
+        for numero in reversed(cuerpo):
+            suma += int(numero) * multiplicador
+            multiplicador += 1
+
+            if multiplicador == 8:
+                multiplicador = 2
+
+        resto = 11 - (suma % 11)
+
+        if resto == 11:
+            dv_calculado = "0"
+        elif resto == 10:
+            dv_calculado = "K"
+        else:
+            dv_calculado = str(resto)
+
+        if dv_ingresado != dv_calculado:
+            raise forms.ValidationError(
+                "Revisa los números y el último dígito de tu RUT. Ejemplo: 12.345.678-5."
+            )
+
+        rut_normalizado = f"{cuerpo}-{dv_ingresado}"
+
+        usuarios = Usuario.objects.all()
+
+        if self.instance.pk:
+            usuarios = usuarios.exclude(pk=self.instance.pk)
+
+        for usuario in usuarios:
+            rut_existente = (
+                usuario.rut.replace(".", "")
+                .replace("-", "")
+                .replace(" ", "")
+                .upper()
+            )
+
+            if rut_existente == rut_limpio:
+                raise forms.ValidationError(
+                    "Este RUT ya está registrado. Intenta iniciar sesión o recuperar tu contraseña."
+                )
+
+        return rut_normalizado
+
+
+    def clean_telefono(self):
+        telefono = self.cleaned_data.get("telefono", "").strip()
+
+        telefono_limpio = (
+            telefono.replace(" ", "")
+            .replace("-", "")
+            .replace("(", "")
+            .replace(")", "")
+        )
+
+        if telefono_limpio.startswith("+56"):
+            telefono_limpio = telefono_limpio[3:]
+
+        if not telefono_limpio.isdigit():
+            raise forms.ValidationError(
+                "Escribe tu número de teléfono sin letras. Ejemplo: 912345678."
+            )
+
+        if len(telefono_limpio) != 9:
+            raise forms.ValidationError(
+                "Tu teléfono debe tener 9 dígitos. Ejemplo: 912345678."
+            )
+
+        return telefono_limpio
+
+    def save(self, commit=True):
+        usuario = super().save(commit=False)
+
+        nueva_contrasena = self.cleaned_data.get("contrasena_hash")
+
+        if nueva_contrasena:
+            usuario.contrasena_hash = make_password(nueva_contrasena)
+        elif usuario.pk:
+            usuario.contrasena_hash = Usuario.objects.get(
+                pk=usuario.pk
+            ).contrasena_hash
+
+        if commit:
+            usuario.save()
+
+        return usuario
+class RegistroPublicoForm(UsuarioForm):
+
+    tipo_solicitante = forms.ChoiceField(
+        label="Tipo de solicitante",
+        choices=[
+            ("", "Seleccione una opción"),
+            ("Funcionario", "Carabinero activo"),
+            ("Carabinero en retiro", "Carabinero en retiro"),
+            ("Familiar", "Familiar"),
+        ],
+        required=True
+    )
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+
+        self.fields["nombres"].label = "Nombres"
+        self.fields["nombres"].widget.attrs.update({
+            "placeholder": "Ej.: María Elena",
+            "autocomplete": "given-name",
+        })
+
+        self.fields["apellidos"].label = "Apellidos"
+        self.fields["apellidos"].widget.attrs.update({
+            "placeholder": "Ej.: González Pérez",
+            "autocomplete": "family-name",
+        })
+
+        self.fields["rut"].label = "RUT"
+        self.fields["rut"].help_text = (
+            "Escribe tu RUT incluyendo el dígito verificador. "
+            "Ejemplo: 12.345.678-5."
+        )
+        self.fields["rut"].widget.attrs.update({
+            "placeholder": "12.345.678-5",
+        })
+
+        self.fields["ciudad_residencia"].label = "Ciudad donde vives"
+        self.fields["ciudad_residencia"].widget.attrs.update({
+            "placeholder": "Ej.: Coquimbo",
+        })
+
+        self.fields["correo"].label = "Correo electrónico"
+        self.fields["correo"].help_text = (
+            "Utilizarás este correo para iniciar sesión "
+            "y recuperar tu contraseña."
+        )
+        self.fields["correo"].widget.attrs.update({
+            "placeholder": "ejemplo@correo.cl",
+            "autocomplete": "email",
+        })
+
+        self.fields["telefono"].label = "Número de teléfono"
+        self.fields["telefono"].help_text = (
+            "Escribe los 9 dígitos de tu teléfono. "
+            "Ejemplo: 912345678."
+        )
+        self.fields["telefono"].widget.attrs.update({
+            "placeholder": "912345678",
+            "inputmode": "tel",
+            "autocomplete": "tel-national",
+        })
+
+        self.fields["contrasena_hash"].label = "Crea tu contraseña"
+        self.fields["contrasena_hash"].help_text = (
+            password_validators_help_text_html()
+        )
+
+        self.fields["tipo_solicitante"].label = "¿Quién eres?"
+        self.fields["tipo_solicitante"].help_text = (
+            "Selecciona la opción que corresponda a tu situación."
+        )
+
+    class Meta(UsuarioForm.Meta):
+        fields = [
+            "nombres",
+            "apellidos",
+            "rut",
+            "ciudad_residencia",
+            "correo",
+            "telefono",
+            "contrasena_hash",
+            "tipo_solicitante",
+        ]

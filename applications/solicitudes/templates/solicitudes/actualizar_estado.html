@@ -1,0 +1,233 @@
+{% extends "base_sangre_verde.html" %}
+
+{% block title %}Actualizar estado | Fundación Sangre Verde{% endblock %}
+
+{% block banner %}
+<section class="banner-seccion">
+    <div class="banner-contenido">
+        <h1>Actualizar estado</h1>
+        <p>
+            Modifica el estado actual de la solicitud seleccionada.
+        </p>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .estado-contenedor {
+        max-width: 760px;
+        margin: 0 auto;
+    }
+
+    .estado-card {
+        background: var(--blanco);
+        border: 1px solid var(--borde);
+        border-radius: 14px;
+        box-shadow: var(--sombra);
+        overflow: hidden;
+    }
+
+    .estado-card-header {
+        padding: 20px 24px;
+        border-bottom: 1px solid var(--borde);
+    }
+
+    .estado-card-header h2 {
+        margin: 0;
+        color: var(--verde-principal);
+        font-size: 1.2rem;
+    }
+
+    .estado-card-body {
+        padding: 24px;
+    }
+
+    .datos-solicitud {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 15px;
+        margin-bottom: 24px;
+    }
+
+    .dato {
+        background: #F7F9F6;
+        border: 1px solid var(--borde);
+        border-radius: 9px;
+        padding: 15px;
+    }
+
+    .dato-label {
+        display: block;
+        margin-bottom: 5px;
+        color: var(--verde-oliva);
+        font-size: 0.76rem;
+        font-weight: 800;
+        text-transform: uppercase;
+    }
+
+    .dato-valor {
+        color: var(--texto);
+        font-weight: 600;
+    }
+
+    .estado-actual {
+        display: inline-block;
+        padding: 5px 10px;
+        border-radius: 20px;
+        background: var(--verde-suave);
+        color: var(--verde-principal);
+        font-size: 0.8rem;
+        font-weight: 700;
+    }
+
+    .estado-card form label {
+        display: block;
+        margin-bottom: 7px;
+        color: var(--verde-oliva);
+        font-weight: 700;
+    }
+
+    .estado-card select {
+        width: 100%;
+        padding: 11px 12px;
+        border: 1px solid var(--borde);
+        border-radius: 8px;
+        background: white;
+        color: var(--texto);
+        font-family: inherit;
+        font-size: 0.95rem;
+    }
+
+    .estado-card select:focus {
+        outline: none;
+        border-color: var(--verde-oliva);
+        box-shadow: 0 0 0 3px rgba(102, 114, 67, 0.12);
+    }
+
+    .ayuda {
+        margin-top: 8px;
+        color: var(--texto-suave);
+        font-size: 0.82rem;
+    }
+
+    .errorlist {
+        color: #A33232;
+        font-size: 0.85rem;
+    }
+
+    .acciones {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-top: 24px;
+    }
+
+    .btn-guardar {
+        border: none;
+        border-radius: 8px;
+        padding: 10px 16px;
+        background: var(--verde-principal);
+        color: white;
+        font-family: inherit;
+        font-size: 0.9rem;
+        font-weight: 700;
+        cursor: pointer;
+    }
+
+    .btn-guardar:hover {
+        background: var(--verde-oscuro);
+    }
+
+    @media (max-width: 650px) {
+        .datos-solicitud {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="estado-contenedor">
+
+    <div style="margin-bottom: 18px;">
+        <a
+            href="{% url 'solicitudes:solicitud_detalle' solicitud.pk %}"
+            class="btn-secundario"
+        >
+            Volver al detalle
+        </a>
+    </div>
+
+    <section class="estado-card">
+
+        <div class="estado-card-header">
+            <h2>Solicitud #{{ solicitud.pk }}</h2>
+        </div>
+
+        <div class="estado-card-body">
+
+            <div class="datos-solicitud">
+
+                <div class="dato">
+                    <span class="dato-label">Área</span>
+                    <span class="dato-valor">
+                        {{ solicitud.area }}
+                    </span>
+                </div>
+
+                <div class="dato">
+                    <span class="dato-label">Estado actual</span>
+                    <span class="estado-actual">
+                        {{ solicitud.get_estado_display }}
+                    </span>
+                </div>
+
+            </div>
+
+            <form method="post">
+
+                {% csrf_token %}
+
+                {{ form.non_field_errors }}
+
+                <label for="{{ form.estado.id_for_label }}">
+                    Estado de la solicitud
+                </label>
+
+                {{ form.estado }}
+                {{ form.estado.errors }}
+
+                <p class="ayuda">
+                    El estado seleccionado quedará guardado
+                    en la solicitud.
+                </p>
+
+                <div class="acciones">
+
+                    <button
+                        type="submit"
+                        class="btn-guardar"
+                    >
+                        Guardar estado
+                    </button>
+
+                    <a
+                        href="{% url 'solicitudes:solicitud_detalle' solicitud.pk %}"
+                        class="btn-secundario"
+                    >
+                        Cancelar
+                    </a>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </section>
+
+</div>
+
+{% endblock %}

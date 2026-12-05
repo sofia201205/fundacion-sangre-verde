@@ -1,0 +1,234 @@
+{% extends "base_sangre_verde.html" %}
+
+{% block title %}Inicio | Fundación Sangre Verde{% endblock %}
+
+{% block extra_css %}
+<style>
+    .hero {
+        background: linear-gradient(135deg, #0B5A0B, #536B39);
+        color: white;
+        padding: 55px 45px;
+        border-radius: 18px;
+        margin-bottom: 35px;
+    }
+
+    .hero h1 {
+        font-size: 2.4rem;
+        margin-bottom: 12px;
+    }
+
+    .hero p {
+        max-width: 700px;
+        line-height: 1.7;
+    }
+
+    .modulos {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 24px;
+    }
+
+    .modulo {
+        background: white;
+        padding: 25px;
+        border-radius: 14px;
+        border-top: 5px solid var(--verde-principal);
+        text-decoration: none;
+        color: var(--texto-oscuro);
+        box-shadow: 0 4px 14px rgba(0,0,0,0.06);
+    }
+
+    .modulo:hover {
+        transform: translateY(-3px);
+    }
+
+    .modulo h3 {
+        color: var(--verde-principal);
+        margin-bottom: 8px;
+        font-size: 1.25rem;
+        line-height: 1.4;
+    }
+
+    .modulo p {
+        font-size: 1rem;
+        line-height: 1.6;
+    }
+
+    @media (max-width: 800px) {
+        .modulos {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<section class="hero">
+
+    {% if not user.is_authenticated %}
+
+        <h1>Fundación Sangre Verde</h1>
+        <p>
+            Estamos aquí para apoyar a Carabineros
+            y sus familias. Encuentra la ayuda que
+            necesitas o conoce cómo colaborar.
+        </p>
+
+    {% else %}
+
+        <h1>¡Bienvenido{% if nombre_usuario %}, {{ nombre_usuario }}{% endif %}!</h1>
+
+        <p>¿En qué podemos ayudarte hoy?</p>
+        <p>Selecciona la opción que necesitas.</p>
+
+    {% endif %}
+
+</section>
+
+<div class="modulos">
+
+    {% if not user.is_authenticated %}
+
+        <a href="{% url 'usuarios:registrar_cuenta' %}" class="modulo">
+            <h3>📋 Solicitar atención</h3>
+            <p>Crea una cuenta para solicitar apoyo para ti o tu familia.</p>
+        </a>
+
+        <a href="{% url 'solicitudes:ingresar' %}" class="modulo">
+            <h3>🔑 Ya tengo una cuenta</h3>
+            <p>Inicia sesión para acceder a tus servicios.</p>
+        </a>
+
+        <a href="{% url 'presentar_postulacion' %}" class="modulo">
+            <h3>🤝 Quiero ser voluntario</h3>
+            <p>Postula para colaborar con nuestra Fundación.</p>
+        </a>
+
+        <a href="{% url 'core:haz_tu_aporte' %}" class="modulo">
+            <h3>💛 Quiero donar</h3>
+            <p>Conoce cómo puedes ayudar mediante un aporte.</p>
+        </a>
+
+        <article class="modulo">
+            <h3>🔄 Permutas institucionales</h3>
+            <p>
+                Facilitamos el contacto entre funcionarios
+                interesados en cambiar su lugar de servicio.
+                Inicia sesión con una cuenta autorizada
+                para consultar las permutas.
+            </p>
+        </article>
+
+        <a href="{% url 'core:contenidos_publicos' %}" class="modulo">
+            <h3>📢 Noticias</h3>
+            <p>Conoce las actividades y novedades de la Fundación.</p>
+        </a>
+
+    {% elif rol_navegacion == "solicitante" %}
+
+        <a href="{% url 'solicitudes:nueva_solicitud' %}" class="modulo">
+            <h3>📋 Solicitar atención</h3>
+            <p>Pide apoyo para ti o tu familia.</p>
+        </a>
+
+        <a href="{% url 'solicitudes:mis_solicitudes' %}" class="modulo">
+            <h3>📂 Mis solicitudes</h3>
+            <p>Consulta el estado de las solicitudes que has enviado.</p>
+        </a>
+
+        <a href="{% url 'solicitudes:mis_notificaciones' %}" class="modulo">
+            <h3>🔔 Mis notificaciones</h3>
+            <p>Revisa las novedades relacionadas con tus solicitudes.</p>
+        </a>
+
+        <a href="{% url 'lista_permutas' %}" class="modulo">
+            <h3>🔄 Permutas</h3>
+            <p>Consulta las opciones de traslado institucional.</p>
+        </a>
+
+    {% elif rol_navegacion == "coordinador" %}
+
+        <a href="{% url 'solicitudes:coordinador_lista' %}" class="modulo">
+            <h3>📋 Solicitudes de mi área</h3>
+            <p>Revisa y gestiona las solicitudes de atención de tu área.</p>
+        </a>
+
+        <a href="{% url 'solicitudes:para_asignar' %}" class="modulo">
+            <h3>👥 Solicitudes para asignar</h3>
+            <p>Asigna profesionales a las solicitudes correspondientes.</p>
+        </a>
+
+    {% elif rol_navegacion == "profesional" %}
+
+        <a href="{% url 'solicitudes:solicitudes_asignadas' %}" class="modulo">
+            <h3>📋 Mis solicitudes asignadas</h3>
+            <p>Consulta las solicitudes de atención que tienes a cargo.</p>
+        </a>
+
+        <a href="{% url 'solicitudes:historial_atenciones' %}" class="modulo">
+            <h3>📂 Historial de atenciones</h3>
+            <p>Consulta y gestiona tus registros de atención.</p>
+        </a>
+
+    {% elif rol_navegacion == "administrador" %}
+
+        <a href="{% url 'usuarios:lista_usuarios' %}" class="modulo">
+            <h3>👥 Administrar usuarios</h3>
+            <p>Gestiona cuentas, roles y habilitaciones.</p>
+        </a>
+
+        <a href="{% url 'solicitudes:coordinador_lista' %}" class="modulo">
+            <h3>📋 Solicitudes de atención</h3>
+            <p>Consulta y supervisa las solicitudes de atención.</p>
+        </a>
+
+        <a href="{% url 'presentar_postulacion' %}" class="modulo">
+            <h3>🤝 Voluntariado</h3>
+            <p>Accede al módulo de voluntariado.</p>
+        </a>
+
+        <a href="{% url 'registrar_aportante_mensual' %}" class="modulo">
+            <h3>💛 Donaciones</h3>
+            <p>Accede al registro de aportantes mensuales.</p>
+        </a>
+
+        <a href="{% url 'lista_permutas' %}" class="modulo">
+            <h3>🔄 Banco de permutas</h3>
+            <p>Consulta las permutas publicadas.</p>
+        </a>
+
+        {% if user.is_staff %}
+        <a href="{% url 'revisar_permutas_admin' %}" class="modulo">
+            <h3>✅ Revisar permutas</h3>
+            <p>Revisa las solicitudes pendientes de aprobación.</p>
+        </a>
+        {% endif %}
+
+        <a href="{% url 'core:contenidos_publicos' %}" class="modulo">
+            <h3>📢 Contenidos</h3>
+            <p>Consulta las publicaciones institucionales.</p>
+        </a>
+
+    {% elif rol_navegacion == "voluntario" %}
+
+        <article class="modulo">
+            <h3>🤝 Bienvenido al voluntariado</h3>
+            <p>El acceso a las funciones de voluntariado está en preparación.</p>
+        </article>
+
+    {% else %}
+
+        <article class="modulo">
+            <h3>Necesitas ayuda con tu cuenta</h3>
+            <p>
+                Comunícate con Fundación Sangre Verde
+                para revisar los accesos de tu cuenta.
+            </p>
+        </article>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

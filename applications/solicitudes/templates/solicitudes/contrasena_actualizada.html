@@ -1,0 +1,90 @@
+{% extends "base_sangre_verde.html" %}
+
+{% block title %}Contraseña actualizada | Fundación Sangre Verde{% endblock %}
+
+{% block extra_css %}
+<style>
+    .exito-contenedor {
+        min-height: 520px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 35px 0;
+    }
+
+    .exito-card {
+        width: 100%;
+        max-width: 460px;
+        background: var(--blanco);
+        border: 1px solid var(--borde);
+        border-radius: 16px;
+        padding: 35px;
+        box-shadow: var(--sombra);
+        border-top: 5px solid var(--verde-principal);
+        text-align: center;
+    }
+
+    .exito-icono {
+        width: 65px;
+        height: 65px;
+        margin: 0 auto 20px;
+        border-radius: 50%;
+        background: var(--verde-principal);
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2rem;
+    }
+
+    .exito-card h1 {
+        color: var(--verde-principal);
+        font-size: 1.8rem;
+        margin-bottom: 20px;
+    }
+
+    .exito-card p {
+        color: var(--texto-suave);
+        line-height: 1.6;
+        margin-bottom: 25px;
+    }
+
+    .btn-iniciar {
+        display: block;
+        padding: 12px;
+        background: var(--verde-principal);
+        color: white;
+        border-radius: 8px;
+        text-decoration: none;
+        font-weight: 800;
+    }
+
+    .btn-iniciar:hover {
+        background: var(--verde-oscuro);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="exito-contenedor">
+    <section class="exito-card">
+
+        <div class="exito-icono" aria-hidden="true">✓</div>
+
+        <h1>¡Contraseña actualizada!</h1>
+
+        <p>
+            Tu contraseña se ha restablecido correctamente.
+            Ya puedes iniciar sesión utilizando tu nueva contraseña.
+        </p>
+
+        <a href="{% url 'solicitudes:ingresar' %}"
+           class="btn-iniciar">
+            Iniciar sesión
+        </a>
+
+    </section>
+</div>
+
+{% endblock %}

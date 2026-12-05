@@ -1,0 +1,200 @@
+{% extends "base_sangre_verde.html" %}
+
+{% block title %}Usuarios y roles | Fundación Sangre Verde{% endblock %}
+
+{% block banner %}
+<section class="banner-seccion">
+    <div class="banner-contenido">
+        <h1>Usuarios y roles</h1>
+        <p>Administra las personas registradas, sus roles y el estado de sus cuentas.</p>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .usuarios-superior {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 16px;
+        flex-wrap: wrap;
+        margin-bottom: 22px;
+    }
+
+    .usuarios-superior h2 {
+        margin: 0;
+        color: var(--verde-principal);
+    }
+
+    .tabla-contenedor {
+        background: var(--blanco);
+        border: 1px solid var(--borde);
+        border-radius: 14px;
+        box-shadow: var(--sombra);
+        overflow-x: auto;
+    }
+
+    .tabla-contenedor table {
+        margin-top: 0;
+        min-width: 800px;
+    }
+
+    .estado-activo,
+    .estado-inactivo {
+        display: inline-block;
+        padding: 5px 10px;
+        border-radius: 20px;
+        font-size: 0.8rem;
+        font-weight: 700;
+    }
+
+    .estado-activo {
+        background: #E1F2E6;
+        color: #25623A;
+    }
+
+    .estado-inactivo {
+        background: #F4E4E4;
+        color: #8B3434;
+    }
+
+    .acciones {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+
+    .btn-editar {
+        display: inline-block;
+        padding: 7px 12px;
+        border-radius: 7px;
+        background: var(--verde-principal);
+        color: white;
+        text-decoration: none;
+        font-size: 0.82rem;
+        font-weight: 700;
+    }
+
+    .btn-editar:hover {
+        background: var(--verde-oscuro);
+    }
+
+    .btn-deshabilitar {
+        padding: 7px 12px;
+        border: 1px solid #B86666;
+        border-radius: 7px;
+        background: white;
+        color: #8B3434;
+        font-size: 0.82rem;
+        font-weight: 700;
+        cursor: pointer;
+    }
+
+    .sin-registros {
+        text-align: center;
+        padding: 35px;
+        color: var(--texto-suave);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="usuarios-superior">
+    <div>
+        <h2>Listado de usuarios</h2>
+    </div>
+
+    <a href="{% url 'usuarios:crear_usuario' %}" class="btn-olivo">
+        + Nuevo usuario
+    </a>
+</div>
+
+<div class="tabla-contenedor">
+    <table>
+        <thead>
+            <tr>
+                <th>Nombre</th>
+                <th>Apellido</th>
+                <th>Correo</th>
+                <th>Rol</th>
+                <th>Estado</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for usuario in usuarios %}
+            <tr>
+                <td>{{ usuario.nombres }}</td>
+                <td>{{ usuario.apellidos }}</td>
+                <td>{{ usuario.correo }}</td>
+                <td>{{ usuario.rol.nombre_rol }}</td>
+
+                <td>
+                    {% if usuario.estado_cuenta %}
+                        <span class="estado-activo">Activo</span>
+                    {% else %}
+                        <span class="estado-inactivo">Deshabilitado</span>
+                    {% endif %}
+                </td>
+
+                <td>
+                    <div class="acciones">
+                        <a
+                            href="{% url 'usuarios:editar_usuario' usuario.id_usuario %}"
+                            class="btn-editar"
+                        >
+                            Editar
+                        </a>
+
+                        {% if usuario.estado_cuenta %}
+                            <form
+                                method="post"
+                                action="{% url 'usuarios:deshabilitar_usuario' usuario.id_usuario %}"
+                                style="display: inline;"
+                            >
+                                {% csrf_token %}
+                                <button
+                                    type="submit"
+                                    class="btn-deshabilitar"
+                                    onclick="return confirm('¿Seguro que deseas deshabilitar esta cuenta?');"
+                                >
+                                    Deshabilitar
+                                </button>
+                            </form>
+                        {% else %}
+                            <form
+                                method="post"
+                                action="{% url 'usuarios:habilitar_usuario' usuario.id_usuario %}"
+                                style="display: inline;"
+                            >
+                                {% csrf_token %}
+                                <button
+                                    type="submit"
+                                    class="btn-editar"
+                                    style="border: none; cursor: pointer;"
+                                    onclick="return confirm('¿Seguro que deseas habilitar esta cuenta?');"
+                                >
+                                    Habilitar
+                                </button>
+                            </form>
+                        {% endif %}
+                    </div>
+                </td>
+            </tr>
+
+            {% empty %}
+            <tr>
+                <td colspan="6" class="sin-registros">
+                    No hay usuarios registrados.
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+{% endblock %}

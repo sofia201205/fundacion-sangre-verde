@@ -1,28 +1,74 @@
-
+﻿
 from django import forms
 
-from applications.usuarios.models import AreaAtencion
-
-from .models import (
+from applications.voluntarios.models import (
     PostulacionVoluntario,
     EvaluacionPostulacion,
 )
 
+from applications.usuarios.models import AreaAtencion
+
+
 class PostulacionVoluntarioForm(forms.ModelForm):
 
+    # Prefijo telef├│nico: un d├¡gito despu├®s de +56
+    prefijo_telefono = forms.CharField(
+        label="Prefijo telef├│nico",
+        max_length=1,
+        required=True,
+        widget=forms.TextInput(attrs={
+            "class": "campo-prefijo",
+            "placeholder": "X",
+            "maxlength": "1",
+            "pattern": "[0-9]",
+            "inputmode": "numeric",
+            "autocomplete": "tel-national",
+            "oninput": "this.value = this.value.replace(/[^0-9]/g, '').slice(0,1)",
+        })
+    )
+
+    # N├║mero telef├│nico: ocho d├¡gitos
+    numero_telefono = forms.CharField(
+        label="N├║mero de tel├®fono",
+        max_length=8,
+        required=True,
+        widget=forms.TextInput(attrs={
+            "class": "campo-numero",
+            "placeholder": "XXXXXXXX",
+            "maxlength": "8",
+            "pattern": "[0-9]{8}",
+            "inputmode": "numeric",
+            "autocomplete": "tel-national",
+            "oninput": "this.value = this.value.replace(/[^0-9]/g, '').slice(0,8)",
+        })
+    )
+
+    # Documentos requeridos
     certificado_antecedentes = forms.FileField(
         label="Certificado de antecedentes",
-        required=True
+        required=True,
+        widget=forms.FileInput(attrs={
+            "class": "campo-archivo",
+            "accept": ".pdf,.jpg,.jpeg,.png,.doc,.docx",
+        })
     )
 
     certificado_titulo = forms.FileField(
-        label="Certificado de título profesional",
-        required=True
+        label="Certificado de t├¡tulo profesional",
+        required=True,
+        widget=forms.FileInput(attrs={
+            "class": "campo-archivo",
+            "accept": ".pdf,.jpg,.jpeg,.png,.doc,.docx",
+        })
     )
 
     curriculum_vitae = forms.FileField(
-        label="Currículum vitae",
-        required=True
+        label="Curr├¡culum vitae",
+        required=True,
+        widget=forms.FileInput(attrs={
+            "class": "campo-archivo",
+            "accept": ".pdf,.jpg,.jpeg,.png,.doc,.docx",
+        })
     )
 
     class Meta:
@@ -33,30 +79,56 @@ class PostulacionVoluntarioForm(forms.ModelForm):
             "apellidos",
             "rut",
             "correo",
-            "telefono",
             "area_interes",
             "antecedentes_generales",
             "motivacion",
         ]
 
-        labels = {
-            "nombres": "Nombres",
-            "apellidos": "Apellidos",
-            "rut": "RUT",
-            "correo": "Correo electrónico",
-            "telefono": "Teléfono",
-            "area_interes": "Área de interés",
-            "antecedentes_generales": "Antecedentes generales",
-            "motivacion": "Motivación para postular",
-        }
-
         widgets = {
-            "antecedentes_generales": forms.Textarea(
-                attrs={"rows": 4}
-            ),
-            "motivacion": forms.Textarea(
-                attrs={"rows": 4}
-            ),
+            "nombres": forms.TextInput(attrs={
+                "class": "form-control",
+                "placeholder": "Ingrese sus nombres",
+                "autocomplete": "given-name",
+            }),
+
+            "apellidos": forms.TextInput(attrs={
+                "class": "form-control",
+                "placeholder": "Ingrese sus apellidos",
+                "autocomplete": "family-name",
+            }),
+
+            "rut": forms.TextInput(attrs={
+                "class": "form-control",
+                "placeholder": "Ejemplo: 12345678-9",
+            }),
+
+            "correo": forms.EmailInput(attrs={
+                "class": "form-control",
+                "placeholder": "ejemplo@correo.cl",
+                "autocomplete": "email",
+            }),
+
+            "area_interes": forms.Select(attrs={
+                "class": "form-control",
+            }),
+
+            "antecedentes_generales": forms.Textarea(attrs={
+                "class": "form-control",
+                "rows": 4,
+                "placeholder": (
+                    "Describa su experiencia, estudios, habilidades "
+                    "u otros antecedentes relevantes para el voluntariado..."
+                ),
+            }),
+
+            "motivacion": forms.Textarea(attrs={
+                "class": "form-control",
+                "rows": 4,
+                "placeholder": (
+                    "Cu├®ntenos por qu├® desea formar parte "
+                    "de Fundaci├│n Sangre Verde..."
+                ),
+            }),
         }
 
     def __init__(self, *args, **kwargs):
@@ -66,19 +138,32 @@ class PostulacionVoluntarioForm(forms.ModelForm):
             AreaAtencion.objects.filter(estado_area=True)
         )
 
-        self.fields["area_interes"].empty_label = (
-            "Selecciona un área"
-        )
+        self.fields["area_interes"].empty_label = "Seleccionar Opci├│n"
 
-    def clean(self):
-        cleaned_data = super().clean()
+    # Validar el d├¡gito del prefijo telef├│nico
+    def clean_prefijo_telefono(self):
+        prefijo = self.cleaned_data["prefijo_telefono"]
 
-        archivos = [
-            "certificado_antecedentes",
-            "certificado_titulo",
-            "curriculum_vitae",
-        ]
+        if not prefijo.isdigit() or len(prefijo) != 1:
+            raise forms.ValidationError(
+                "Ingrese un solo d├¡gito para el prefijo telef├│nico."
+            )
 
+        return prefijo
+
+    # Validar los ocho d├¡gitos del tel├®fono
+    def clean_numero_telefono(self):
+        numero = self.cleaned_data["numero_telefono"]
+
+        if not numero.isdigit() or len(numero) != 8:
+            raise forms.ValidationError(
+                "El n├║mero telef├│nico debe contener exactamente 8 d├¡gitos."
+            )
+
+        return numero
+
+    # Validar formato y tama├▒o de cada documento
+    def validar_documento(self, archivo):
         extensiones_permitidas = [
             ".pdf",
             ".jpg",
@@ -88,26 +173,49 @@ class PostulacionVoluntarioForm(forms.ModelForm):
             ".docx",
         ]
 
-        for campo in archivos:
-            archivo = cleaned_data.get(campo)
+        extension = "." + archivo.name.rsplit(".", 1)[-1].lower()
 
-            if archivo:
-                extension = "." + archivo.name.rsplit(".", 1)[-1].lower()
+        if extension not in extensiones_permitidas:
+            raise forms.ValidationError(
+                "Formato no permitido. Utilice PDF, JPG, JPEG, PNG, DOC o DOCX."
+            )
 
-                if extension not in extensiones_permitidas:
-                    self.add_error(
-                        campo,
-                        "Formato no permitido. Adjunte PDF, JPG, PNG o DOC."
-                    )
+        if archivo.size > 10 * 1024 * 1024:
+            raise forms.ValidationError(
+                "El archivo no puede superar los 10 MB."
+            )
 
-                if archivo.size > 10 * 1024 * 1024:
-                    self.add_error(
-                        campo,
-                        "El archivo no puede superar los 10 MB."
-                    )
+        return archivo
 
-        return cleaned_data
+    def clean_certificado_antecedentes(self):
+        archivo = self.cleaned_data["certificado_antecedentes"]
+        return self.validar_documento(archivo)
 
+    def clean_certificado_titulo(self):
+        archivo = self.cleaned_data["certificado_titulo"]
+        return self.validar_documento(archivo)
+
+    def clean_curriculum_vitae(self):
+        archivo = self.cleaned_data["curriculum_vitae"]
+        return self.validar_documento(archivo)
+
+    # Guardar el tel├®fono completo en el modelo
+    def save(self, commit=True):
+        postulacion = super().save(commit=False)
+
+        prefijo = self.cleaned_data["prefijo_telefono"]
+        numero = self.cleaned_data["numero_telefono"]
+
+        postulacion.telefono = f"+56{prefijo} {numero}"
+
+        if commit:
+            postulacion.save()
+            self.save_m2m()
+
+        return postulacion
+
+
+# Formulario de evaluaci├│n de postulaciones
 class EvaluacionPostulacionForm(forms.ModelForm):
 
     class Meta:
@@ -118,14 +226,14 @@ class EvaluacionPostulacionForm(forms.ModelForm):
             "observaciones",
         ]
 
-        labels = {
-            "resultado": "Resultado de la evaluación",
-            "observaciones": "Observaciones",
-        }
-
         widgets = {
-            "observaciones": forms.Textarea(
-                attrs={"rows": 4}
-            ),
-        }
+            "resultado": forms.Select(attrs={
+                "class": "form-control",
+            }),
 
+            "observaciones": forms.Textarea(attrs={
+                "class": "form-control",
+                "rows": 4,
+                "placeholder": "Ingrese sus observaciones...",
+            }),
+        }

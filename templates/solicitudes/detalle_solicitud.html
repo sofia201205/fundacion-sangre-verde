@@ -1,0 +1,77 @@
+{% extends "base_sangre_verde.html" %}
+
+{% block title %}Solicitud #{{ solicitud.id_solicitud }} | Fundación Sangre Verde{% endblock %}
+
+{% block extra_css %}{% include "solicitudes/_estilos_profesional.html" %}{% endblock %}
+
+{% block banner %}
+<section class="banner-seccion">
+    <div class="banner-contenido">
+        <h1>Solicitud #{{ solicitud.id_solicitud }}</h1>
+        <p>Datos de la solicitud y contacto del solicitante para coordinar la atención.</p>
+    </div>
+</section>
+{% endblock %}
+
+{% block content %}
+<div class="pf">
+    {% include "solicitudes/_tabs_profesional.html" with activa="asignadas" %}
+
+    <ol class="pf-migas" aria-label="Migas de pan">
+        <li><a href="{% url 'solicitudes:solicitudes_asignadas' %}">Solicitudes asignadas</a></li>
+        <li aria-current="page">Solicitud #{{ solicitud.id_solicitud }}</li>
+    </ol>
+
+    <section class="pf-card">
+        <div class="pf-card-cabecera">
+            <h2>Resumen de la solicitud</h2>
+            {% include "solicitudes/_badge_estado.html" with estado_texto=solicitud.estado_actual %}
+        </div>
+        <div class="pf-card-cuerpo">
+            <div class="pf-datos">
+                <div class="pf-dato">
+                    <span class="pf-dato-label">Área</span>
+                    <span class="pf-dato-valor">{{ solicitud.area.nombre_area }}</span>
+                </div>
+                <div class="pf-dato">
+                    <span class="pf-dato-label">Beneficiario</span>
+                    <span class="pf-dato-valor">{{ solicitud.beneficiario.nombres }} {{ solicitud.beneficiario.apellidos }}</span>
+                </div>
+                <div class="pf-dato">
+                    <span class="pf-dato-label">Fecha de recepción</span>
+                    <span class="pf-dato-valor">{{ solicitud.fecha_hora_recepcion|date:"d/m/Y H:i" }}</span>
+                </div>
+                <div class="pf-dato pf-dato-ancho">
+                    <span class="pf-dato-label">Motivo de consulta</span>
+                    <span class="pf-dato-valor">{{ solicitud.motivo_consulta }}</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="pf-card">
+        <div class="pf-card-cabecera">
+            <h2>Datos de contacto del solicitante</h2>
+        </div>
+        <div class="pf-card-cuerpo">
+            <div class="pf-datos">
+                <div class="pf-dato">
+                    <span class="pf-dato-label">Nombre</span>
+                    <span class="pf-dato-valor">{{ solicitud.solicitante.nombres }} {{ solicitud.solicitante.apellidos }}</span>
+                </div>
+                <div class="pf-dato">
+                    <span class="pf-dato-label">Correo</span>
+                    <span class="pf-dato-valor"><a class="pf-link" href="mailto:{{ solicitud.solicitante.correo }}">{{ solicitud.solicitante.correo }}</a></span>
+                </div>
+                <div class="pf-dato">
+                    <span class="pf-dato-label">Teléfono</span>
+                    <span class="pf-dato-valor"><a class="pf-link" href="tel:{{ solicitud.solicitante.telefono|cut:' ' }}">{{ solicitud.solicitante.telefono }}</a></span>
+                </div>
+            </div>
+        </div>
+        <div class="pf-card-pie">
+            <a class="pf-btn pf-btn-secundario" href="{% url 'solicitudes:solicitudes_asignadas' %}">Volver a solicitudes asignadas</a>
+        </div>
+    </section>
+</div>
+{% endblock %}

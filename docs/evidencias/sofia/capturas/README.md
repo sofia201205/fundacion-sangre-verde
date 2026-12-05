@@ -1,0 +1,36 @@
+# Índice de capturas — Sofía Parra
+
+- [30 de noviembre y 1 de diciembre: 9 capturas](30_noviembre_01_diciembre/README.md)
+- [1 al 3 de diciembre: 97 capturas](01_al_03_diciembre/README.md)
+- [4 de diciembre: 113 capturas](04_diciembre/README.md)
+
+**Total:** 219 capturas, con enlaces individuales en los índices.
+
+## Comprobación técnica final del 4 de diciembre
+
+Salida transcrita de la terminal compartida tras integrar el PR #100 (no es una ejecución nueva):
+
+```text
+git status
+On branch main
+Your branch is up to date with 'origin/main'.
+nothing to commit, working tree clean
+
+python manage.py check
+System check identified no issues (0 silenced).
+
+python manage.py makemigrations --check --dry-run --noinput
+No changes detected
+
+python manage.py migrate --plan
+Planned operations:
+  No planned migration operations.
+```
+
+- [PR #95](https://github.com/sofia201205/fundacion-sangre-verde/pull/95)
+- [PR #97](https://github.com/sofia201205/fundacion-sangre-verde/pull/97)
+- [PR #100](https://github.com/sofia201205/fundacion-sangre-verde/pull/100), integrado en `main` mediante `06a95a3`.
+
+## Alcance
+
+Los grupos documentales pueden contener antecedentes del mismo día; los resultados se interpretan según la fecha y etapa indicada. Pruebas realizadas en entorno local con cuentas y datos de prueba. Las pruebas de aportes y permutas corresponden a la integración de módulos del equipo, no a la autoría exclusiva de sus funcionalidades. El envío real de correo, el flujo de beneficiarios familiares, la integración del calendario y la validación de producción siguen pendientes. No se incluyen conversaciones privadas, archivos de usuarios, contraseñas ni archivos de configuración. Revisar las imágenes antes de publicar fuera del repositorio privado.

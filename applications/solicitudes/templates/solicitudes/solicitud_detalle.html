@@ -1,0 +1,489 @@
+{% extends "base_sangre_verde.html" %}
+
+{% block title %}Solicitud #{{ solicitud.pk }} | Fundación Sangre Verde{% endblock %}
+
+{% block banner %}
+<section class="banner-seccion">
+    <div class="banner-contenido">
+        <h1>Solicitud #{{ solicitud.pk }}</h1>
+        <p>
+            Revisa los antecedentes, documentos, estado y asignación
+            profesional de la solicitud.
+        </p>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .detalle-solicitud-contenedor {
+        max-width: 1000px;
+        margin: 0 auto;
+    }
+
+    .detalle-superior {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+        flex-wrap: wrap;
+        margin-bottom: 22px;
+    }
+
+    .estado-solicitud {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 7px 13px;
+        border-radius: 20px;
+        background: var(--verde-principal);
+        color: white;
+        font-size: 0.82rem;
+        font-weight: 700;
+    }
+
+    .estado-solicitud::before {
+        content: "";
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: var(--amarillo);
+    }
+
+    .detalle-card {
+        background: var(--blanco);
+        border: 1px solid var(--borde);
+        border-radius: 14px;
+        box-shadow: var(--sombra);
+        padding: 24px;
+        margin-bottom: 20px;
+    }
+
+    .detalle-card h2 {
+        margin: 0 0 20px;
+        padding-bottom: 10px;
+        border-bottom: 2px solid var(--verde-suave);
+        color: var(--verde-principal);
+        font-size: 1.15rem;
+    }
+
+    .detalle-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 18px;
+    }
+
+    .dato {
+        background: #F7F9F6;
+        border: 1px solid var(--borde);
+        border-radius: 9px;
+        padding: 15px;
+    }
+
+    .dato-label {
+        display: block;
+        margin-bottom: 5px;
+        color: var(--verde-oliva);
+        font-size: 0.76rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.3px;
+    }
+
+    .dato-valor {
+        color: var(--texto);
+        font-size: 0.95rem;
+        font-weight: 600;
+        overflow-wrap: anywhere;
+    }
+
+    .texto-detalle {
+        margin: 0;
+        color: var(--texto);
+        line-height: 1.65;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+    }
+
+    .documentos-lista {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+    }
+
+    .documento-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+        padding: 14px 0;
+        border-bottom: 1px solid var(--borde);
+    }
+
+    .documento-item:last-child {
+        border-bottom: none;
+    }
+
+    .documento-nombre {
+        color: var(--texto);
+        font-weight: 600;
+        overflow-wrap: anywhere;
+    }
+
+    .btn-accion {
+        display: inline-block;
+        padding: 9px 14px;
+        border-radius: 7px;
+        background: var(--verde-principal);
+        color: white;
+        text-decoration: none;
+        font-size: 0.82rem;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    .btn-accion:hover {
+        background: var(--verde-oscuro);
+    }
+
+    .acciones-card {
+        margin-top: 18px;
+    }
+
+    .mensaje-info {
+        margin-top: 15px;
+        padding: 14px 16px;
+        border-radius: 9px;
+        background: var(--verde-suave);
+        color: var(--texto);
+        line-height: 1.5;
+    }
+
+    .mensaje-aviso {
+        margin-top: 20px;
+        padding: 14px 16px;
+        border-radius: 9px;
+        background: #FFF7D9;
+        border: 1px solid #E9D98A;
+        color: #685400;
+        line-height: 1.5;
+    }
+
+    .subtitulo {
+        margin: 18px 0 8px;
+        color: var(--verde-principal);
+        font-size: 0.95rem;
+    }
+
+    @media (max-width: 700px) {
+        .detalle-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .documento-item {
+            align-items: flex-start;
+            flex-direction: column;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="detalle-solicitud-contenedor">
+
+    <div class="detalle-superior">
+
+        <a
+            href="{% url 'solicitudes:coordinador_lista' %}"
+            class="btn-secundario"
+        >
+            Volver al listado
+        </a>
+
+        <span class="estado-solicitud">
+            {{ solicitud.get_estado_display }}
+        </span>
+
+    </div>
+
+    <section class="detalle-card">
+
+        <h2>Información de la solicitud</h2>
+
+        <div class="detalle-grid">
+
+            <div class="dato">
+                <span class="dato-label">Beneficiario</span>
+                <span class="dato-valor">
+                    {{ solicitud.beneficiario }}
+                </span>
+            </div>
+
+            <div class="dato">
+                <span class="dato-label">Solicitante</span>
+                <span class="dato-valor">
+                    {{ solicitud.solicitante }}
+                </span>
+            </div>
+
+            <div class="dato">
+                <span class="dato-label">Área de atención</span>
+                <span class="dato-valor">
+                    {{ solicitud.area }}
+                </span>
+            </div>
+
+            <div class="dato">
+                <span class="dato-label">Fecha de solicitud</span>
+                <span class="dato-valor">
+                    {{ solicitud.fecha_solicitud|date:"d/m/Y H:i" }}
+                </span>
+            </div>
+
+        </div>
+
+    </section>
+
+    <section class="detalle-card">
+
+        <h2>Motivo de la solicitud</h2>
+
+        <p class="texto-detalle">
+            {{ solicitud.motivo }}
+        </p>
+
+    </section>
+
+    <section class="detalle-card">
+
+        <h2>Antecedentes</h2>
+
+        <p class="texto-detalle">
+            {{ solicitud.antecedentes|default:"Sin antecedentes registrados." }}
+        </p>
+
+    </section>
+
+    <section class="detalle-card">
+
+        <h2>Documentos adjuntos</h2>
+
+        <ul class="documentos-lista">
+
+            {% for documento in solicitud.documentos.all %}
+
+                <li class="documento-item">
+
+                    <span class="documento-nombre">
+                        {{ documento.nombre }}
+                    </span>
+
+                    <a
+                        href="{% url 'solicitudes:documento_descargar' solicitud.pk documento.pk %}"
+                        class="btn-accion"
+                    >
+                        Descargar
+                    </a>
+
+                </li>
+
+            {% empty %}
+
+                <li class="texto-detalle">
+                    Esta solicitud no tiene documentos adjuntos.
+                </li>
+
+            {% endfor %}
+
+        </ul>
+
+    </section>
+
+    <section class="detalle-card">
+
+        <h2>Resultado de la revisión</h2>
+
+        {% if solicitud.revision %}
+
+            <div class="detalle-grid">
+
+                <div class="dato">
+                    <span class="dato-label">Resultado</span>
+                    <span class="dato-valor">
+                        {{ solicitud.revision.get_resultado_display }}
+                    </span>
+                </div>
+
+                <div class="dato">
+                    <span class="dato-label">Revisado por</span>
+                    <span class="dato-valor">
+                        {{ solicitud.revision.revisado_por }}
+                    </span>
+                </div>
+
+                <div class="dato">
+                    <span class="dato-label">Fecha de evaluación</span>
+                    <span class="dato-valor">
+                        {{ solicitud.revision.fecha_evaluacion|date:"d/m/Y H:i" }}
+                    </span>
+                </div>
+
+            </div>
+
+            <h3 class="subtitulo">Observaciones</h3>
+
+            <p class="texto-detalle">
+                {{ solicitud.revision.observaciones|default:"Sin observaciones." }}
+            </p>
+
+        {% else %}
+
+            <p class="texto-detalle">
+                Todavía no se ha registrado una revisión.
+            </p>
+
+        {% endif %}
+
+        {% if perms.solicitudes.change_solicitud %}
+
+            <div class="acciones-card">
+
+                <a
+                    href="{% url 'solicitudes:registrar_revision' solicitud.pk %}"
+                    class="btn-accion"
+                >
+                    {% if solicitud.revision %}
+                        Editar revisión
+                    {% else %}
+                        Registrar revisión
+                    {% endif %}
+                </a>
+
+            </div>
+
+        {% endif %}
+
+    </section>
+
+    <section class="detalle-card">
+
+        <h2>Estado de la solicitud</h2>
+
+        <p class="texto-detalle">
+            Estado actual:
+            <strong>{{ solicitud.get_estado_display }}</strong>
+        </p>
+
+        {% if solicitud.estado == "aprobada" %}
+
+            {% if perms.solicitudes.change_solicitud %}
+
+                <div class="acciones-card">
+
+                    <a
+                        href="{% url 'solicitudes:actualizar_estado' solicitud.pk %}"
+                        class="btn-accion"
+                    >
+                        Actualizar estado
+                    </a>
+
+                </div>
+
+            {% endif %}
+
+        {% else %}
+
+            <div class="mensaje-info">
+                La solicitud debe estar aprobada para actualizar su estado.
+            </div>
+
+        {% endif %}
+
+    </section>
+
+    <section class="detalle-card">
+
+        <h2>Profesional asignado</h2>
+
+        {% if solicitud.asignacion %}
+
+            <div class="detalle-grid">
+
+                <div class="dato">
+                    <span class="dato-label">Profesional</span>
+                    <span class="dato-valor">
+                        {{ solicitud.asignacion.profesional.usuario }}
+                    </span>
+                </div>
+
+                <div class="dato">
+                    <span class="dato-label">Área</span>
+                    <span class="dato-valor">
+                        {{ solicitud.asignacion.profesional.area }}
+                    </span>
+                </div>
+
+                <div class="dato">
+                    <span class="dato-label">Asignado por</span>
+                    <span class="dato-valor">
+                        {{ solicitud.asignacion.asignado_por }}
+                    </span>
+                </div>
+
+                <div class="dato">
+                    <span class="dato-label">Última actualización</span>
+                    <span class="dato-valor">
+                        {{ solicitud.asignacion.fecha_actualizacion|date:"d/m/Y H:i" }}
+                    </span>
+                </div>
+
+            </div>
+
+        {% else %}
+
+            <p class="texto-detalle">
+                Todavía no se ha asignado un profesional.
+            </p>
+
+        {% endif %}
+
+        {% if perms.solicitudes.change_solicitud %}
+
+            {% if solicitud.estado == "aprobada" %}
+
+                <div class="acciones-card">
+
+                    <a
+                        href="{% url 'solicitudes:asignar_profesional' solicitud.pk %}"
+                        class="btn-accion"
+                    >
+                        {% if solicitud.asignacion %}
+                            Cambiar profesional
+                        {% else %}
+                            Asignar profesional
+                        {% endif %}
+                    </a>
+
+                </div>
+
+            {% else %}
+
+                <div class="mensaje-info">
+                    La solicitud debe estar aprobada para asignar un profesional.
+                </div>
+
+            {% endif %}
+
+        {% endif %}
+
+    </section>
+
+    <div class="mensaje-aviso">
+        Consultar los antecedentes y descargar documentos no modifica
+        el estado de la solicitud.
+    </div>
+
+</div>
+
+{% endblock %}
