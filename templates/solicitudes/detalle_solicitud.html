@@ -8,7 +8,7 @@
 <section class="banner-seccion">
     <div class="banner-contenido">
         <h1>Solicitud #{{ solicitud.id_solicitud }}</h1>
-        <p>Datos de la solicitud y contacto del solicitante para coordinar la atención.</p>
+        <p>Revisa la información de la solicitud y los datos de contacto necesarios para coordinar la atención</p>
     </div>
 </section>
 {% endblock %}
@@ -38,7 +38,7 @@
                     <span class="pf-dato-valor">{{ solicitud.beneficiario.nombres }} {{ solicitud.beneficiario.apellidos }}</span>
                 </div>
                 <div class="pf-dato">
-                    <span class="pf-dato-label">Fecha de recepción</span>
+                    <span class="pf-dato-label">Fecha y hora de recepción</span>
                     <span class="pf-dato-valor">{{ solicitud.fecha_hora_recepcion|date:"d/m/Y H:i" }}</span>
                 </div>
                 <div class="pf-dato pf-dato-ancho">
@@ -56,21 +56,21 @@
         <div class="pf-card-cuerpo">
             <div class="pf-datos">
                 <div class="pf-dato">
-                    <span class="pf-dato-label">Nombre</span>
+                    <span class="pf-dato-label">Nombre del solicitante</span>
                     <span class="pf-dato-valor">{{ solicitud.solicitante.nombres }} {{ solicitud.solicitante.apellidos }}</span>
                 </div>
                 <div class="pf-dato">
-                    <span class="pf-dato-label">Correo</span>
+                    <span class="pf-dato-label">Correo electrónico</span>
                     <span class="pf-dato-valor"><a class="pf-link" href="mailto:{{ solicitud.solicitante.correo }}">{{ solicitud.solicitante.correo }}</a></span>
                 </div>
                 <div class="pf-dato">
-                    <span class="pf-dato-label">Teléfono</span>
+                    <span class="pf-dato-label">Teléfono de contacto</span>
                     <span class="pf-dato-valor"><a class="pf-link" href="tel:{{ solicitud.solicitante.telefono|cut:' ' }}">{{ solicitud.solicitante.telefono }}</a></span>
                 </div>
             </div>
         </div>
         <div class="pf-card-pie">
-            <a class="pf-btn pf-btn-secundario" href="{% url 'solicitudes:solicitudes_asignadas' %}">Volver a solicitudes asignadas</a>
+            <a class="pf-btn pf-btn-secundario" href="{% url 'solicitudes:solicitudes_asignadas' %}">Volver a  mis solicitudes asignadas</a>
         </div>
     </section>
 </div>
