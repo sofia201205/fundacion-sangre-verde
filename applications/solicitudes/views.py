@@ -347,7 +347,8 @@ class SolicitudesParaAsignarView(SolicitudesCoordinadorView):
 
     def get_queryset(self):
         return super().get_queryset().filter(
-            estado=Solicitud.Estado.APROBADA,
+            estado=Solicitud.Estado.APROBADA, 
+            asignacion__isnull=True,
         )
 
 
