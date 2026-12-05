@@ -315,6 +315,7 @@ class SolicitudesCoordinadorView(LoginRequiredMixin, ListView):
     template_name = "solicitudes/coordinador_lista.html"
     context_object_name = "solicitudes"
     login_url = "/solicitudes/ingresar/"
+    paginate_by = 10
 
     def dispatch(self, request, *args, **kwargs):
         if not request.user.is_authenticated:
@@ -346,7 +347,8 @@ class SolicitudesParaAsignarView(SolicitudesCoordinadorView):
 
     def get_queryset(self):
         return super().get_queryset().filter(
-            estado=Solicitud.Estado.APROBADA,
+            estado=Solicitud.Estado.APROBADA, 
+            asignacion__isnull=True,
         )
 
 

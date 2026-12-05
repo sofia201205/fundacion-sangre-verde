@@ -235,11 +235,23 @@
             </div>
 
             <div class="dato">
-                <span class="dato-label">Fecha de solicitud</span>
-                <span class="dato-valor">
-                    {{ solicitud.fecha_solicitud|date:"d/m/Y H:i" }}
-                </span>
-            </div>
+    <span class="dato-label">Fecha de solicitud</span>
+    <span class="dato-valor">
+        {{ solicitud.fecha_solicitud|date:"d/m/Y H:i" }}
+    </span>
+</div>
+
+<div class="dato">
+    <span class="dato-label">Fecha de atención</span>
+    <span class="dato-valor">
+        {% if solicitud.cita %}
+            {{ solicitud.cita.fecha|date:"d/m/Y" }}
+            - {{ solicitud.cita.hora_inicio|time:"H:i" }}
+        {% else %}
+            Sin cita registrada
+        {% endif %}
+    </span>
+</div>
 
         </div>
 
