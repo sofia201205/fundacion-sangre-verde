@@ -36,6 +36,7 @@
     .pf .pf-ir-atendidas { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 16px; padding: 14px 20px; border: 1px dashed var(--verde-oliva); border-radius: 14px; background: #fafbf7; color: var(--verde-principal); text-decoration: none; font-size: 0.92rem; }
     .pf .pf-ir-atendidas:hover { background: var(--verde-suave); }
     .pf .pf-ir-atendidas span:last-child { font-weight: 700; }
+    .pf .pf-sol-info .pf-agendada { color: var(--verde-oliva); font-weight: 700; }
 </style>
 {% endblock %}
 
@@ -55,12 +56,12 @@
     {% if asignaciones %}
     <div class="pf-resumen">
         <div class="pf-stat pf-stat-pendientes">
-            <span class="pf-stat-numero">{{ pendientes|length }}</span>
+            <span class="pf-stat-numero">{{ por_atender }}</span>
             <span class="pf-stat-etiqueta">Por atender</span>
         </div>
         <p class="pf-como">
-            <strong>¿Cómo funciona?</strong> Abre una solicitud, contacta a la persona y, cuando la atiendas, márcala como atendida.
-            Las ya atendidas pasan a <a class="pf-link" href="{% url 'solicitudes:historial_atenciones' %}">Atenciones realizadas</a>.
+            <strong>¿Cómo funciona?</strong> Abre una solicitud, contacta a la persona y agenda la atención.
+            Cuando pase la fecha de la atención, la solicitud pasa a <a class="pf-link" href="{% url 'solicitudes:historial_atenciones' %}">Atenciones realizadas</a>.
         </p>
     </div>
 
@@ -77,9 +78,22 @@
                     <a class="pf-btn pf-btn-sm pf-btn-primario" href="{% url 'solicitudes:detalle_solicitud' asignacion.solicitud.id_solicitud %}">Abrir y atender</a>
                 </div>
             </li>
-            {% empty %}
-            <li class="pf-grupo-vacio">No tienes solicitudes por atender. ¡Vas al día!</li>
             {% endfor %}
+            {% for asignacion in agendadas %}
+            <li class="pf-sol">
+                <span class="pf-id">#{{ asignacion.solicitud.id_solicitud }}</span>
+                <div class="pf-sol-info">
+                    <strong>{{ asignacion.solicitud.area.nombre_area }} · {{ asignacion.solicitud.beneficiario.nombres }} {{ asignacion.solicitud.beneficiario.apellidos }}</strong>
+                    <span class="pf-agendada">Atención agendada: {{ asignacion.cita.fecha_atencion|date:"d/m/Y" }} a las {{ asignacion.cita.hora_atencion|time:"H:i" }}</span>
+                </div>
+                <div class="pf-sol-acciones">
+                    <a class="pf-btn pf-btn-sm pf-btn-secundario" href="{% url 'solicitudes:detalle_solicitud' asignacion.solicitud.id_solicitud %}">Ver detalle</a>
+                </div>
+            </li>
+            {% endfor %}
+            {% if not pendientes and not agendadas %}
+            <li class="pf-grupo-vacio">No tienes solicitudes por atender. ¡Vas al día!</li>
+            {% endif %}
         </ul>
     </section>
 

@@ -1,5 +1,5 @@
 import calendar
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
@@ -59,8 +59,11 @@ def _resumen(fechas, profesional, disponibilidades):
         .select_related("solicitud", "solicitud__area", "beneficiario")
         .order_by("hora_atencion")
     )
+    ahora = timezone.now()
     citas_por_fecha = {}
     for atencion in atenciones:
+        momento = timezone.make_aware(datetime.combine(atencion.fecha_atencion, atencion.hora_atencion))
+        atencion.realizada = momento <= ahora
         citas_por_fecha.setdefault(atencion.fecha_atencion, []).append(atencion)
 
     dias = []
@@ -68,14 +71,13 @@ def _resumen(fechas, profesional, disponibilidades):
         bloques = [d for d in disponibilidades if d.dia_semana == fecha.weekday()]
         horas = sorted({h for b in bloques for h in b.bloques()})
         citas = citas_por_fecha.get(fecha, [])
-        ocupadas = {c.hora_atencion.replace(second=0, microsecond=0): c for c in citas}
+        # Puede haber más de una cita a la misma hora (datos antiguos): se muestran todas.
+        por_hora = {}
+        for cita in citas:
+            por_hora.setdefault(cita.hora_atencion.replace(second=0, microsecond=0), []).append(cita)
 
-        filas = [{"hora": h, "atencion": ocupadas.get(h)} for h in horas]
-        # Citas registradas fuera del horario configurado también se muestran.
-        for hora, cita in ocupadas.items():
-            if hora not in horas:
-                filas.append({"hora": hora, "atencion": cita})
-        filas.sort(key=lambda f: f["hora"])
+        todas = sorted(set(horas) | set(por_hora))
+        filas = [{"hora": h, "atenciones": por_hora.get(h, [])} for h in todas]
 
         dias.append(
             {
@@ -84,7 +86,7 @@ def _resumen(fechas, profesional, disponibilidades):
                 "horario": _texto_horario(bloques),
                 "filas": filas,
                 "citas": citas,
-                "libres": sum(1 for h in horas if h not in ocupadas),
+                "libres": sum(1 for h in horas if h not in por_hora),
             }
         )
     return dias

@@ -124,6 +124,38 @@ class RecuperarContrasenaConfirmView(PasswordResetConfirmView):
 
         return respuesta
 
+def _ya_ocurrio(atencion):
+    """Una atención agendada pasa a ser realizada cuando llega su fecha y hora."""
+    from datetime import datetime
+
+    from django.utils import timezone
+
+    momento = timezone.make_aware(datetime.combine(atencion.fecha_atencion, atencion.hora_atencion))
+    return momento <= timezone.now()
+
+
+def _hora_ocupada(form, profesional, excluir_id=None):
+    """Evita que un profesional tenga dos atenciones activas el mismo día a la misma hora."""
+    fecha = form.cleaned_data.get("fecha_atencion")
+    hora = form.cleaned_data.get("hora_atencion")
+    if not fecha or not hora:
+        return False
+    choque = Atencion.objects.filter(
+        profesional=profesional, activa=True, fecha_atencion=fecha, hora_atencion=hora
+    )
+    if excluir_id is not None:
+        choque = choque.exclude(id_atencion=excluir_id)
+    choque = choque.first()
+    if choque is None:
+        return False
+    form.add_error(
+        "hora_atencion",
+        f"Ya tienes una atención el {fecha.strftime('%d/%m/%Y')} a las {hora.strftime('%H:%M')} "
+        f"(solicitud #{choque.solicitud_id}). Elige otra hora.",
+    )
+    return True
+
+
 @login_required
 def solicitudes_asignadas(request):
     usuario_actual = _obtener_profesional(request)
@@ -141,13 +173,26 @@ def solicitudes_asignadas(request):
         .order_by("-solicitud__fecha_hora_recepcion", "-fecha_asignacion")
     )
     asignaciones = list(asignaciones)
-    pendientes = [a for a in asignaciones if not a.solicitud.atenciones_activas]
-    atendidas = [a for a in asignaciones if a.solicitud.atenciones_activas]
+    pendientes, agendadas, atendidas = [], [], []
+    for a in asignaciones:
+        a.cita = a.solicitud.atenciones_activas[0] if a.solicitud.atenciones_activas else None
+        if a.cita is None:
+            pendientes.append(a)
+        elif _ya_ocurrio(a.cita):
+            atendidas.append(a)
+        else:
+            agendadas.append(a)
 
     return render(
         request,
         "solicitudes/solicitudes_asignadas.html",
-        {"asignaciones": asignaciones, "pendientes": pendientes, "atendidas": atendidas},
+        {
+            "asignaciones": asignaciones,
+            "pendientes": pendientes,
+            "agendadas": agendadas,
+            "atendidas": atendidas,
+            "por_atender": len(pendientes) + len(agendadas),
+        },
     )
 
 
@@ -198,6 +243,7 @@ def detalle_solicitud(request, solicitud_id):
             "solicitud": solicitud,
             "atenciones": atenciones,
             "atencion_activa": atencion_activa,
+            "cita_agendada": atencion_activa is not None and not _ya_ocurrio(atencion_activa),
             "hoy": hoy,
             "horas_sugeridas": horas_sugeridas,
             "tipo_sugerido": "Sesión de seguimiento" if atenciones else "Entrevista inicial",
@@ -237,7 +283,7 @@ def registrar_atencion(request, solicitud_id):
 
     if request.method == "POST":
         form = AtencionForm(request.POST, solicitud=solicitud)
-        if form.is_valid():
+        if form.is_valid() and not _hora_ocupada(form, usuario_actual):
             try:
                 with transaction.atomic():
                     existente = (
@@ -305,7 +351,7 @@ def editar_atencion(request, atencion_id):
 
     if request.method == "POST":
         form = AtencionForm(request.POST, instance=atencion, solicitud=solicitud)
-        if form.is_valid():
+        if form.is_valid() and not _hora_ocupada(form, usuario_actual, excluir_id=atencion.id_atencion):
             atencion_editada = form.save(commit=False)
             atencion_editada.solicitud = solicitud
             atencion_editada.profesional = usuario_actual
@@ -366,7 +412,11 @@ def historial_atenciones(request):
         "solicitudes/historial_atenciones.html",
         {
             "atenciones": atenciones,
-            "activas": [a for a in atenciones if a.activa],
+            "activas": [a for a in atenciones if a.activa and _ya_ocurrio(a)],
+            "proximas": sorted(
+                (a for a in atenciones if a.activa and not _ya_ocurrio(a)),
+                key=lambda a: (a.fecha_atencion, a.hora_atencion),
+            ),
             "anuladas": [a for a in atenciones if not a.activa],
         },
     )
