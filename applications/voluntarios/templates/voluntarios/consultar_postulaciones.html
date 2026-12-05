@@ -1,3 +1,4 @@
+
 {% extends "base_sangre_verde.html" %}
 
 {% block title %}Consultar postulaciones | Fundación Sangre Verde{% endblock %}
@@ -121,7 +122,6 @@
     <div class="tabla-postulaciones">
 
         <table>
-
             <thead>
                 <tr>
                     <th>ID</th>
@@ -138,61 +138,30 @@
             </thead>
 
             <tbody>
-
                 {% for postulacion in postulaciones %}
-
                     <tr>
+                        <td>#{{ postulacion.id_postulacion }}</td>
+                        <td>{{ postulacion.nombres }}</td>
+                        <td>{{ postulacion.apellidos }}</td>
+                        <td>{{ postulacion.rut }}</td>
+                        <td>{{ postulacion.correo }}</td>
+                        <td>{{ postulacion.telefono }}</td>
+                        <td>{{ postulacion.area_interes }}</td>
 
                         <td>
-                            #{{ postulacion.id_postulacion }}
-                        </td>
-
-                        <td>
-                            {{ postulacion.nombres }}
-                        </td>
-
-                        <td>
-                            {{ postulacion.apellidos }}
-                        </td>
-
-                        <td>
-                            {{ postulacion.rut }}
-                        </td>
-
-                        <td>
-                            {{ postulacion.correo }}
-                        </td>
-
-                        <td>
-                            {{ postulacion.telefono }}
-                        </td>
-
-                        <td>
-                            {{ postulacion.area_interes }}
-                        </td>
-
-                        <td>
-
                             {% if postulacion.estado == "aprobada" %}
-
                                 <span class="estado estado-aprobada">
                                     Aprobada
                                 </span>
-
                             {% elif postulacion.estado == "rechazada" %}
-
                                 <span class="estado estado-rechazada">
                                     Rechazada
                                 </span>
-
                             {% else %}
-
                                 <span class="estado estado-pendiente">
                                     Pendiente
                                 </span>
-
                             {% endif %}
-
                         </td>
 
                         <td>
@@ -200,22 +169,16 @@
                         </td>
 
                         <td>
-
                             <a
                                 href="{% url 'evaluar_postulacion' postulacion.id_postulacion %}"
                                 class="btn-evaluar"
                             >
                                 Evaluar
                             </a>
-
                         </td>
-
                     </tr>
-
                 {% endfor %}
-
             </tbody>
-
         </table>
 
     </div>
@@ -223,14 +186,12 @@
 {% else %}
 
     <section class="sin-postulaciones">
-
         <h2>No existen postulaciones registradas</h2>
 
         <p>
             Cuando se reciban nuevas postulaciones,
             aparecerán en esta sección.
         </p>
-
     </section>
 
 {% endif %}
