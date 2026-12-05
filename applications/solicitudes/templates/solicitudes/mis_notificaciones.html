@@ -1,0 +1,137 @@
+{% extends "base_sangre_verde.html" %}
+
+{% block title %}Mis notificaciones | Fundación Sangre Verde{% endblock %}
+
+{% block banner %}
+<section class="banner-seccion">
+    <div class="banner-contenido">
+        <h1>Mis notificaciones</h1>
+        <p>
+            Revisa las notificaciones relacionadas con tus solicitudes.
+        </p>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .notificaciones-contenedor {
+        max-width: 900px;
+        margin: 0 auto;
+    }
+
+    .notificaciones-cabecera {
+        margin-bottom: 20px;
+    }
+
+    .notificaciones-cabecera h2 {
+        margin: 0 0 6px;
+        color: var(--verde-principal);
+    }
+
+    .notificaciones-cabecera p {
+        margin: 0;
+        color: var(--texto-suave);
+    }
+
+    .notificacion-card {
+        background: var(--blanco);
+        border: 1px solid var(--borde);
+        border-left: 4px solid var(--verde-principal);
+        border-radius: 12px;
+        box-shadow: var(--sombra);
+        padding: 20px;
+        margin-bottom: 16px;
+    }
+
+    .notificacion-card strong {
+        display: block;
+        margin-bottom: 8px;
+        color: var(--verde-principal);
+        font-size: 1rem;
+    }
+
+    .notificacion-card p {
+        margin: 0 0 10px;
+        color: var(--texto);
+        line-height: 1.5;
+    }
+
+    .fecha-notificacion {
+        color: var(--texto-suave);
+        font-size: 0.82rem;
+    }
+
+    .sin-notificaciones {
+        background: var(--blanco);
+        border: 1px solid var(--borde);
+        border-radius: 14px;
+        box-shadow: var(--sombra);
+        padding: 50px 25px;
+        text-align: center;
+    }
+
+    .sin-notificaciones h2 {
+        margin: 0 0 10px;
+        color: var(--verde-principal);
+    }
+
+    .sin-notificaciones p {
+        margin: 0;
+        color: var(--texto-suave);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="notificaciones-contenedor">
+
+    <div class="notificaciones-cabecera">
+        <h2>Notificaciones de solicitudes</h2>
+
+        <p>
+            Aquí aparecerán los avisos asociados a tus solicitudes.
+        </p>
+    </div>
+
+    {% if notificaciones %}
+
+        {% for notificacion in notificaciones %}
+
+            <article class="notificacion-card">
+
+                <strong>
+                    Solicitud #{{ notificacion.solicitud_id }}
+                </strong>
+
+                <p>
+                    {{ notificacion.mensaje }}
+                </p>
+
+                <span class="fecha-notificacion">
+                    {{ notificacion.fecha_creacion|date:"d/m/Y H:i" }}
+                </span>
+
+            </article>
+
+        {% endfor %}
+
+    {% else %}
+
+        <section class="sin-notificaciones">
+
+            <h2>No tienes notificaciones</h2>
+
+            <p>
+                Cuando exista una nueva notificación,
+                aparecerá en esta sección.
+            </p>
+
+        </section>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

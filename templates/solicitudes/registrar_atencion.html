@@ -1,0 +1,45 @@
+{% extends "base_sangre_verde.html" %}
+
+{% block title %}Registrar atención | Fundación Sangre Verde{% endblock %}
+
+{% block extra_css %}{% include "solicitudes/_estilos_profesional.html" %}{% endblock %}
+
+{% block banner %}
+<section class="banner-seccion">
+    <div class="banner-contenido">
+        <h1>Registrar atención</h1>
+        <p>Ingresa la fecha, hora, persona atendida y tipo de atención realizada.</p>
+    </div>
+</section>
+{% endblock %}
+
+{% block content %}
+<div class="pf">
+    {% include "solicitudes/_tabs_profesional.html" with activa="asignadas" %}
+
+    <ol class="pf-migas" aria-label="Migas de pan">
+        <li><a href="{% url 'solicitudes:solicitudes_asignadas' %}">Solicitudes asignadas</a></li>
+        <li><a href="{% url 'solicitudes:detalle_solicitud' solicitud.id_solicitud %}">Solicitud #{{ solicitud.id_solicitud }}</a></li>
+        <li aria-current="page">Registrar atención</li>
+    </ol>
+
+    <div class="pf-angosto">
+        <section class="pf-card">
+            <div class="pf-card-cabecera">
+                <h2>Nueva atención</h2>
+                <span class="pf-id">Solicitud #{{ solicitud.id_solicitud }}</span>
+            </div>
+            <form method="post">
+                {% csrf_token %}
+                <div class="pf-card-cuerpo">
+                    {% include "solicitudes/_campos_atencion.html" %}
+                </div>
+                <div class="pf-card-pie">
+                    <button type="submit" class="pf-btn pf-btn-primario">Guardar atención</button>
+                    <a class="pf-btn pf-btn-secundario" href="{% url 'solicitudes:solicitudes_asignadas' %}">Cancelar</a>
+                </div>
+            </form>
+        </section>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,55 @@
+{% extends "base_sangre_verde.html" %}
+
+{% block title %}Editar atención | Fundación Sangre Verde{% endblock %}
+
+{% block extra_css %}{% include "solicitudes/_estilos_profesional.html" %}{% endblock %}
+
+{% block banner %}
+<section class="banner-seccion">
+    <div class="banner-contenido">
+        <h1>Editar atención</h1>
+        <p>Corrige los datos de la atención registrada para esta solicitud.</p>
+    </div>
+</section>
+{% endblock %}
+
+{% block content %}
+<div class="pf">
+    {% include "solicitudes/_tabs_profesional.html" with activa="historial" %}
+
+    <ol class="pf-migas" aria-label="Migas de pan">
+        <li><a href="{% url 'solicitudes:historial_atenciones' %}">Atenciones realizadas</a></li>
+        <li aria-current="page">Editar atención · Solicitud #{{ solicitud.id_solicitud }}</li>
+    </ol>
+
+    <div class="pf-angosto">
+        <section class="pf-card">
+            <div class="pf-card-cabecera">
+                <h2>Atención registrada</h2>
+                <span class="pf-id">Solicitud #{{ solicitud.id_solicitud }}</span>
+            </div>
+            <form method="post">
+                {% csrf_token %}
+                <div class="pf-card-cuerpo">
+                    {% include "solicitudes/_campos_atencion.html" %}
+                </div>
+                <div class="pf-card-pie">
+                    <button type="submit" class="pf-btn pf-btn-primario">Guardar cambios</button>
+                    <a class="pf-btn pf-btn-secundario" href="{% url 'solicitudes:historial_atenciones' %}">Cancelar</a>
+                </div>
+            </form>
+        </section>
+
+        <section class="pf-riesgo" aria-label="Anular atención">
+            <div>
+                <h2>Anular atención</h2>
+                <p>Usa esta opción solo si la atención se registró por error. No se borra: queda en tu historial como anulada.</p>
+            </div>
+            <form method="post" action="{% url 'solicitudes:eliminar_atencion' atencion.id_atencion %}" onsubmit="return confirm('¿Seguro que deseas anular esta atención? Quedará en el historial como anulada.');">
+                {% csrf_token %}
+                <button type="submit" class="pf-btn pf-btn-peligro">Anular atención</button>
+            </form>
+        </section>
+    </div>
+</div>
+{% endblock %}

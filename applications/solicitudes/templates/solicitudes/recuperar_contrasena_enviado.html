@@ -1,0 +1,78 @@
+{% extends "base_sangre_verde.html" %}
+
+{% block title %}Solicitud enviada | Fundación Sangre Verde{% endblock %}
+
+{% block extra_css %}
+<style>
+    .confirmacion-contenedor {
+        min-height: 520px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 35px 0;
+    }
+
+    .confirmacion-card {
+        width: 100%;
+        max-width: 460px;
+        background: var(--blanco);
+        border: 1px solid var(--borde);
+        border-radius: 16px;
+        padding: 35px;
+        box-shadow: var(--sombra);
+        border-top: 5px solid var(--verde-principal);
+        text-align: center;
+    }
+
+    .confirmacion-card h1 {
+        color: var(--verde-principal);
+        font-size: 1.8rem;
+        margin-bottom: 20px;
+    }
+
+    .confirmacion-card p {
+        color: var(--texto-suave);
+        line-height: 1.6;
+        margin-bottom: 20px;
+    }
+
+    .btn-volver {
+        display: block;
+        padding: 12px;
+        background: var(--verde-principal);
+        color: white;
+        border-radius: 8px;
+        text-decoration: none;
+        font-weight: 700;
+    }
+
+    .btn-volver:hover {
+        background: var(--verde-oscuro);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="confirmacion-contenedor">
+    <section class="confirmacion-card">
+
+        <h1>Revisa tu correo electrónico</h1>
+
+        <p>
+            Si el correo ingresado está asociado a una cuenta activa,
+            recibirás un enlace para restablecer tu contraseña.
+        </p>
+
+        <p>
+            Recuerda revisar también tu carpeta de correo no deseado.
+        </p>
+
+        <a href="{% url 'solicitudes:ingresar' %}" class="btn-volver">
+            Volver a iniciar sesión
+        </a>
+
+    </section>
+</div>
+
+{% endblock %}

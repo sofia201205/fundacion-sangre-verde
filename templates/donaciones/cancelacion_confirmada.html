@@ -1,0 +1,13 @@
+{% extends 'base_sangre_verde.html' %}
+
+{% block title %}Recordatorios Cancelados - Fundación Sangre Verde{% endblock %}
+
+{% block content %}
+<div class="tarjeta" style="max-width: 540px; margin: 2rem auto; text-align: center;">
+    <h2 style="color: var(--verde-principal); margin-bottom: 1rem;">Suscripción cancelada con éxito</h2>
+    <p style="line-height: 1.6; margin-bottom: 1.5rem;">
+        Hola <strong>{{ aportante.nombres }}</strong>, hemos detenido el envío de recordatorios mensuales al correo <strong>{{ aportante.correo }}</strong>.
+    </p>
+    <a href="/" class="btn-olivo">Volver al inicio →</a>
+</div>
+{% endblock %}

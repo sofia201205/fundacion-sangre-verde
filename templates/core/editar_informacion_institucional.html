@@ -1,0 +1,149 @@
+{% extends "base_sangre_verde.html" %}
+
+{% block title %}Editar información institucional | Fundación Sangre Verde{% endblock %}
+
+{% block banner %}
+<section class="banner-seccion">
+    <div class="banner-contenido">
+        <h1>Editar información institucional</h1>
+        <p>
+            Actualiza la información que se muestra en el portal público
+            de Fundación Sangre Verde.
+        </p>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .formulario-institucional {
+        max-width: 900px;
+        margin: 0 auto;
+        background: var(--blanco);
+        border: 1px solid var(--borde);
+        border-radius: 14px;
+        box-shadow: var(--sombra);
+        padding: 28px;
+    }
+
+    .formulario-institucional h2 {
+        margin: 0 0 8px;
+        color: var(--verde-principal);
+    }
+
+    .formulario-institucional > p {
+        margin: 0 0 24px;
+        color: var(--texto-suave);
+        line-height: 1.6;
+    }
+
+    .formulario-institucional form p {
+        margin: 0 0 18px;
+    }
+
+    .formulario-institucional label {
+        display: block;
+        margin-bottom: 6px;
+        color: var(--verde-oliva);
+        font-size: 0.84rem;
+        font-weight: 700;
+    }
+
+    .formulario-institucional textarea,
+    .formulario-institucional input,
+    .formulario-institucional select {
+        width: 100%;
+        padding: 10px 12px;
+        border: 1px solid var(--borde);
+        border-radius: 8px;
+        background: white;
+        color: var(--texto);
+        font-family: inherit;
+        font-size: 0.95rem;
+    }
+
+    .formulario-institucional textarea {
+        min-height: 130px;
+        resize: vertical;
+    }
+
+    .formulario-institucional textarea:focus,
+    .formulario-institucional input:focus,
+    .formulario-institucional select:focus {
+        outline: none;
+        border-color: var(--verde-oliva);
+        box-shadow: 0 0 0 3px rgba(102, 114, 67, 0.12);
+    }
+
+    .formulario-institucional .errorlist {
+        color: #A33232;
+        font-size: 0.85rem;
+        margin: 6px 0;
+        padding-left: 18px;
+    }
+
+    .acciones-institucional {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-top: 24px;
+    }
+
+    .btn-guardar {
+        border: none;
+        border-radius: 8px;
+        padding: 10px 16px;
+        background: var(--verde-principal);
+        color: white;
+        font-family: inherit;
+        font-size: 0.9rem;
+        font-weight: 700;
+        cursor: pointer;
+    }
+
+    .btn-guardar:hover {
+        background: var(--verde-oscuro);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<section class="formulario-institucional">
+
+    <h2>Actualizar información institucional</h2>
+
+    <p>
+        Modifica los datos que serán visibles en la sección pública
+        de información institucional.
+    </p>
+
+    <form method="post">
+
+        {% csrf_token %}
+
+        {{ form.as_p }}
+
+        <div class="acciones-institucional">
+
+            <button
+                type="submit"
+                class="btn-guardar"
+            >
+                Guardar cambios
+            </button>
+
+            <a
+                href="{% url 'core:informacion_institucional' %}"
+                class="btn-secundario"
+            >
+                Cancelar
+            </a>
+
+        </div>
+
+    </form>
+
+</section>
+
+{% endblock %}

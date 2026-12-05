@@ -1,0 +1,283 @@
+{% extends "base_sangre_verde.html" %}
+
+{% block title %}Contenidos | Fundación Sangre Verde{% endblock %}
+
+{% block banner %}
+<section class="banner-seccion">
+    <div class="banner-contenido">
+        <h1>Noticias y publicaciones</h1>
+        <p>
+            Consulta los contenidos institucionales aprobados y publicados
+            por Fundación Sangre Verde.
+        </p>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .introduccion-contenidos {
+        background: var(--blanco);
+        border: 1px solid var(--borde);
+        border-left: 5px solid var(--verde-principal);
+        border-radius: 12px;
+        padding: 22px;
+        margin-bottom: 25px;
+        box-shadow: var(--sombra);
+    }
+
+    .introduccion-contenidos h2 {
+        margin-top: 0;
+        margin-bottom: 8px;
+        color: var(--verde-principal);
+    }
+
+    .introduccion-contenidos p {
+        margin: 0;
+        color: var(--texto-suave);
+        line-height: 1.6;
+    }
+
+    .buscador-contenidos {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 28px;
+    }
+
+    .buscador-contenidos input {
+        flex: 1;
+    }
+
+    .buscador-contenidos button {
+        width: auto;
+        padding: 10px 18px;
+        border: none;
+        border-radius: 8px;
+        background: var(--verde-principal);
+        color: white;
+        font-weight: 700;
+        cursor: pointer;
+    }
+
+    .buscador-contenidos button:hover {
+        background: var(--verde-oscuro);
+    }
+
+    .grid-publicaciones {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 22px;
+    }
+
+    .publicacion-card {
+        background: var(--blanco);
+        border: 1px solid var(--borde);
+        border-radius: 14px;
+        overflow: hidden;
+        box-shadow: var(--sombra);
+        border-top: 5px solid var(--verde-principal);
+    }
+
+    .publicacion-contenido {
+        padding: 24px;
+    }
+
+    .publicacion-tipo {
+        display: inline-block;
+        background: var(--verde-suave);
+        color: var(--verde-principal);
+        padding: 5px 10px;
+        border-radius: 20px;
+        font-size: 0.78rem;
+        font-weight: 700;
+        margin-bottom: 12px;
+    }
+
+    .publicacion-card h2 {
+        margin: 0 0 12px;
+        color: var(--verde-principal);
+        font-size: 1.25rem;
+    }
+
+    .publicacion-card p {
+        color: var(--texto-suave);
+        line-height: 1.65;
+        white-space: pre-line;
+    }
+
+    .publicacion-fecha {
+        display: block;
+        margin-top: 18px;
+        padding-top: 14px;
+        border-top: 1px solid var(--borde);
+        color: var(--texto-suave);
+        font-size: 0.82rem;
+    }
+
+    .sin-publicaciones {
+        background: var(--blanco);
+        border: 1px solid var(--borde);
+        border-radius: 14px;
+        padding: 50px 25px;
+        text-align: center;
+        box-shadow: var(--sombra);
+    }
+
+    .sin-publicaciones h2 {
+        color: var(--verde-principal);
+        margin-bottom: 10px;
+    }
+
+    .sin-publicaciones p {
+        margin: 0;
+        color: var(--texto-suave);
+    }
+
+    #sinResultados {
+        display: none;
+        text-align: center;
+        margin: 25px 0;
+        color: var(--texto-suave);
+        font-weight: 700;
+    }
+
+    @media (max-width: 750px) {
+        .grid-publicaciones {
+            grid-template-columns: 1fr;
+        }
+
+        .buscador-contenidos {
+            flex-direction: column;
+        }
+
+        .buscador-contenidos button {
+            width: 100%;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<section class="introduccion-contenidos">
+    <h2>Contenido de la Fundación</h2>
+    <p>
+        En esta sección se muestran únicamente publicaciones que han sido
+        revisadas, aprobadas y publicadas oficialmente.
+    </p>
+</section>
+
+{% if publicaciones %}
+
+    <div class="buscador-contenidos">
+        <input
+            type="text"
+            id="campoBusqueda"
+            placeholder="Buscar publicaciones..."
+        >
+
+        <button
+            type="button"
+            onclick="buscarContenido()"
+        >
+            Buscar
+        </button>
+    </div>
+
+    <p id="sinResultados">
+        No se encontraron publicaciones relacionadas con la búsqueda.
+    </p>
+
+    <section class="grid-publicaciones">
+
+        {% for publicacion in publicaciones %}
+
+            <article class="publicacion-card">
+
+                <div class="publicacion-contenido">
+
+                    <span class="publicacion-tipo">
+                        Publicación institucional
+                    </span>
+
+                    <h2>
+                        {{ publicacion.titulo }}
+                    </h2>
+
+                    <p>
+                        {{ publicacion.contenido }}
+                    </p>
+
+                    <span class="publicacion-fecha">
+                        Publicado:
+                        {{ publicacion.fecha_publicacion|date:"d/m/Y H:i" }}
+                    </span>
+
+                </div>
+
+            </article>
+
+        {% endfor %}
+
+    </section>
+
+{% else %}
+
+    <section class="sin-publicaciones">
+        <h2>No hay publicaciones disponibles</h2>
+
+        <p>
+            Cuando una publicación sea aprobada y publicada,
+            aparecerá automáticamente en esta sección.
+        </p>
+    </section>
+
+{% endif %}
+
+<script>
+    function buscarContenido() {
+        const campo = document.getElementById("campoBusqueda");
+
+        if (!campo) {
+            return;
+        }
+
+        const texto = campo.value.toLowerCase().trim();
+
+        const publicaciones = document.querySelectorAll(
+            ".publicacion-card"
+        );
+
+        let encontrados = 0;
+
+        publicaciones.forEach(function(publicacion) {
+            const contenido = publicacion.textContent.toLowerCase();
+
+            if (contenido.includes(texto)) {
+                publicacion.style.display = "";
+                encontrados++;
+            } else {
+                publicacion.style.display = "none";
+            }
+        });
+
+        const mensaje = document.getElementById("sinResultados");
+
+        if (mensaje) {
+            mensaje.style.display =
+                encontrados === 0 ? "block" : "none";
+        }
+    }
+
+    const campoBusqueda = document.getElementById("campoBusqueda");
+
+    if (campoBusqueda) {
+        campoBusqueda.addEventListener("keyup", function(event) {
+            if (event.key === "Enter") {
+                buscarContenido();
+            }
+        });
+    }
+</script>
+
+{% endblock %}

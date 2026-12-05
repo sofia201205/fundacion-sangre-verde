@@ -1,0 +1,286 @@
+{% extends "base_sangre_verde.html" %}
+
+{% block title %}Información institucional | Fundación Sangre Verde{% endblock %}
+
+{% block banner %}
+<section class="banner-seccion">
+    <div class="banner-contenido">
+        <h1>Información institucional</h1>
+        <p>
+            Conoce la historia, misión, visión, valores y áreas de trabajo
+            de Fundación Sangre Verde.
+        </p>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .institucional-contenedor {
+        max-width: 1000px;
+        margin: 0 auto;
+    }
+
+    .navegacion-interna {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-bottom: 24px;
+    }
+
+    .navegacion-interna a {
+        display: inline-block;
+        padding: 8px 13px;
+        border-radius: 20px;
+        background: var(--verde-suave);
+        color: var(--verde-principal);
+        text-decoration: none;
+        font-size: 0.82rem;
+        font-weight: 700;
+    }
+
+    .navegacion-interna a:hover {
+        background: var(--verde-principal);
+        color: white;
+    }
+
+    .institucional-card {
+        background: var(--blanco);
+        border: 1px solid var(--borde);
+        border-radius: 14px;
+        box-shadow: var(--sombra);
+        padding: 24px;
+        margin-bottom: 20px;
+    }
+
+    .institucional-card h2 {
+        margin: 0 0 18px;
+        padding-bottom: 10px;
+        border-bottom: 2px solid var(--verde-suave);
+        color: var(--verde-principal);
+        font-size: 1.2rem;
+    }
+
+    .institucional-card p {
+        margin: 0;
+        color: var(--texto);
+        line-height: 1.7;
+        white-space: pre-line;
+    }
+
+    .mision-vision {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 18px;
+    }
+
+    .institucional-subcard {
+        background: #F7F9F6;
+        border: 1px solid var(--borde);
+        border-radius: 10px;
+        padding: 20px;
+    }
+
+    .institucional-subcard h3 {
+        margin: 0 0 10px;
+        color: var(--verde-principal);
+        font-size: 1rem;
+    }
+
+    .areas-trabajo {
+        padding: 18px;
+        background: var(--verde-suave);
+        border-radius: 10px;
+        color: var(--texto);
+        line-height: 1.7;
+    }
+
+    .organigrama {
+        padding: 18px;
+        background: #F7F9F6;
+        border: 1px solid var(--borde);
+        border-radius: 10px;
+        line-height: 1.7;
+    }
+
+    .fecha-actualizacion {
+        margin-top: 20px;
+        color: var(--texto-suave);
+        font-size: 0.8rem;
+        text-align: right;
+    }
+
+    @media (max-width: 700px) {
+        .mision-vision {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="institucional-contenedor">
+
+    <nav class="navegacion-interna">
+        <a href="#historia">Historia</a>
+        <a href="#mision-vision">Misión y visión</a>
+        <a href="#valores">Valores</a>
+        <a href="#organigrama">Organigrama</a>
+        <a href="#areas">Áreas de trabajo</a>
+    </nav>
+
+    <section
+        id="historia"
+        class="institucional-card"
+    >
+
+        <h2>Historia de la Fundación</h2>
+
+        {% if informacion and informacion.historia %}
+
+            <p>{{ informacion.historia }}</p>
+
+        {% else %}
+
+            <p>
+                Fundación Sangre Verde nace con el propósito de entregar
+                apoyo y acompañamiento a Carabineros y sus familias.
+            </p>
+
+        {% endif %}
+
+    </section>
+
+    <section
+        id="mision-vision"
+        class="institucional-card"
+    >
+
+        <h2>Misión y visión</h2>
+
+        <div class="mision-vision">
+
+            <div class="institucional-subcard">
+
+                <h3>Misión</h3>
+
+                {% if informacion and informacion.mision %}
+
+                    <p>{{ informacion.mision }}</p>
+
+                {% else %}
+
+                    <p>
+                        La misión institucional aún no ha sido registrada.
+                    </p>
+
+                {% endif %}
+
+            </div>
+
+            <div class="institucional-subcard">
+
+                <h3>Visión</h3>
+
+                {% if informacion and informacion.vision %}
+
+                    <p>{{ informacion.vision }}</p>
+
+                {% else %}
+
+                    <p>
+                        La visión institucional aún no ha sido registrada.
+                    </p>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <section
+        id="valores"
+        class="institucional-card"
+    >
+
+        <h2>Valores institucionales</h2>
+
+        {% if informacion and informacion.valores %}
+
+            <p>{{ informacion.valores }}</p>
+
+        {% else %}
+
+            <p>
+                Los valores institucionales aún no han sido registrados.
+            </p>
+
+        {% endif %}
+
+    </section>
+
+    <section
+        id="organigrama"
+        class="institucional-card"
+    >
+
+        <h2>Organigrama</h2>
+
+        <div class="organigrama">
+
+            {% if informacion and informacion.organigrama %}
+
+                {{ informacion.organigrama|linebreaksbr }}
+
+            {% else %}
+
+                La estructura organizacional de la fundación
+                aún no ha sido registrada.
+
+            {% endif %}
+
+        </div>
+
+    </section>
+
+    <section
+        id="areas"
+        class="institucional-card"
+    >
+
+        <h2>Áreas de trabajo</h2>
+
+        <div class="areas-trabajo">
+
+            {% if informacion and informacion.areas_trabajo %}
+
+                {{ informacion.areas_trabajo|linebreaksbr }}
+
+            {% else %}
+
+                Área Psicológica<br>
+                Área Psicopedagógica<br>
+                Área Jurídica<br>
+                Área Social
+
+            {% endif %}
+
+        </div>
+
+    </section>
+
+    {% if informacion and informacion.actualizado_en %}
+
+        <div class="fecha-actualizacion">
+            Última actualización:
+            {{ informacion.actualizado_en|date:"d/m/Y H:i" }}
+        </div>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

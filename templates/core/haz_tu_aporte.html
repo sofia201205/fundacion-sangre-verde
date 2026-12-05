@@ -1,0 +1,205 @@
+{% extends "base_sangre_verde.html" %}
+
+{% block title %}Haz tu aporte | Fundación Sangre Verde{% endblock %}
+
+{% block extra_css %}
+<style>
+    .ap-aviso {
+        background: #fbf3d2;
+        border: 1px solid #ead48a;
+        border-left: 4px solid var(--amarillo);
+        color: #5c4a00;
+        border-radius: 12px;
+        padding: 13px 16px;
+        margin-bottom: 22px;
+        font-size: 0.93rem;
+    }
+
+    .ap-grid {
+        display: grid;
+        grid-template-columns: 1.1fr 1fr;
+        gap: 20px;
+        align-items: start;
+    }
+
+    .ap-card {
+        background: var(--blanco);
+        border: 1px solid var(--borde);
+        border-radius: 14px;
+        box-shadow: var(--sombra);
+        overflow: hidden;
+    }
+
+    .ap-card-cabecera { padding: 15px 22px; border-bottom: 1px solid var(--borde); }
+    .ap-card-cabecera h2 { margin: 0; font-size: 1.05rem; color: var(--verde-principal); }
+    .ap-card-cuerpo { padding: 8px 22px 22px; }
+
+    .ap-datos { list-style: none; margin: 0 0 18px; padding: 0; }
+
+    .ap-datos li {
+        display: flex;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 11px 0;
+        border-bottom: 1px solid var(--borde);
+    }
+
+    .ap-label { font-size: 0.85rem; font-weight: 700; color: var(--texto-suave); flex-shrink: 0; }
+    .ap-valor { font-weight: 700; text-align: right; word-break: break-word; }
+
+    .ap-copiar-fila { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+
+    .ap-btn-copiar {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 18px;
+        border: none;
+        border-radius: 10px;
+        background: var(--verde-principal);
+        color: var(--blanco);
+        font-family: inherit;
+        font-size: 0.92rem;
+        font-weight: 700;
+        cursor: pointer;
+    }
+
+    .ap-btn-copiar:hover { background: var(--verde-oscuro); }
+    .ap-msg { font-size: 0.88rem; font-weight: 700; color: var(--verde-oliva); }
+
+    .ap-tipo { display: flex; gap: 14px; padding: 14px 0; border-bottom: 1px solid var(--borde); }
+
+    .ap-tipo-icono {
+        flex-shrink: 0;
+        width: 40px;
+        height: 40px;
+        border-radius: 10px;
+        background: var(--verde-suave);
+        color: var(--verde-principal);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 800;
+    }
+
+    .ap-tipo h3 { margin: 0 0 4px; font-size: 1rem; color: var(--texto); }
+    .ap-tipo p { margin: 0; font-size: 0.92rem; color: var(--texto-suave); line-height: 1.55; }
+
+    .ap-nota {
+        margin-top: 16px;
+        background: var(--crema);
+        border: 1px solid var(--borde);
+        border-radius: 12px;
+        padding: 12px 14px;
+        font-size: 0.9rem;
+    }
+
+    @media (max-width: 820px) { .ap-grid { grid-template-columns: 1fr; } }
+
+    @media (max-width: 520px) {
+        .ap-datos li { flex-direction: column; gap: 2px; }
+        .ap-valor { text-align: left; }
+        .ap-btn-copiar { width: 100%; justify-content: center; }
+    }
+</style>
+{% endblock %}
+
+{% block banner %}
+<section class="banner-seccion">
+    <div class="banner-contenido">
+        <h1>Haz tu aporte</h1>
+        <p>Tu colaboración nos ayuda a continuar acompañando a quienes más lo necesitan. Aquí encontrarás la información para realizar tu aporte mediante transferencia bancaria y conocer las formas de contribuir.</p>
+    </div>
+</section>
+{% endblock %}
+
+{% block content %}
+<div class="ap-aviso" role="note">
+    <strong>Información provisional:</strong> los datos bancarios que se muestran a continuación son de referencia temporal y deberán ser reemplazados por la información oficial de Fundación Sangre Verde.
+</div>
+
+<div class="ap-grid">
+    <section class="ap-card">
+        <div class="ap-card-cabecera">
+            <h2>Transferencia bancaria</h2>
+        </div>
+        <div class="ap-card-cuerpo">
+            <ul class="ap-datos" id="datos-transferencia">
+                <li><span class="ap-label">Banco</span><span class="ap-valor dato-valor" data-campo="Banco">[PROVISIONAL] Nombre del banco</span></li>
+                <li><span class="ap-label">Titular</span><span class="ap-valor dato-valor" data-campo="Titular">[PROVISIONAL] Fundación Sangre Verde</span></li>
+                <li><span class="ap-label">RUT</span><span class="ap-valor dato-valor" data-campo="RUT">[PROVISIONAL] 00.000.000-0</span></li>
+                <li><span class="ap-label">Tipo de cuenta</span><span class="ap-valor dato-valor" data-campo="Tipo de cuenta">[PROVISIONAL] Cuenta corriente/vista</span></li>
+                <li><span class="ap-label">Número de cuenta</span><span class="ap-valor dato-valor" data-campo="Número de cuenta">[PROVISIONAL] 0000000000</span></li>
+                <li><span class="ap-label">Correo</span><span class="ap-valor dato-valor" data-campo="Correo">[PROVISIONAL] aportes@fundacionsangreverde.cl</span></li>
+            </ul>
+            <div class="ap-copiar-fila">
+                <button type="button" class="ap-btn-copiar" id="btn-copiar"><span aria-hidden="true">⧉</span> Copiar datos</button>
+                <span class="ap-msg" id="copiado-msg" aria-live="polite"></span>
+            </div>
+        </div>
+    </section>
+
+    <section class="ap-card">
+        <div class="ap-card-cabecera">
+            <h2>Tipos de aporte</h2>
+        </div>
+        <div class="ap-card-cuerpo">
+            <div class="ap-tipo">
+                <span class="ap-tipo-icono" aria-hidden="true">1×</span>
+                <div>
+                    <h3>Aporte único</h3>
+                    <p>Puedes realizar una transferencia puntual por el monto que desees, cuando te sea posible. Cada aporte, sin importar su valor, contribuye a sostener el trabajo de la Fundación.</p>
+                </div>
+            </div>
+            <div class="ap-tipo">
+                <span class="ap-tipo-icono" aria-hidden="true">↻</span>
+                <div>
+                    <h3>Aporte mensual</h3>
+                    <p>Si deseas colaborar de manera recurrente, puedes programar transferencias mensuales desde tu banco por el monto que elijas, brindando un apoyo constante a nuestras iniciativas.</p>
+                </div>
+            </div>
+            <div class="ap-nota">
+                <strong>Importante:</strong> esta página es solo informativa. Aquí no se procesan pagos ni suscripciones; cualquier transferencia se realiza directamente desde tu entidad bancaria utilizando los datos indicados.
+            </div>
+        </div>
+    </section>
+</div>
+
+<script>
+    (function () {
+        var boton = document.getElementById("btn-copiar");
+        var mensaje = document.getElementById("copiado-msg");
+        if (!boton) return;
+
+        boton.addEventListener("click", function () {
+            var valores = document.querySelectorAll("#datos-transferencia .dato-valor");
+            var lineas = [];
+            valores.forEach(function (el) {
+                var campo = el.getAttribute("data-campo") || "";
+                var texto = (el.textContent || "").trim();
+                lineas.push(campo + ": " + texto);
+            });
+            var contenido = lineas.join("\n");
+
+            function mostrar(ok) {
+                mensaje.textContent = ok ? "✓ Datos copiados." : "No se pudo copiar. Selecciona y copia manualmente.";
+                setTimeout(function () { mensaje.textContent = ""; }, 3000);
+            }
+
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(contenido).then(function () { mostrar(true); }).catch(function () { mostrar(false); });
+            } else {
+                var area = document.createElement("textarea");
+                area.value = contenido;
+                area.setAttribute("readonly", "");
+                area.style.position = "absolute";
+                area.style.left = "-9999px";
+                document.body.appendChild(area);
+                area.select();
+                try { document.execCommand("copy"); mostrar(true); } catch (e) { mostrar(false); }
+                document.body.removeChild(area);
+            }
+        });
+    })();
+</script>
+{% endblock %}

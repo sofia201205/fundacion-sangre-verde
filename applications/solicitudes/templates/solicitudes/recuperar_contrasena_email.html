@@ -1,0 +1,12 @@
+Hola:
+
+Hemos recibido una solicitud para restablecer la contraseña de tu cuenta en Fundación Sangre Verde.
+
+Para crear una nueva contraseña, ingresa al siguiente enlace:
+
+{{ protocol }}://{{ domain }}{% url 'solicitudes:password_reset_confirm' uidb64=uid token=token %}
+
+Si no solicitaste este cambio, puedes ignorar este mensaje. Tu contraseña actual permanecerá sin cambios.
+
+Saludos,
+Equipo Fundación Sangre Verde.
