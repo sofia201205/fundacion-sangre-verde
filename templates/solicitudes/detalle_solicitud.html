@@ -45,7 +45,7 @@
 <section class="banner-seccion">
     <div class="banner-contenido">
         <h1>Solicitud #{{ solicitud.id_solicitud }}</h1>
-        <p>Revisa el caso, contacta al solicitante y registra la atención.</p>
+        <p>Revisa la información de la solicitud y los datos de contacto necesarios para coordinar la atención</p>
     </div>
 </section>
 {% endblock %}
@@ -107,6 +107,9 @@
                     <a class="pf-btn pf-btn-sm pf-btn-secundario pf-btn-ancho" href="mailto:{{ solicitud.solicitante.correo }}?subject=Solicitud%20%23{{ solicitud.id_solicitud }}%20-%20Fundaci%C3%B3n%20Sangre%20Verde">Enviar correo</a>
                     <a class="pf-btn pf-btn-sm pf-btn-secundario pf-btn-ancho" href="tel:{{ solicitud.solicitante.telefono|cut:' ' }}">Llamar</a>
                 </div>
+                <div class="pf-dato">
+                    <span class="pf-dato-label">Fecha y hora de recepción</span>
+                    <span class="pf-dato-valor">{{ solicitud.fecha_hora_recepcion|date:"d/m/Y H:i" }}</span>
             </section>
 
             {# RF05: motivo de consulta y antecedentes #}
@@ -123,6 +126,30 @@
                 </div>
             </section>
 
+    <section class="pf-card">
+        <div class="pf-card-cabecera">
+            <h2>Datos de contacto del solicitante</h2>
+        </div>
+        <div class="pf-card-cuerpo">
+            <div class="pf-datos">
+                <div class="pf-dato">
+                    <span class="pf-dato-label">Nombre del solicitante</span>
+                    <span class="pf-dato-valor">{{ solicitud.solicitante.nombres }} {{ solicitud.solicitante.apellidos }}</span>
+                </div>
+                <div class="pf-dato">
+                    <span class="pf-dato-label">Correo electrónico</span>
+                    <span class="pf-dato-valor"><a class="pf-link" href="mailto:{{ solicitud.solicitante.correo }}">{{ solicitud.solicitante.correo }}</a></span>
+                </div>
+                <div class="pf-dato">
+                    <span class="pf-dato-label">Teléfono de contacto</span>
+                    <span class="pf-dato-valor"><a class="pf-link" href="tel:{{ solicitud.solicitante.telefono|cut:' ' }}">{{ solicitud.solicitante.telefono }}</a></span>
+                </div>
+            </div>
+        </div>
+        <div class="pf-card-pie">
+            <a class="pf-btn pf-btn-secundario" href="{% url 'solicitudes:solicitudes_asignadas' %}">Volver a  mis solicitudes asignadas</a>
+        </div>
+    </section>
             {# RF15: registrar la atención realizada (la edición se hace en Atenciones realizadas, RF16) #}
             <section class="pf-card" aria-labelledby="titulo-atencion">
                 <div class="pf-card-cabecera">

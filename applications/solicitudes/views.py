@@ -703,7 +703,7 @@ class AsignarProfesionalView(SolicitudDetalleView):
                         )
                     else:
                         solicitante = self.object.solicitante
-                        if self.object.beneficiario.strip().lower() != str(solicitante).strip().lower():
+                        if self.object.beneficiario.rstrip(" .").casefold() != str(solicitante).rstrip(" .").casefold():
                             formulario.add_error(
                                 None,
                                 "Faltan los datos personales del beneficiario"
