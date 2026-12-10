@@ -254,3 +254,67 @@ class RegistroPublicoForm(UsuarioForm):
             "contrasena_hash",
             "tipo_solicitante",
         ]
+class GestionUsuarioForm(UsuarioForm):
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+
+        from .models import AreaAtencion
+
+        self.fields["area_atencion"] = forms.ModelChoiceField(
+            queryset=AreaAtencion.objects.filter(
+                estado_area=True
+            ).order_by("nombre_area"),
+            label="Área de atención",
+            required=False,
+            empty_label="Seleccione un área",
+            help_text="Obligatoria para coordinadores y profesionales.",
+        )
+
+        self.fields["tipo_solicitante"].required = False
+        self.fields["tipo_solicitante"].help_text = (
+            "Completar solamente si el rol es Solicitante."
+        )
+
+        if self.instance.pk:
+            if self.instance.area_coordinacion_id:
+                self.fields["area_atencion"].initial = (
+                    self.instance.area_coordinacion_id
+                )
+            else:
+                profesional = getattr(
+                    self.instance, "profesional", None
+                )
+
+                if profesional:
+                    self.fields["area_atencion"].initial = (
+                        profesional.area_id
+                    )
+
+    def clean(self):
+        datos = super().clean()
+        rol = datos.get("rol")
+        area = datos.get("area_atencion")
+
+        if rol:
+            nombre = rol.nombre_rol.strip().lower()
+
+            if nombre in ["coordinador de área", "profesional"]:
+                if not area:
+                    self.add_error(
+                        "area_atencion",
+                        "Debe seleccionar un área de atención."
+                    )
+            else:
+                datos["area_atencion"] = None
+
+            if nombre == "solicitante":
+                if not datos.get("tipo_solicitante"):
+                    self.add_error(
+                        "tipo_solicitante",
+                        "Debe indicar el tipo de solicitante."
+                    )
+            else:
+                datos["tipo_solicitante"] = "No aplica"
+
+        return datos
