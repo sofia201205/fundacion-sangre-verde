@@ -61,7 +61,7 @@
         </div>
         <p class="pf-como">
             <strong>¿Cómo funciona?</strong> Abre una solicitud, contacta a la persona y agenda la atención.
-            Cuando pase la fecha de la atención, la solicitud pasa a <a class="pf-link" href="{% url 'solicitudes:historial_atenciones' %}">Atenciones realizadas</a>.
+            Después de atenderla, confirma que se realizó y la solicitud pasa a <a class="pf-link" href="{% url 'solicitudes:historial_atenciones' %}">Atenciones realizadas</a>.
         </p>
     </div>
 
@@ -84,10 +84,10 @@
                 <span class="pf-id">#{{ asignacion.solicitud.id_solicitud }}</span>
                 <div class="pf-sol-info">
                     <strong>{{ asignacion.solicitud.area.nombre_area }} · {{ asignacion.solicitud.beneficiario.nombres }} {{ asignacion.solicitud.beneficiario.apellidos }}</strong>
-                    <span class="pf-agendada">Atención agendada: {{ asignacion.cita.fecha_atencion|date:"d/m/Y" }} a las {{ asignacion.cita.hora_atencion|time:"H:i" }}</span>
+                    <span class="pf-agendada">{% if asignacion.cita.por_confirmar %}Falta confirmar la atención del{% else %}Atención agendada:{% endif %} {{ asignacion.cita.fecha_atencion|date:"d/m/Y" }} a las {{ asignacion.cita.hora_atencion|time:"H:i" }}</span>
                 </div>
                 <div class="pf-sol-acciones">
-                    <a class="pf-btn pf-btn-sm pf-btn-secundario" href="{% url 'solicitudes:detalle_solicitud' asignacion.solicitud.id_solicitud %}">Ver detalle</a>
+                    <a class="pf-btn pf-btn-sm {% if asignacion.cita.por_confirmar %}pf-btn-primario{% else %}pf-btn-secundario{% endif %}" href="{% url 'solicitudes:detalle_solicitud' asignacion.solicitud.id_solicitud %}">{% if asignacion.cita.por_confirmar %}Confirmar atención{% else %}Ver detalle{% endif %}</a>
                 </div>
             </li>
             {% endfor %}

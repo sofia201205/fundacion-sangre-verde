@@ -63,7 +63,12 @@ def _resumen(fechas, profesional, disponibilidades):
     citas_por_fecha = {}
     for atencion in atenciones:
         momento = timezone.make_aware(datetime.combine(atencion.fecha_atencion, atencion.hora_atencion))
-        atencion.realizada = momento <= ahora
+        if atencion.realizada:
+            atencion.estado_cita = "Realizada"
+        elif momento <= ahora:
+            atencion.estado_cita = "Por confirmar"
+        else:
+            atencion.estado_cita = "Agendada"
         citas_por_fecha.setdefault(atencion.fecha_atencion, []).append(atencion)
 
     dias = []
