@@ -209,7 +209,7 @@
                     {% for cita in fila.atenciones %}
                     <li class="ocupada">
                         <span class="hora">{{ fila.hora|time:"H:i" }}</span>
-                        <span><b>{{ cita.beneficiario.nombres }} {{ cita.beneficiario.apellidos }}</b><small>{{ cita.tipo_atencion }} · {{ cita.solicitud.area.nombre_area }} · Solicitud #{{ cita.solicitud.id_solicitud }} · {% if cita.realizada %}Realizada{% else %}Agendada{% endif %}</small></span>
+                        <span><b>{{ cita.beneficiario.nombres }} {{ cita.beneficiario.apellidos }}</b><small>{{ cita.tipo_atencion }} · {{ cita.solicitud.area.nombre_area }} · Solicitud #{{ cita.solicitud.id_solicitud }} · {{ cita.estado_cita }}</small></span>
                         <a href="{% url 'solicitudes:detalle_solicitud' cita.solicitud.id_solicitud %}">Ver solicitud →</a>
                     </li>
                     {% empty %}

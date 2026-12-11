@@ -107,9 +107,6 @@
                     <a class="pf-btn pf-btn-sm pf-btn-secundario pf-btn-ancho" href="mailto:{{ solicitud.solicitante.correo }}?subject=Solicitud%20%23{{ solicitud.id_solicitud }}%20-%20Fundaci%C3%B3n%20Sangre%20Verde">Enviar correo</a>
                     <a class="pf-btn pf-btn-sm pf-btn-secundario pf-btn-ancho" href="tel:{{ solicitud.solicitante.telefono|cut:' ' }}">Llamar</a>
                 </div>
-                <div class="pf-dato">
-                    <span class="pf-dato-label">Fecha y hora de recepción</span>
-                    <span class="pf-dato-valor">{{ solicitud.fecha_hora_recepcion|date:"d/m/Y H:i" }}</span>
             </section>
 
             {# RF05: motivo de consulta y antecedentes #}
@@ -126,38 +123,16 @@
                 </div>
             </section>
 
-    <section class="pf-card">
-        <div class="pf-card-cabecera">
-            <h2>Datos de contacto del solicitante</h2>
-        </div>
-        <div class="pf-card-cuerpo">
-            <div class="pf-datos">
-                <div class="pf-dato">
-                    <span class="pf-dato-label">Nombre del solicitante</span>
-                    <span class="pf-dato-valor">{{ solicitud.solicitante.nombres }} {{ solicitud.solicitante.apellidos }}</span>
-                </div>
-                <div class="pf-dato">
-                    <span class="pf-dato-label">Correo electrónico</span>
-                    <span class="pf-dato-valor"><a class="pf-link" href="mailto:{{ solicitud.solicitante.correo }}">{{ solicitud.solicitante.correo }}</a></span>
-                </div>
-                <div class="pf-dato">
-                    <span class="pf-dato-label">Teléfono de contacto</span>
-                    <span class="pf-dato-valor"><a class="pf-link" href="tel:{{ solicitud.solicitante.telefono|cut:' ' }}">{{ solicitud.solicitante.telefono }}</a></span>
-                </div>
-            </div>
-        </div>
-        <div class="pf-card-pie">
-            <a class="pf-btn pf-btn-secundario" href="{% url 'solicitudes:solicitudes_asignadas' %}">Volver a  mis solicitudes asignadas</a>
-        </div>
-    </section>
             {# RF15: registrar la atención realizada (la edición se hace en Atenciones realizadas, RF16) #}
             <section class="pf-card" aria-labelledby="titulo-atencion">
                 <div class="pf-card-cabecera">
                     <h2 id="titulo-atencion">Registro de la atención</h2>
-                    {% if atencion_activa and cita_agendada %}
+                    {% if por_confirmar %}
+                    <span class="pf-badge pf-badge-amarillo">Por confirmar</span>
+                    {% elif atencion_activa and cita_agendada %}
                     <span class="pf-badge pf-badge-verde">Agendada</span>
                     {% elif atencion_activa %}
-                    <span class="pf-badge pf-badge-verde">Atendida</span>
+                    <span class="pf-badge pf-badge-verde">Realizada</span>
                     {% else %}
                     <span class="pf-badge pf-badge-amarillo">Pendiente</span>
                     {% endif %}
@@ -167,7 +142,7 @@
                     {% csrf_token %}
                     <input type="hidden" name="beneficiario" value="{{ solicitud.beneficiario.pk }}">
                     <div class="pf-card-cuerpo">
-                        <p class="pf-det-ayuda">Elige la fecha y la hora en que atenderás a {{ solicitud.beneficiario.nombres }}. Cuando pase esa hora, la atención quedará como realizada.</p>
+                        <p class="pf-det-ayuda">Elige la fecha y la hora en que atenderás a {{ solicitud.beneficiario.nombres }}. Después de atenderle, confirma aquí que la atención se realizó.</p>
                         <div class="pf-rapido-grid">
                             <label>Fecha
                                 <input type="date" name="fecha_atencion" value="{{ hoy|date:'Y-m-d' }}" min="{{ hoy|date:'Y-m-d' }}" required>
@@ -202,16 +177,31 @@
                         });
                     });
                 </script>
+                {% elif por_confirmar %}
+                <div class="pf-card-cuerpo">
+                    <p class="pf-det-sub">Atención agendada</p>
+                    <p class="pf-det-texto"><strong>{{ atencion_activa.fecha_atencion|date:"d/m/Y" }} a las {{ atencion_activa.hora_atencion|time:"H:i" }}</strong><br>{{ atencion_activa.tipo_atencion }}</p>
+                    <p class="pf-det-ayuda" style="margin-top:12px">La fecha y hora de esta atención ya pasaron. ¿Se realizó? Si no se realizó, cambia la fecha u hora para reagendarla.</p>
+                </div>
+                {% if puede_editar %}
+                <div class="pf-card-pie">
+                    <form method="post" action="{% url 'solicitudes:confirmar_atencion' atencion_activa.id_atencion %}" class="pf-btn-ancho">
+                        {% csrf_token %}
+                        <button type="submit" class="pf-btn pf-btn-primario" style="width:100%">Confirmar atención realizada</button>
+                    </form>
+                    <a class="pf-btn pf-btn-secundario pf-btn-ancho" href="{% url 'solicitudes:editar_atencion' atencion_activa.id_atencion %}">Cambiar fecha u hora</a>
+                </div>
+                {% endif %}
                 {% else %}
                 <div class="pf-card-cuerpo">
                     {% if atencion_activa and cita_agendada %}
                     <p class="pf-det-sub">Atención agendada</p>
                     <p class="pf-det-texto"><strong>{{ atencion_activa.fecha_atencion|date:"d/m/Y" }} a las {{ atencion_activa.hora_atencion|time:"H:i" }}</strong><br>{{ atencion_activa.tipo_atencion }}</p>
-                    <p class="pf-det-ayuda" style="margin-top:12px">Todavía no ocurre. Cuando pase la fecha y la hora, quedará en «Atenciones realizadas».</p>
+                    <p class="pf-det-ayuda" style="margin-top:12px">Todavía no ocurre. Después de la atención, vuelve aquí para confirmar que se realizó.</p>
                     {% elif atencion_activa %}
                     <p class="pf-det-sub">Atención realizada</p>
                     <p class="pf-det-texto"><strong>{{ atencion_activa.fecha_atencion|date:"d/m/Y" }} a las {{ atencion_activa.hora_atencion|time:"H:i" }}</strong><br>{{ atencion_activa.tipo_atencion }}</p>
-                    <p class="pf-det-ayuda" style="margin-top:12px">Si necesitas editarla, hazlo desde «Atenciones realizadas».</p>
+                    {% if atencion_activa.fecha_confirmacion %}<p class="pf-det-ayuda">Confirmada el {{ atencion_activa.fecha_confirmacion|date:"d/m/Y H:i" }}.</p>{% endif %}
                     {% else %}
                     <p class="pf-det-ayuda">Esta solicitud ya no está asignada a ti, por lo que no puedes registrar atenciones.</p>
                     {% endif %}

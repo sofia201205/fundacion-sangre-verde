@@ -22,6 +22,7 @@ from .views import (
     registrar_atencion,
     editar_atencion,
     eliminar_atencion,
+    confirmar_atencion,
     historial_atenciones,
     mis_solicitudes,
     nueva_solicitud,
@@ -51,6 +52,11 @@ urlpatterns = [
         "atenciones/<int:atencion_id>/eliminar/",
         eliminar_atencion,
         name="eliminar_atencion",
+    ),
+    path(
+        "atenciones/<int:atencion_id>/confirmar/",
+        confirmar_atencion,
+        name="confirmar_atencion",
     ),
     path("disponibilidad/", mi_disponibilidad, name="mi_disponibilidad"),
     path(
