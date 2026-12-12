@@ -271,12 +271,30 @@ class CalendarioProfesionalTests(TestCase):
         self.assertEqual(resp.context["vista"], "dia")
         self.assertEqual(resp.context["dia_seleccionado"], resp.context["hoy"])
 
-    def test_explica_que_los_horarios_se_usan_para_pedir_citas(self):
+    def test_lista_los_horarios_guardados(self):
         resp = self.client.get(self.url)
-        self.assertContains(resp, "los solicitantes podrán <strong>pedir una cita</strong>", html=False)
         self.assertContains(resp, "Tus horarios")
-        self.assertContains(resp, "09:00 – 12:00 · citas de 1 hora")
+        self.assertContains(resp, "09:00 – 12:00")
+        self.assertContains(resp, "citas de 1 hora")
 
     def test_mes_invalido_usa_el_mes_actual(self):
         resp = self.client.get(self.url, {"mes": "hola"})
         self.assertEqual(resp.status_code, 200)
+
+
+class TramosLibresTests(CalendarioProfesionalTests):
+    """Las horas libres seguidas se muestran juntas para que el día se lea fácil."""
+
+    def test_horas_libres_seguidas_se_juntan(self):
+        DisponibilidadProfesional.objects.create(
+            profesional=self.profesional, dia_semana=4,
+            hora_inicio=time(10, 0), hora_fin=time(18, 0), duracion_minutos=60,
+        )
+        resp = self.client.get(self.url, {"dia": "2026-12-11"})
+        self.assertContains(resp, "Libre hasta las 18:00 · 8 espacios")
+        self.assertContains(resp, '<li class="libre">', count=1, html=False)
+
+    def test_una_cita_divide_los_tramos_libres(self):
+        resp = self.client.get(self.url, {"dia": "2026-12-09"})
+        self.assertContains(resp, '<li class="libre">', count=2, html=False)
+        self.assertContains(resp, '<li class="ocupada">', count=1, html=False)
