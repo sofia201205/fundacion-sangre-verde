@@ -1,6 +1,5 @@
 from django.db import models
 
-
 class AreaAtencion(models.Model):
     id_area = models.AutoField(primary_key=True)
     nombre_area = models.CharField(max_length=100)

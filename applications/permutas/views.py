@@ -6,19 +6,38 @@ from django.core.mail import send_mail
 from django.conf import settings
 from django.db.models import Q
 from .models import SolicitudPermuta, DocumentoPermuta, CoincidenciaPermuta
+import re
+
 
 # MAR04 y MAR06: Crear solicitud de permuta y notificar al administrador (RF28)
 @login_required
 def crear_solicitud_permuta(request):
+    contexto = {}
+
     if request.method == 'POST':
         ciudad_origen = request.POST.get('ciudad_origen', '').strip()
         ciudad_destino = request.POST.get('ciudad_destino', '').strip()
         grado = request.POST.get('grado', '').strip()
         credencial = request.FILES.get('credencial_ticar')
 
+        contexto = {
+            'ciudad_origen': ciudad_origen,
+            'ciudad_destino': ciudad_destino,
+            'grado': grado,
+        }
+
         if not (ciudad_origen and ciudad_destino and grado and credencial):
             messages.error(request, 'Todos los campos y la credencial TICAR son obligatorios.')
-            return redirect('crear_solicitud_permuta')
+            return render(request, 'permutas/crear_permuta.html', contexto)
+
+        patron_ciudad = re.compile(r'^[A-Za-zÁÉÍÓÚáéíóúÑñÜü\s\-\.]{3,60}$')
+        if not patron_ciudad.match(ciudad_origen) or not patron_ciudad.match(ciudad_destino):
+            messages.error(request, 'Las ciudades ingresadas contienen caracteres inválidos. Usa solo letras (ej. Santiago, Coquimbo).')
+            return render(request, 'permutas/crear_permuta.html', contexto)
+
+        if ciudad_origen.lower() == ciudad_destino.lower():
+            messages.error(request, 'La ciudad de origen y la ciudad de destino no pueden ser iguales.')
+            return render(request, 'permutas/crear_permuta.html', contexto)
 
         permuta = SolicitudPermuta.objects.create(
             solicitante=request.user,
@@ -40,7 +59,7 @@ def crear_solicitud_permuta(request):
         messages.success(request, 'Solicitud registrada en estado "Pendiente de revisión". Te notificaremos por correo cuando sea validada.')
         return redirect('lista_permutas')
 
-    return render(request, 'permutas/crear_permuta.html')
+    return render(request, 'permutas/crear_permuta.html', contexto)
 
 # MAR07, MAR08 y MAR09: Ver permutas aprobadas, coincidencias y datos de contacto (RF30-RF33)
 @login_required
@@ -59,8 +78,8 @@ def lista_permutas(request):
 
     return render(request, 'permutas/lista_permutas.html', {
         'permutas_aprobadas': permutas_aprobadas,
-        'mis_solicitudes': mis_solicitudes,
         'permutas_compatibles': permutas_compatibles,
+        'mis_solicitudes': mis_solicitudes,
     })
 
 # MAR05 y MAR06: Revisión administrativa (Aprobar o Rechazar con motivo) (RF29)
@@ -68,16 +87,20 @@ def lista_permutas(request):
 def revisar_permutas_admin(request):
     if not request.user.is_active or not request.user.is_staff:
         raise PermissionDenied
-    pendientes = SolicitudPermuta.objects.filter(estado='pendiente').select_related('solicitante').prefetch_related('documentos')
+
+    pendientes = SolicitudPermuta.objects.filter(
+        estado='pendiente'
+    ).select_related('solicitante').prefetch_related('documentos').order_by('fecha_creacion')
 
     if request.method == 'POST':
         permuta_id = request.POST.get('permuta_id')
         accion = request.POST.get('accion')
-        motivo = request.POST.get('motivo_rechazo', '').strip()
+        motivo = request.POST.get('motivo', '').strip()
         permuta = get_object_or_404(SolicitudPermuta, pk=permuta_id)
 
         if accion == 'aprobar':
             permuta.estado = 'aprobada'
+            permuta.motivo_rechazo = ''
             permuta.save()
 
             send_mail(
@@ -90,7 +113,7 @@ def revisar_permutas_admin(request):
 
             detectar_y_notificar_coincidencias(permuta)
             messages.success(request, 'Permuta aprobada, publicada y verificada para coincidencias.')
-
+            
         elif accion == 'rechazar':
             if not motivo:
                 messages.error(request, 'Debes indicar un motivo obligatorio para rechazar la solicitud.')

@@ -36,4 +36,3 @@ class CoincidenciaPermuta(models.Model):
     class Meta:
         unique_together = ('permuta_1', 'permuta_2')
 
-

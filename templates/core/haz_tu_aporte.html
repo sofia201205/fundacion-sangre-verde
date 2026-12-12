@@ -114,9 +114,11 @@
 {% endblock %}
 
 {% block content %}
+{% if not config %}
 <div class="ap-aviso" role="note">
-    <strong>Información provisional:</strong> los datos bancarios que se muestran a continuación son de referencia temporal y deberán ser reemplazados por la información oficial de Fundación Sangre Verde.
+    <strong>Información provisional:</strong> los datos bancarios que se muestran a continuación son de referencia temporal y deberán ser reemplazados por la información oficial en el panel de administración.
 </div>
+{% endif %}
 
 <div class="ap-grid">
     <section class="ap-card">
@@ -125,13 +127,14 @@
         </div>
         <div class="ap-card-cuerpo">
             <ul class="ap-datos" id="datos-transferencia">
-                <li><span class="ap-label">Banco</span><span class="ap-valor dato-valor" data-campo="Banco">[PROVISIONAL] Nombre del banco</span></li>
-                <li><span class="ap-label">Titular</span><span class="ap-valor dato-valor" data-campo="Titular">[PROVISIONAL] Fundación Sangre Verde</span></li>
-                <li><span class="ap-label">RUT</span><span class="ap-valor dato-valor" data-campo="RUT">[PROVISIONAL] 00.000.000-0</span></li>
-                <li><span class="ap-label">Tipo de cuenta</span><span class="ap-valor dato-valor" data-campo="Tipo de cuenta">[PROVISIONAL] Cuenta corriente/vista</span></li>
-                <li><span class="ap-label">Número de cuenta</span><span class="ap-valor dato-valor" data-campo="Número de cuenta">[PROVISIONAL] 0000000000</span></li>
-                <li><span class="ap-label">Correo</span><span class="ap-valor dato-valor" data-campo="Correo">[PROVISIONAL] aportes@fundacionsangreverde.cl</span></li>
+                <li><span class="ap-label">Banco:</span><span class="ap-valor dato-valor" data-campo="Banco">{{ config.banco|default:"[PROVISIONAL] Nombre del banco" }}</span></li>
+                <li><span class="ap-label">Titular:</span><span class="ap-valor dato-valor" data-campo="Titular">{{ config.titular|default:"[PROVISIONAL] Fundación Sangre Verde" }}</span></li>
+                <li><span class="ap-label">RUT:</span><span class="ap-valor dato-valor" data-campo="RUT">{{ config.rut|default:"[PROVISIONAL] 00.000.000-0" }}</span></li>
+                <li><span class="ap-label">Tipo de cuenta:</span><span class="ap-valor dato-valor" data-campo="Tipo de cuenta">{{ config.tipo_cuenta|default:"[PROVISIONAL] Cuenta corriente/vista" }}</span></li>
+                <li><span class="ap-label">Número de cuenta:</span><span class="ap-valor dato-valor" data-campo="Número de cuenta">{{ config.numero_cuenta|default:"[PROVISIONAL] 0000000000" }}</span></li>
+                <li><span class="ap-label">Correo:</span><span class="ap-valor dato-valor" data-campo="Correo">{{ config.correo_contacto|default:"[PROVISIONAL] aportes@fundacionsangreverde.cl" }}</span></li>
             </ul>
+            
             <div class="ap-copiar-fila">
                 <button type="button" class="ap-btn-copiar" id="btn-copiar"><span aria-hidden="true">⧉</span> Copiar datos</button>
                 <span class="ap-msg" id="copiado-msg" aria-live="polite"></span>
@@ -203,3 +206,4 @@
     })();
 </script>
 {% endblock %}
+
