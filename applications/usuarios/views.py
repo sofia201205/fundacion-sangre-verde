@@ -6,9 +6,56 @@ from django.core.exceptions import PermissionDenied
 from django.views.decorators.http import require_POST
 from django.db import transaction
 from .models import Usuario, Rol
-from .forms import UsuarioForm, RegistroPublicoForm
+from .forms import GestionUsuarioForm, RegistroPublicoForm
+from django.contrib.auth.models import Permission
+from django.contrib import messages
+from applications.voluntarios.models import Profesional
 from applications.solicitudes.models import VinculoProfesional
 
+def _sincronizar_rol(usuario, cuenta, area):
+    rol = usuario.rol.nombre_rol.strip().lower()
+
+    permisos = Permission.objects.filter(
+        content_type__app_label="solicitudes",
+        content_type__model="solicitud",
+        codename__in=[
+            "view_solicitud",
+            "change_solicitud",
+        ],
+    )
+
+    if rol in ["coordinador de área", "administrador general"]:
+        cuenta.user_permissions.add(*permisos)
+    else:
+        cuenta.user_permissions.remove(*permisos)
+
+    if rol == "coordinador de área":
+        usuario.area_coordinacion = area
+    else:
+        usuario.area_coordinacion = None
+
+    usuario.save(update_fields=["area_coordinacion"])
+
+    if rol == "profesional":
+        vinculo, _ = VinculoProfesional.objects.get_or_create(
+            user=cuenta,
+            defaults={"usuario": usuario},
+        )
+
+        if vinculo.usuario_id != usuario.pk:
+            raise PermissionDenied
+
+        Profesional.objects.update_or_create(
+            usuario=usuario,
+            defaults={
+                "area": area,
+                "activo": usuario.estado_cuenta and cuenta.is_active,
+            },
+        )
+    else:
+        Profesional.objects.filter(
+            usuario=usuario
+        ).update(activo=False)
 
 def _es_administrador_general(user):
     """Verifica si el usuario autenticado es Administrador general.
@@ -50,48 +97,57 @@ def lista_usuarios(request):
 @login_required
 def crear_usuario(request):
     if not _es_administrador_general(request.user):
-        return HttpResponseForbidden("Acceso denegado. Solo el Administrador general puede crear usuarios.")
+        raise PermissionDenied
+
     if request.method == "POST":
-        form = UsuarioForm(request.POST)
+        form = GestionUsuarioForm(request.POST)
 
         if form.is_valid():
-            usuario = form.save()
-
-            # Contraseña que escribió la persona al registrarse
-            contrasena = form.cleaned_data.get("contrasena_hash")
-
-            # Crear también la cuenta que usa Django para iniciar sesión
             User = get_user_model()
+            correo = form.cleaned_data["correo"]
 
-            cuenta, creada = User.objects.get_or_create(
-                username=usuario.correo,
-                defaults={
-                    "email": usuario.correo,
-                },
-            )
-
-            # Guardar la contraseña en la cuenta Django
-            if contrasena:
-                cuenta.set_password(contrasena)
-                cuenta.email = usuario.correo
-                cuenta.save()
-
-            # Si el usuario es Profesional, crear su vínculo automáticamente
             if (
-                usuario.rol
-                and usuario.rol.nombre_rol.strip().lower() == "profesional"
+                User.objects.filter(email__iexact=correo).exists()
+                or User.objects.filter(username__iexact=correo).exists()
             ):
-                VinculoProfesional.objects.get_or_create(
-                    user=cuenta,
-                    defaults={
-                        "usuario": usuario,
-                    },
+                form.add_error(
+                    "correo",
+                    "Ya existe una cuenta con este correo."
+                )
+            else:
+                with transaction.atomic():
+                    usuario = form.save(commit=False)
+
+                    cuenta = User(
+                        username=correo,
+                        email=correo,
+                        is_active=usuario.estado_cuenta,
+                        is_staff=False,
+                        is_superuser=False,
+                    )
+
+                    cuenta.set_password(
+                        form.cleaned_data["contrasena_hash"]
+                    )
+                    cuenta.save()
+
+                    usuario.contrasena_hash = cuenta.password
+                    usuario.save()
+
+                    _sincronizar_rol(
+                        usuario,
+                        cuenta,
+                        form.cleaned_data["area_atencion"],
+                    )
+
+                messages.success(
+                    request,
+                    "Usuario creado correctamente."
                 )
 
-            return redirect("solicitudes:ingresar")
-
+                return redirect("usuarios:lista_usuarios")
     else:
-        form = UsuarioForm()
+        form = GestionUsuarioForm()
 
     return render(
         request,
@@ -106,34 +162,29 @@ def crear_usuario(request):
 @login_required
 def editar_usuario(request, usuario_id):
     if not _es_administrador_general(request.user):
-        return HttpResponseForbidden("Acceso denegado. Solo el Administrador general puede editar usuarios.")
+        raise PermissionDenied
+
     usuario = get_object_or_404(
         Usuario,
         id_usuario=usuario_id,
     )
 
+    correo_anterior = usuario.correo
+    rol_anterior = usuario.rol_id
+
     if request.method == "POST":
-        form = UsuarioForm(
+        form = GestionUsuarioForm(
             request.POST,
             instance=usuario,
         )
 
         if form.is_valid():
-            correo_anterior = Usuario.objects.get(
-                pk=usuario.pk
-            ).correo
-
-            nueva_contrasena = form.cleaned_data.get(
-                "contrasena_hash"
-            )
-
             if form.cleaned_data["correo"] != correo_anterior:
                 form.add_error(
                     "correo",
-                    "El cambio de correo requiere actualizar la cuenta de acceso."
+                    "No se permite cambiar el correo de acceso."
                 )
-
-            elif nueva_contrasena:
+            else:
                 User = get_user_model()
 
                 with transaction.atomic():
@@ -141,29 +192,52 @@ def editar_usuario(request, usuario_id):
                         email__iexact=correo_anterior
                     )
 
-                    if cuentas.count() == 1:
+                    if cuentas.count() != 1:
+                        form.add_error(
+                            None,
+                            "No se encontró una cuenta de acceso única."
+                        )
+                    else:
                         cuenta = cuentas.get()
-                        cuenta.set_password(nueva_contrasena)
-                        cuenta.save(update_fields=["password"])
 
-                        usuario = form.save(commit=False)
-                        usuario.contrasena_hash = cuenta.password
-                        usuario.save()
+                        if (
+                            cuenta.is_superuser or cuenta.is_staff
+                        ) and (
+                            not request.user.is_superuser
+                            or form.cleaned_data["rol"].pk != rol_anterior
+                        ):
+                            form.add_error(
+                                None,
+                                "Esta cuenta requiere administración especial."
+                            )
+                        else:
+                            usuario = form.save(commit=False)
 
-                        return redirect("usuarios:lista_usuarios")
+                            nueva_contrasena = form.cleaned_data.get(
+                                "contrasena_hash"
+                            )
 
-                    form.add_error(
-                        None,
-                        "No se encontró una cuenta de acceso única asociada al usuario."
-                    )
+                            if nueva_contrasena:
+                                cuenta.set_password(nueva_contrasena)
+                                cuenta.save(update_fields=["password"])
+                                usuario.contrasena_hash = cuenta.password
 
-            else:
-                form.save()
-                return redirect("usuarios:lista_usuarios")
+                            usuario.save()
 
+                            _sincronizar_rol(
+                                usuario,
+                                cuenta,
+                                form.cleaned_data["area_atencion"],
+                            )
 
+                            messages.success(
+                                request,
+                                "Usuario actualizado correctamente."
+                            )
+
+                            return redirect("usuarios:lista_usuarios")
     else:
-        form = UsuarioForm(instance=usuario)
+        form = GestionUsuarioForm(instance=usuario)
 
     return render(
         request,
@@ -173,6 +247,7 @@ def editar_usuario(request, usuario_id):
             "titulo": "Editar usuario",
         },
     )
+
 @login_required
 @require_POST
 def deshabilitar_usuario(request, usuario_id):
