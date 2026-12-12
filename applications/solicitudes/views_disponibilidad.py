@@ -84,12 +84,31 @@ def _resumen(fechas, profesional, disponibilidades):
         todas = sorted(set(horas) | set(por_hora))
         filas = [{"hora": h, "atenciones": por_hora.get(h, [])} for h in todas]
 
+        # Para que el día se lea fácil, las horas libres seguidas se juntan en un solo tramo.
+        fin_de = {}
+        for b in bloques:
+            for h in b.bloques():
+                fin_de[h] = (datetime.combine(fecha, h) + timedelta(minutes=b.duracion_minutos)).time()
+        tramos = []
+        for fila in filas:
+            if fila["atenciones"]:
+                tramos.append({"tipo": "cita", "hora": fila["hora"], "atenciones": fila["atenciones"]})
+                continue
+            fin = fin_de.get(fila["hora"], fila["hora"])
+            anterior = tramos[-1] if tramos else None
+            if anterior and anterior["tipo"] == "libre" and anterior["hasta"] == fila["hora"]:
+                anterior["hasta"] = fin
+                anterior["cantidad"] += 1
+            else:
+                tramos.append({"tipo": "libre", "hora": fila["hora"], "hasta": fin, "cantidad": 1})
+
         dias.append(
             {
                 "fecha": fecha,
                 "nombre_dia": _nombre_dia(fecha),
                 "horario": _texto_horario(bloques),
                 "filas": filas,
+                "tramos": tramos,
                 "citas": citas,
                 "libres": sum(1 for h in horas if h not in por_hora),
             }

@@ -67,11 +67,12 @@
     .pf-guardados { list-style: none; margin: 0; padding: 0; }
     .pf-guardados li { display: flex; align-items: center; gap: 12px; padding: 9px 0; border-bottom: 1px solid #eef0ec; font-size: 0.93rem; }
     .pf-guardados li:last-child { border-bottom: none; }
-    .pf-guardados b { min-width: 92px; color: var(--verde-principal); }
+    .pf-guardados b { min-width: 100px; color: var(--verde-principal); }
     .pf-guardados .txt { flex: 1; }
+    .pf-guardados .suave { color: var(--texto-suave); }
     .pf-guardados form { margin: 0; }
-    .pf-quitar { background: none; border: none; padding: 0; color: var(--pf-rojo, #b3261e); font: inherit; font-weight: 700; font-size: 0.85rem; cursor: pointer; }
-    .pf-quitar:hover { text-decoration: underline; }
+    .pf-quitar { background: none; border: none; padding: 0; color: var(--texto-suave); font: inherit; font-weight: 600; font-size: 0.85rem; cursor: pointer; }
+    .pf-quitar:hover { text-decoration: underline; color: #b3261e; }
     .pf-vacio-horarios { padding: 14px; border-radius: 12px; background: #fafbf8; color: var(--texto-suave); font-size: 0.9rem; }
     .pf-form-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
     .pf-horarios .pf-campo { margin-bottom: 14px; }
@@ -182,8 +183,6 @@
                 </table>
                 <div class="pf-cal-leyenda">
                     <span><span class="m-punto" aria-hidden="true"></span>Con citas</span>
-                    <span><strong>12</strong> Atiendes</span>
-                    <span style="color:#a3aaa2">12 No atiendes</span>
                 </div>
             </div>
 
@@ -203,18 +202,20 @@
 
                 {% if vista == "dia" %}
                 {% with dia=resumen.0 %}
-                {% if dia.filas %}
+                {% if dia.tramos %}
                 <ul class="pf-horas-dia">
-                    {% for fila in dia.filas %}
-                    {% for cita in fila.atenciones %}
+                    {% for tramo in dia.tramos %}
+                    {% if tramo.tipo == "cita" %}
+                    {% for cita in tramo.atenciones %}
                     <li class="ocupada">
-                        <span class="hora">{{ fila.hora|time:"H:i" }}</span>
+                        <span class="hora">{{ tramo.hora|time:"H:i" }}</span>
                         <span><b>{{ cita.beneficiario.nombres }} {{ cita.beneficiario.apellidos }}</b><small>{{ cita.tipo_atencion }} · {{ cita.solicitud.area.nombre_area }} · Solicitud #{{ cita.solicitud.id_solicitud }} · {{ cita.estado_cita }}</small></span>
                         <a href="{% url 'solicitudes:detalle_solicitud' cita.solicitud.id_solicitud %}">Ver solicitud →</a>
                     </li>
-                    {% empty %}
-                    <li class="libre"><span class="hora">{{ fila.hora|time:"H:i" }}</span><span>Libre</span></li>
                     {% endfor %}
+                    {% else %}
+                    <li class="libre"><span class="hora">{{ tramo.hora|time:"H:i" }}</span><span>Libre{% if tramo.cantidad > 1 %} hasta las {{ tramo.hasta|time:"H:i" }} · {{ tramo.cantidad }} espacios{% endif %}</span></li>
+                    {% endif %}
                     {% endfor %}
                 </ul>
                 {% else %}
@@ -240,32 +241,10 @@
     </section>
 
     {# =================== 2. MIS HORARIOS (CU51 y CU52) =================== #}
-    <h2 class="pf-parte pf-parte-2"><span class="pf-parte-num" aria-hidden="true">2</span>Mis horarios de atención <small>Se configuran una vez</small></h2>
+    <h2 class="pf-parte pf-parte-2"><span class="pf-parte-num" aria-hidden="true">2</span>Mis horarios de atención</h2>
     <section class="pf-caja" aria-label="Mis horarios de atención">
-        <div class="pf-aviso"><span>Con estos horarios los solicitantes podrán <strong>pedir una cita</strong>. Solo verán las horas que estén libres.</span></div>
         <div class="pf-dos pf-horarios">
             <div class="izq">
-                <h3>Tus horarios</h3>
-                {% if horarios %}
-                <ul class="pf-guardados">
-                    {% for h in horarios %}
-                    <li>
-                        <b>{{ h.get_dia_semana_display }}</b>
-                        <span class="txt">{{ h.hora_inicio|time:"H:i" }} – {{ h.hora_fin|time:"H:i" }} · citas de {{ h.get_duracion_minutos_display }}</span>
-                        <form method="post" action="{% url 'solicitudes:eliminar_disponibilidad' h.id_disponibilidad %}" onsubmit="return confirm('¿Quitar este horario? Los solicitantes ya no podrán pedir citas en él.');">
-                            {% csrf_token %}
-                            <button type="submit" class="pf-quitar" aria-label="Quitar horario del {{ h.get_dia_semana_display }} de {{ h.hora_inicio|time:'H:i' }} a {{ h.hora_fin|time:'H:i' }}">Quitar</button>
-                        </form>
-                    </li>
-                    {% endfor %}
-                </ul>
-                <p class="pf-ayuda-txt" style="margin-top:10px">¿Atiendes mañana y tarde el mismo día? Agrega cada horario por separado.</p>
-                {% else %}
-                <p class="pf-vacio-horarios">Aún no has configurado tu disponibilidad. Agrega al menos un horario para que se puedan agendar atenciones contigo.</p>
-                {% endif %}
-            </div>
-
-            <div>
                 <h3>Agregar horario</h3>
                 <form method="post">
                     {% csrf_token %}
@@ -276,7 +255,7 @@
                     {% endif %}
 
                     <fieldset class="pf-campo pf-dias">
-                        <legend>Días<span class="pf-requerido" aria-hidden="true">*</span></legend>
+                        <legend>Días</legend>
                         <div class="pf-dias-opciones">
                             {% for opcion in form.dias %}
                             <label class="pf-dia-chip" title="{{ opcion.choice_label }}">
@@ -290,25 +269,45 @@
 
                     <div class="pf-form-2">
                         <div class="pf-campo">
-                            <label for="{{ form.hora_inicio.id_for_label }}">Desde<span class="pf-requerido" aria-hidden="true">*</span></label>
+                            <label for="{{ form.hora_inicio.id_for_label }}">Desde</label>
                             {{ form.hora_inicio }}
                             {{ form.hora_inicio.errors }}
                         </div>
                         <div class="pf-campo">
-                            <label for="{{ form.hora_fin.id_for_label }}">Hasta<span class="pf-requerido" aria-hidden="true">*</span></label>
+                            <label for="{{ form.hora_fin.id_for_label }}">Hasta</label>
                             {{ form.hora_fin }}
                             {{ form.hora_fin.errors }}
                         </div>
                     </div>
 
                     <div class="pf-campo">
-                        <label for="{{ form.duracion_minutos.id_for_label }}">Duración de cada cita<span class="pf-requerido" aria-hidden="true">*</span></label>
+                        <label for="{{ form.duracion_minutos.id_for_label }}">Duración de cada cita</label>
                         {{ form.duracion_minutos }}
                         {{ form.duracion_minutos.errors }}
                     </div>
 
                     <button type="submit" class="pf-btn pf-btn-primario">Guardar horario</button>
                 </form>
+            </div>
+
+            <div>
+                <h3>Tus horarios</h3>
+                {% if horarios %}
+                <ul class="pf-guardados">
+                    {% for h in horarios %}
+                    <li>
+                        <b>{{ h.get_dia_semana_display }}</b>
+                        <span class="txt">{{ h.hora_inicio|time:"H:i" }} – {{ h.hora_fin|time:"H:i" }} <span class="suave">· citas de {{ h.get_duracion_minutos_display }}</span></span>
+                        <form method="post" action="{% url 'solicitudes:eliminar_disponibilidad' h.id_disponibilidad %}" onsubmit="return confirm('¿Quitar este horario?');">
+                            {% csrf_token %}
+                            <button type="submit" class="pf-quitar" aria-label="Quitar horario del {{ h.get_dia_semana_display }} de {{ h.hora_inicio|time:'H:i' }} a {{ h.hora_fin|time:'H:i' }}">Quitar</button>
+                        </form>
+                    </li>
+                    {% endfor %}
+                </ul>
+                {% else %}
+                <p class="pf-vacio-horarios">Aún no has configurado tu disponibilidad.</p>
+                {% endif %}
             </div>
         </div>
     </section>
