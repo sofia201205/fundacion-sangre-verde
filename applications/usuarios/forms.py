@@ -261,6 +261,22 @@ class GestionUsuarioForm(UsuarioForm):
 
         from .models import AreaAtencion
 
+        self.fields["rol"].empty_label = "Seleccione un rol"
+        self.fields["rut"].label = "RUT"
+        self.fields["ciudad_residencia"].label = "Ciudad de residencia"
+        self.fields["correo"].label = "Correo electrónico"
+        self.fields["telefono"].label = "Número de teléfono"
+        self.fields["tipo_solicitante"].label = "Tipo de solicitante"
+
+        if self.instance.pk:
+            self.fields["contrasena_hash"].help_text = (
+                "Si no deseas cambiar la contraseña, deja este campo vacío."
+            )
+        else:
+            self.fields["contrasena_hash"].help_text = (
+                "Ingresa una contraseña segura para el nuevo usuario."
+            )
+
         self.fields["area_atencion"] = forms.ModelChoiceField(
             queryset=AreaAtencion.objects.filter(
                 estado_area=True
