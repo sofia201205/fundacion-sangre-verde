@@ -392,3 +392,64 @@ class GestionPermisosAreasTests(TestCase):
         self.assertEqual(usuario.contrasena_hash, hash_anterior)
         self.assertTrue(cuenta.check_password("Seguridad2026!"))
         self.assertEqual(usuario.ciudad_residencia, "La Serena")
+
+    def test_profesional_pierde_acceso_al_cambiar_rol(self):
+        from django.test import Client
+
+        self.datos["rol"] = self.profesional.pk
+
+        response = self._crear()
+
+        self.assertRedirects(
+            response,
+            reverse("usuarios:lista_usuarios")
+        )
+
+        usuario = Usuario.objects.get(
+            correo=self.datos["correo"]
+        )
+
+        cuenta = self.User.objects.get(
+            username=usuario.correo
+        )
+
+        cliente_profesional = Client()
+        cliente_profesional.force_login(cuenta)
+
+        rutas = [
+            "solicitudes:solicitudes_asignadas",
+            "solicitudes:historial_atenciones",
+            "solicitudes:mi_disponibilidad",
+        ]
+
+        for ruta in rutas:
+            with self.subTest(ruta=ruta, etapa="antes"):
+                response = cliente_profesional.get(reverse(ruta))
+                self.assertEqual(response.status_code, 200)
+
+        self.datos["rol"] = self.coordinador.pk
+        self.datos["contrasena_hash"] = ""
+
+        response = self.client.post(
+            reverse(
+                "usuarios:editar_usuario",
+                args=[usuario.pk]
+            ),
+            self.datos
+        )
+
+        self.assertRedirects(
+            response,
+            reverse("usuarios:lista_usuarios")
+        )
+
+        usuario.refresh_from_db()
+        self.assertEqual(usuario.rol, self.coordinador)
+
+        for ruta in rutas:
+            with self.subTest(ruta=ruta, etapa="despues"):
+                response = cliente_profesional.get(reverse(ruta))
+                self.assertTrue(
+                    response.wsgi_request.user.is_authenticated
+                )
+                self.assertEqual(response.status_code, 403)
