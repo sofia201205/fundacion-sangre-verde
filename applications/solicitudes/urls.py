@@ -5,8 +5,10 @@ from django.contrib.auth.views import (
     PasswordResetCompleteView,
 )
 from django.urls import path
+from .views_reserva import reservar_hora
 from .views_disponibilidad import eliminar_disponibilidad, mi_disponibilidad
 from .views import (
+    atencion_no_realizada,
     LoginPorRolView,
     RecuperarContrasenaConfirmView,
     ActualizarEstadoView,
@@ -58,6 +60,11 @@ urlpatterns = [
         confirmar_atencion,
         name="confirmar_atencion",
     ),
+    path(
+        "atenciones/<int:atencion_id>/no-realizada/",
+        atencion_no_realizada,
+        name="atencion_no_realizada",
+    ),
     path("disponibilidad/", mi_disponibilidad, name="mi_disponibilidad"),
     path(
         "disponibilidad/<int:disponibilidad_id>/eliminar/",
@@ -103,6 +110,7 @@ urlpatterns = [
     path("salir/", LogoutView.as_view(next_page="core:inicio"), name="salir"),
     path("mis-notificaciones/", MisNotificacionesView.as_view(), name="mis_notificaciones"),
     path("para-asignar/", SolicitudesParaAsignarView.as_view(), name="para_asignar"),
+    path("<int:pk>/reservar-hora/", reservar_hora, name="reservar_hora"),
     path("<int:pk>/", SolicitudDetalleView.as_view(), name="solicitud_detalle"),
     path("<int:pk>/documentos/<int:documento_pk>/descargar/", DocumentoDescargaView.as_view(), name="documento_descargar"),
     path("<int:pk>/revision/", RegistrarRevisionView.as_view(), name="registrar_revision"),

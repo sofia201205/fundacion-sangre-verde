@@ -175,8 +175,17 @@ class DisponibilidadProfesionalTests(TestCase):
 class CalendarioProfesionalTests(TestCase):
     def setUp(self):
         from datetime import date, datetime
+        from unittest import mock
 
         from django.utils import timezone
+
+        # Reloj fijo (1 de diciembre de 2026) para que las fechas de prueba sigan siendo futuras.
+        reloj = mock.patch(
+            "django.utils.timezone.now",
+            return_value=timezone.make_aware(datetime(2026, 12, 1, 8, 0)),
+        )
+        reloj.start()
+        self.addCleanup(reloj.stop)
 
         from applications.usuarios.models import AreaAtencion
 
@@ -267,6 +276,10 @@ class CalendarioProfesionalTests(TestCase):
         self.assertContains(resp, "No atiendes")
 
     def test_por_defecto_muestra_el_dia_de_hoy(self):
+        # Con horario el mismo día de hoy (martes 1 de diciembre), se abre hoy.
+        DisponibilidadProfesional.objects.create(
+            profesional=self.profesional, dia_semana=1, hora_inicio=time(9, 0), hora_fin=time(10, 0),
+        )
         resp = self.client.get(self.url)
         self.assertEqual(resp.context["vista"], "dia")
         self.assertEqual(resp.context["dia_seleccionado"], resp.context["hoy"])
@@ -298,3 +311,46 @@ class TramosLibresTests(CalendarioProfesionalTests):
         resp = self.client.get(self.url, {"dia": "2026-12-09"})
         self.assertContains(resp, '<li class="libre">', count=2, html=False)
         self.assertContains(resp, '<li class="ocupada">', count=1, html=False)
+
+
+class HorasPasadasTests(CalendarioProfesionalTests):
+    """Las horas que ya pasaron no se muestran ni se cuentan como libres."""
+
+    def test_dia_pasado_no_tiene_horas_libres(self):
+        from datetime import datetime
+        from unittest import mock
+
+        from django.utils import timezone
+
+        with mock.patch("django.utils.timezone.now", return_value=timezone.make_aware(datetime(2026, 12, 10, 8, 0))):
+            resp = self.client.get(self.url, {"dia": "2026-12-09"})
+        self.assertNotContains(resp, '<li class="libre">', html=False)
+        self.assertEqual(resp.context["total_libres"], 0)
+        self.assertContains(resp, '<li class="ocupada">', count=1, html=False)
+
+    def test_semana_no_cuenta_dias_pasados(self):
+        from datetime import datetime
+        from unittest import mock
+
+        from django.utils import timezone
+
+        with mock.patch("django.utils.timezone.now", return_value=timezone.make_aware(datetime(2026, 12, 10, 8, 0))):
+            resp = self.client.get(self.url, {"dia": "2026-12-09", "vista": "semana"})
+        miercoles = resp.context["resumen"][2]
+        self.assertTrue(miercoles["pasado"])
+        self.assertEqual(miercoles["libres"], 0)
+
+
+
+class DiaPorDefectoTests(CalendarioProfesionalTests):
+    def test_sin_dia_abre_el_proximo_dia_que_atiende(self):
+        from datetime import date, datetime
+        from unittest import mock
+
+        from django.utils import timezone
+
+        # Sábado 5 de diciembre: el profesional de prueba atiende los miércoles.
+        with mock.patch("django.utils.timezone.now", return_value=timezone.make_aware(datetime(2026, 12, 5, 8, 0))):
+            resp = self.client.get(self.url)
+        self.assertEqual(resp.context["dia_seleccionado"].weekday(), 2)
+        self.assertGreater(resp.context["dia_seleccionado"], date(2026, 12, 5))

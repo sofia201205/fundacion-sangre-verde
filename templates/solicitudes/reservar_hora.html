@@ -1,0 +1,143 @@
+{% extends "base_sangre_verde.html" %}
+
+{% block title %}Reservar hora | Fundación Sangre Verde{% endblock %}
+
+{% block banner %}
+<section class="banner-seccion">
+    <div class="banner-contenido">
+        <h1>Reservar hora</h1>
+        <p>Solicitud #{{ solicitud.pk }} · {{ solicitud.area }}</p>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .rh { max-width: 860px; margin: 0 auto; }
+    .rh-volver { display: inline-block; margin-bottom: 18px; font-weight: 700; color: var(--verde-principal); font-size: 1.02rem; }
+    .rh-caja { background: #fff; border: 1px solid #e3e6e1; border-radius: 16px; padding: 28px; margin-bottom: 22px; }
+    .rh-caja h2 { font-size: 1.3rem; color: var(--verde-principal); margin: 0 0 6px; }
+    .rh-sub { font-size: 1.05rem; color: var(--texto-suave); margin: 0 0 20px; }
+    .rh-prof { display: flex; align-items: center; gap: 14px; font-size: 1.08rem; }
+    .rh-prof b { color: var(--texto); }
+    .rh-ini { width: 46px; height: 46px; border-radius: 50%; background: var(--verde-suave); color: var(--verde-principal); display: grid; place-items: center; font-weight: 800; }
+
+    .rh-dias { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 22px; }
+    .rh-dia { flex: none; min-width: 92px; text-align: center; padding: 10px 12px; border-radius: 12px; border: 1.5px solid #dfe5dc; background: #fff; color: var(--texto); text-decoration: none; line-height: 1.3; }
+    .rh-dia small { display: block; font-size: 0.85rem; color: var(--texto-suave); }
+    .rh-dia strong { display: block; font-size: 1.25rem; }
+    .rh-dia span { display: block; font-size: 0.82rem; color: var(--verde-oliva); font-weight: 700; }
+    .rh-dia.activo { background: var(--verde-principal); border-color: var(--verde-principal); color: #fff; }
+    .rh-dia.activo small, .rh-dia.activo span { color: #dfe9e2; }
+
+    .rh-fecha { font-size: 1.12rem; font-weight: 700; margin: 0 0 12px; }
+    .rh-fecha::first-letter, .rh-reservada .cuando::first-letter { text-transform: uppercase; }
+    .rh-horas { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 10px; margin-bottom: 24px; }
+    .rh-hora { position: relative; }
+    .rh-hora input { position: absolute; opacity: 0; inset: 0; cursor: pointer; }
+    .rh-hora span { display: block; text-align: center; padding: 14px 0; border-radius: 12px; border: 1.5px solid #dfe5dc; font-size: 1.15rem; font-weight: 700; color: var(--verde-principal); background: #fff; }
+    .rh-hora:hover span { border-color: var(--verde-oliva); }
+    .rh-hora input:checked + span { background: var(--verde-principal); border-color: var(--verde-principal); color: #fff; }
+    .rh-hora input:focus-visible + span { outline: 3px solid var(--amarillo); outline-offset: 2px; }
+
+    .rh-acciones { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
+    .rh-btn { display: inline-block; background: var(--verde-principal); color: #fff; border: none; border-radius: 10px; padding: 15px 26px; font: inherit; font-size: 1.1rem; font-weight: 700; cursor: pointer; text-decoration: none; }
+    .rh-btn:hover { background: var(--verde-oscuro); }
+    .rh-btn-sec { background: #fff; color: var(--verde-principal); border: 1.5px solid var(--verde-principal); }
+    .rh-btn-sec:hover { background: var(--verde-suave); }
+    .rh-link { font-weight: 700; color: var(--texto-suave); font-size: 1.02rem; }
+
+    .rh-reservada { display: flex; gap: 18px; align-items: center; background: #eef4ec; border: 1px solid #cfe0cb; border-radius: 14px; padding: 20px 22px; margin-bottom: 20px; }
+    .rh-reservada .cuando { font-size: 1.3rem; font-weight: 800; color: var(--verde-principal); }
+    .rh-reservada .hora { font-size: 1.1rem; }
+    .rh-nota { font-size: 1.02rem; color: var(--texto-suave); margin: 0 0 20px; }
+    .rh-vacio { font-size: 1.08rem; color: var(--texto-suave); margin: 0 0 6px; }
+    .rh-msg { list-style: none; padding: 0; margin: 0 0 18px; }
+    .rh-msg li { padding: 12px 16px; border-radius: 10px; font-size: 1.05rem; font-weight: 600; }
+    .rh-msg .success { background: #e6f2e2; color: #1d5a2e; }
+    .rh-msg .error { background: #fbe7e5; color: #8e1f17; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="rh">
+    <a href="{% url 'solicitudes:mis_solicitudes' %}" class="rh-volver">← Volver a mis solicitudes</a>
+
+    {% if estado == "sin_asignar" %}
+    <section class="rh-caja">
+        <h2>Aún no puedes reservar</h2>
+        <p class="rh-vacio">Cuando la Fundación revise tu solicitud y te asigne un profesional, podrás elegir aquí el día y la hora de tu atención.</p>
+    </section>
+
+    {% else %}
+    <section class="rh-caja">
+        <div class="rh-prof">
+            <span class="rh-ini" aria-hidden="true">{{ asignacion.profesional.nombres|slice:":1" }}{{ asignacion.profesional.apellidos|slice:":1" }}</span>
+            <div>Te atenderá <b>{{ asignacion.profesional.nombres }} {{ asignacion.profesional.apellidos }}</b></div>
+        </div>
+    </section>
+
+    {% if estado == "realizada" %}
+    <section class="rh-caja">
+        <h2>Tu atención ya se realizó</h2>
+        <p class="rh-vacio">Fue el {{ atencion.fecha_atencion|date:"l j \d\e F" }} a las {{ atencion.hora_atencion|time:"H:i" }}.</p>
+    </section>
+
+    {% elif estado == "reservada" %}
+    <section class="rh-caja">
+        <h2>Tu hora</h2>
+        <div class="rh-reservada">
+            <div>
+                <div class="cuando">{{ atencion.fecha_atencion|date:"l j \d\e F" }}</div>
+                <div class="hora">a las <b>{{ atencion.hora_atencion|time:"H:i" }}</b></div>
+            </div>
+        </div>
+        <p class="rh-nota">Si no puedes asistir, cambia tu hora con anticipación para que otra persona pueda usarla.</p>
+        <a href="?cambiar=1" class="rh-btn rh-btn-sec">Cambiar hora</a>
+    </section>
+
+    {% else %}
+    <section class="rh-caja">
+        <h2>{% if cambiando %}Elige tu nueva hora{% else %}Elige el día y la hora{% endif %}</h2>
+        <p class="rh-sub">Solo se muestran las horas libres de las próximas dos semanas.</p>
+
+        {% if dias %}
+        <nav class="rh-dias" aria-label="Días con horas libres">
+            {% for d in dias %}
+            <a href="?dia={{ d.fecha|date:'Y-m-d' }}{% if cambiando %}&amp;cambiar=1{% endif %}" class="rh-dia{% if d.fecha == dia_actual.fecha %} activo{% endif %}"{% if d.fecha == dia_actual.fecha %} aria-current="date"{% endif %}>
+                <small>{{ d.fecha|date:"D"|capfirst }}</small>
+                <strong>{{ d.fecha|date:"j" }}</strong>
+                <small>{{ d.fecha|date:"M"|lower }}</small>
+                <span>{{ d.horas|length }} hora{{ d.horas|length|pluralize }}</span>
+            </a>
+            {% endfor %}
+        </nav>
+
+        <form method="post">
+            {% csrf_token %}
+            <input type="hidden" name="fecha" value="{{ dia_actual.fecha|date:'Y-m-d' }}">
+            <p class="rh-fecha">{{ dia_actual.fecha|date:"l j \d\e F" }}</p>
+            <fieldset style="border:none;padding:0;margin:0">
+                <legend class="sr-only" style="position:absolute;left:-9999px">Horas libres</legend>
+                <div class="rh-horas">
+                    {% for h in dia_actual.horas %}
+                    <label class="rh-hora">
+                        <input type="radio" name="hora" value="{{ h|time:'H:i' }}" required>
+                        <span>{{ h|time:"H:i" }}</span>
+                    </label>
+                    {% endfor %}
+                </div>
+            </fieldset>
+            <div class="rh-acciones">
+                <button type="submit" class="rh-btn">{% if cambiando %}Confirmar cambio{% else %}Confirmar reserva{% endif %}</button>
+                {% if cambiando %}<a href="{% url 'solicitudes:reservar_hora' solicitud.pk %}" class="rh-link">Cancelar</a>{% endif %}
+            </div>
+        </form>
+        {% else %}
+        <p class="rh-vacio">Por ahora no hay horas libres en las próximas dos semanas. Vuelve a revisar más adelante.</p>
+        {% endif %}
+    </section>
+    {% endif %}
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,42 @@
+{# Elegir día y hora entre las horas libres del profesional. Usado al agendar y al cambiar una atención. #}
+{# Recibe: dias_libres, dia_actual y, opcional, hora_marcada (la hora actual de la atención). #}
+<style>
+    .pf .sh-dias { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin: 4px 0 14px; }
+    .pf .sh-dia { flex: none; min-width: 64px; text-align: center; padding: 8px 6px; border-radius: 10px; border: 1.5px solid var(--borde, #dfe5dc); background: #fff; color: var(--texto); text-decoration: none; line-height: 1.25; }
+    .pf .sh-dia small { display: block; font-size: 0.78rem; color: var(--texto-suave); }
+    .pf .sh-dia strong { display: block; font-size: 1.1rem; }
+    .pf .sh-dia.activo { background: var(--verde-principal); border-color: var(--verde-principal); color: #fff; }
+    .pf .sh-dia.activo small { color: #dfe9e2; }
+    .pf .sh-fecha { font-weight: 700; margin: 0 0 8px; }
+    .pf .sh-fecha::first-letter { text-transform: uppercase; }
+    .pf .sh-horas { display: grid; grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); gap: 8px; margin-bottom: 16px; }
+    .pf .sh-hora { position: relative; }
+    .pf .sh-hora input { position: absolute; opacity: 0; inset: 0; cursor: pointer; }
+    .pf .sh-hora span { display: block; text-align: center; padding: 10px 0; border-radius: 10px; border: 1.5px solid var(--borde, #dfe5dc); font-weight: 700; color: var(--verde-principal); background: #fff; }
+    .pf .sh-hora:hover span { border-color: var(--verde-oliva); }
+    .pf .sh-hora input:checked + span { background: var(--verde-principal); border-color: var(--verde-principal); color: #fff; }
+    .pf .sh-hora input:focus-visible + span { outline: 3px solid var(--amarillo); outline-offset: 2px; }
+    .pf .pf-rapido-tipo { display: flex; flex-direction: column; gap: 5px; font-size: 0.85rem; font-weight: 700; }
+    .pf .pf-rapido-tipo select, .pf .pf-rapido-tipo input { padding: 9px 10px; border: 1px solid var(--borde, #dfe5dc); border-radius: 10px; font: inherit; font-weight: 400; background: #fff; }
+</style>
+{% if dias_libres %}
+<nav class="sh-dias" aria-label="Días con horas libres">
+    {% for d in dias_libres %}
+    <a href="?dia={{ d.fecha|date:'Y-m-d' }}" class="sh-dia{% if d.fecha == dia_actual.fecha %} activo{% endif %}"{% if d.fecha == dia_actual.fecha %} aria-current="date"{% endif %}>
+        <small>{{ d.fecha|date:"D"|capfirst }}</small><strong>{{ d.fecha|date:"j" }}</strong><small>{{ d.fecha|date:"M"|lower }}</small>
+    </a>
+    {% endfor %}
+</nav>
+<input type="hidden" name="fecha_atencion" value="{{ dia_actual.fecha|date:'Y-m-d' }}">
+<p class="sh-fecha">{{ dia_actual.fecha|date:"l j \d\e F" }}</p>
+<fieldset style="border:none;padding:0;margin:0">
+    <legend style="position:absolute;left:-9999px">Horas libres</legend>
+    <div class="sh-horas">
+        {% for h in dia_actual.horas %}
+        <label class="sh-hora"><input type="radio" name="hora_atencion" value="{{ h|time:'H:i' }}" required><span>{{ h|time:"H:i" }}</span></label>
+        {% endfor %}
+    </div>
+</fieldset>
+{% else %}
+<p class="pf-det-ayuda">No tienes horas libres en las próximas dos semanas. <a class="pf-link" href="{% url 'solicitudes:mi_disponibilidad' %}">Revisa tus horarios en Mi disponibilidad</a>.</p>
+{% endif %}
