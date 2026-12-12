@@ -1,14 +1,13 @@
 from django.db import migrations, models
-from django.utils import timezone
-
-
-def marcar_atenciones_pasadas(apps, schema_editor):
-    """Las atenciones registradas antes de este cambio, con fecha anterior a hoy, quedan como realizadas."""
-    Atencion = apps.get_model("solicitudes", "Atencion")
-    Atencion.objects.filter(activa=True, fecha_atencion__lt=timezone.localdate()).update(realizada=True)
 
 
 class Migration(migrations.Migration):
+    """Agrega la confirmación de la atención por parte del profesional.
+
+    Las atenciones que ya existían quedan sin confirmar (realizada=False). Si su fecha ya pasó,
+    aparecen como "Por confirmar" y el profesional indica si se realizó o no. Así ninguna queda
+    registrada como realizada sin que el profesional lo confirme.
+    """
 
     dependencies = [
         ("solicitudes", "0012_disponibilidadprofesional"),
@@ -25,5 +24,4 @@ class Migration(migrations.Migration):
             name="fecha_confirmacion",
             field=models.DateTimeField(blank=True, null=True),
         ),
-        migrations.RunPython(marcar_atenciones_pasadas, migrations.RunPython.noop),
     ]

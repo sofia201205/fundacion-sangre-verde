@@ -71,6 +71,9 @@ def _resumen(fechas, profesional, disponibilidades):
             atencion.estado_cita = "Agendada"
         citas_por_fecha.setdefault(atencion.fecha_atencion, []).append(atencion)
 
+    ahora_local = timezone.localtime().replace(tzinfo=None)
+    hoy = ahora_local.date()
+
     dias = []
     for fecha in fechas:
         bloques = [d for d in disponibilidades if d.dia_semana == fecha.weekday()]
@@ -81,14 +84,26 @@ def _resumen(fechas, profesional, disponibilidades):
         for cita in citas:
             por_hora.setdefault(cita.hora_atencion.replace(second=0, microsecond=0), []).append(cita)
 
-        todas = sorted(set(horas) | set(por_hora))
+        duracion = {h: b.duracion_minutos for b in bloques for h in b.bloques()}
+        intervalos = []
+        for cita in citas:
+            inicio_cita = datetime.combine(fecha, cita.hora_atencion)
+            intervalos.append((inicio_cita, inicio_cita + timedelta(minutes=duracion.get(cita.hora_atencion, 60))))
+
+        def esta_libre(h):
+            """Una hora está libre si todavía no pasa y no se cruza con ninguna cita."""
+            inicio = datetime.combine(fecha, h)
+            fin = inicio + timedelta(minutes=duracion.get(h, 60))
+            if inicio <= ahora_local:
+                return False
+            return not any(inicio < c_fin and c_inicio < fin for c_inicio, c_fin in intervalos)
+
+        libres = [h for h in horas if esta_libre(h)]
+        todas = sorted(set(libres) | set(por_hora))
         filas = [{"hora": h, "atenciones": por_hora.get(h, [])} for h in todas]
 
         # Para que el día se lea fácil, las horas libres seguidas se juntan en un solo tramo.
-        fin_de = {}
-        for b in bloques:
-            for h in b.bloques():
-                fin_de[h] = (datetime.combine(fecha, h) + timedelta(minutes=b.duracion_minutos)).time()
+        fin_de = {h: (datetime.combine(fecha, h) + timedelta(minutes=duracion[h])).time() for h in duracion}
         tramos = []
         for fila in filas:
             if fila["atenciones"]:
@@ -110,7 +125,8 @@ def _resumen(fechas, profesional, disponibilidades):
                 "filas": filas,
                 "tramos": tramos,
                 "citas": citas,
-                "libres": sum(1 for h in horas if h not in por_hora),
+                "libres": len(libres),
+                "pasado": fecha < hoy,
             }
         )
     return dias
@@ -150,6 +166,16 @@ def _armar_calendario(profesional, disponibilidades, anio, mes, hoy, dia_selecci
     return semanas
 
 
+def _proximo_dia_de_atencion(hoy, disponibilidades):
+    """Al entrar sin elegir día: hoy si se atiende hoy; si no, el próximo día que se atiende."""
+    dias_que_atiende = {d.dia_semana for d in disponibilidades}
+    for n in range(7):
+        fecha = hoy + timedelta(days=n)
+        if fecha.weekday() in dias_que_atiende:
+            return fecha
+    return hoy
+
+
 @login_required
 def mi_disponibilidad(request):
     """Agenda del profesional (calendario + resumen) y configuración de sus horarios."""
@@ -167,9 +193,9 @@ def mi_disponibilidad(request):
         DisponibilidadProfesional.objects.filter(profesional=profesional, activa=True)
     )
 
-    # ---- 1. Mi agenda: día elegido, calendario chico y resumen ----
+    # ---- Mi agenda: día elegido, calendario chico y resumen ----
     hoy = timezone.localdate()
-    dia_seleccionado = _leer_dia(request.GET.get("dia")) or hoy
+    dia_seleccionado = _leer_dia(request.GET.get("dia")) or _proximo_dia_de_atencion(hoy, disponibilidades)
     if request.GET.get("mes") and not request.GET.get("dia"):
         anio, mes = _leer_mes(request.GET.get("mes"), hoy)
     else:
@@ -199,7 +225,7 @@ def mi_disponibilidad(request):
     total_citas = sum(len(d["citas"]) for d in resumen)
     total_libres = sum(d["libres"] for d in resumen)
 
-    # ---- 2. Mis horarios de atención ----
+    # ---- Mis horarios de atención ----
     horarios = sorted(disponibilidades, key=lambda d: (d.dia_semana, d.hora_inicio))
 
     return render(

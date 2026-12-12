@@ -152,12 +152,11 @@
 <div class="pf">
     {% include "solicitudes/_tabs_profesional.html" with activa="disponibilidad" %}
 
-    {# =================== 1. MI AGENDA (CU53) =================== #}
-    <h2 class="pf-parte"><span class="pf-parte-num" aria-hidden="true">1</span>Mi agenda <small>Tus citas del día o de la semana</small></h2>
+    {# =================== MI AGENDA (CU53) =================== #}
+    <h2 class="pf-parte">Mi agenda <small>Tus citas del día o de la semana</small></h2>
     <section class="pf-caja" aria-label="Mi agenda">
         <div class="pf-dos pf-agenda">
             <div class="izq">
-                <h3>Elige un día</h3>
                 <div class="pf-cal-nav">
                     <a href="?mes={{ mes_anterior }}&vista={{ vista }}" aria-label="Mes anterior">‹</a>
                     <span class="pf-cal-mes">{{ nombre_mes }}</span>
@@ -194,11 +193,13 @@
                         <a href="?dia={{ dia_seleccionado|date:'Y-m-d' }}&vista=semana"{% if vista == "semana" %} class="activa" aria-current="page"{% endif %}>Semana</a>
                     </nav>
                 </div>
+                {% if total_citas or total_libres or resumen.0.horario %}
                 <div class="pf-conteo">
                     <span>{{ total_citas }} {% if total_citas == 1 %}cita{% else %}citas{% endif %}</span>
                     <span>{{ total_libres }} {% if total_libres == 1 %}espacio libre{% else %}espacios libres{% endif %}</span>
                     {% if vista == "dia" and resumen.0.horario %}<span>Atiendes de {{ resumen.0.horario }}</span>{% endif %}
                 </div>
+                {% endif %}
 
                 {% if vista == "dia" %}
                 {% with dia=resumen.0 %}
@@ -209,7 +210,7 @@
                     {% for cita in tramo.atenciones %}
                     <li class="ocupada">
                         <span class="hora">{{ tramo.hora|time:"H:i" }}</span>
-                        <span><b>{{ cita.beneficiario.nombres }} {{ cita.beneficiario.apellidos }}</b><small>{{ cita.tipo_atencion }} · {{ cita.solicitud.area.nombre_area }} · Solicitud #{{ cita.solicitud.id_solicitud }} · {{ cita.estado_cita }}</small></span>
+                        <span><b>{{ cita.beneficiario.nombres }} {{ cita.beneficiario.apellidos }}</b><small>{{ cita.tipo_atencion }} · Solicitud #{{ cita.solicitud.id_solicitud }} · {{ cita.estado_cita }}</small></span>
                         <a href="{% url 'solicitudes:detalle_solicitud' cita.solicitud.id_solicitud %}">Ver solicitud →</a>
                     </li>
                     {% endfor %}
@@ -218,6 +219,10 @@
                     {% endif %}
                     {% endfor %}
                 </ul>
+                {% elif dia.horario and dia.pasado %}
+                <p class="pf-sin-horario-dia">Este día ya pasó y no tuviste citas.</p>
+                {% elif dia.horario %}
+                <p class="pf-sin-horario-dia">Ya no quedan horas libres este día.</p>
                 {% else %}
                 <p class="pf-sin-horario-dia">No atiendes este día y no tienes citas.</p>
                 {% endif %}
@@ -230,7 +235,7 @@
                         <span class="gris">{% if dia.horario %}{{ dia.horario }}{% else %}No atiendes{% endif %}</span>
                         <span>
                             {% for cita in dia.citas %}<a class="pf-cita-chip" href="{% url 'solicitudes:detalle_solicitud' cita.solicitud.id_solicitud %}"><b>{{ cita.hora_atencion|time:"H:i" }}</b> {{ cita.beneficiario.nombres }} {{ cita.beneficiario.apellidos|slice:":1" }}.</a>{% endfor %}
-                            {% if dia.horario %}<span class="gris" style="display:block">{% if not dia.citas %}Sin citas · {% endif %}{{ dia.libres }} {% if dia.libres == 1 %}espacio libre{% else %}espacios libres{% endif %}</span>{% endif %}
+                            {% if dia.horario %}<span class="gris" style="display:block">{% if dia.pasado %}{% if not dia.citas %}Ya pasó{% endif %}{% elif dia.libres %}{% if not dia.citas %}Sin citas · {% endif %}{{ dia.libres }} {% if dia.libres == 1 %}espacio libre{% else %}espacios libres{% endif %}{% else %}Sin horas libres{% endif %}</span>{% endif %}
                         </span>
                     </li>
                     {% endfor %}
@@ -240,8 +245,8 @@
         </div>
     </section>
 
-    {# =================== 2. MIS HORARIOS (CU51 y CU52) =================== #}
-    <h2 class="pf-parte pf-parte-2"><span class="pf-parte-num" aria-hidden="true">2</span>Mis horarios de atención</h2>
+    {# =================== MIS HORARIOS (CU51 y CU52) =================== #}
+    <h2 class="pf-parte pf-parte-2">Mis horarios de atención</h2>
     <section class="pf-caja" aria-label="Mis horarios de atención">
         <div class="pf-dos pf-horarios">
             <div class="izq">
@@ -298,7 +303,7 @@
                     <li>
                         <b>{{ h.get_dia_semana_display }}</b>
                         <span class="txt">{{ h.hora_inicio|time:"H:i" }} – {{ h.hora_fin|time:"H:i" }} <span class="suave">· citas de {{ h.get_duracion_minutos_display }}</span></span>
-                        <form method="post" action="{% url 'solicitudes:eliminar_disponibilidad' h.id_disponibilidad %}" onsubmit="return confirm('¿Quitar este horario?');">
+                        <form method="post" action="{% url 'solicitudes:eliminar_disponibilidad' h.id_disponibilidad %}" onsubmit="return confirm('¿Quitar este horario? Las citas ya reservadas se mantienen.');">
                             {% csrf_token %}
                             <button type="submit" class="pf-quitar" aria-label="Quitar horario del {{ h.get_dia_semana_display }} de {{ h.hora_inicio|time:'H:i' }} a {{ h.hora_fin|time:'H:i' }}">Quitar</button>
                         </form>
