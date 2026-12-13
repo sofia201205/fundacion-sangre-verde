@@ -100,8 +100,8 @@
                 </div>
                 {% if puede_registrar %}
                 <div class="pf-card-cuerpo">
-                    <p class="pf-det-texto">{{ solicitud.beneficiario.nombres }} todavía no reserva su hora.</p>
-                    <p class="pf-det-ayuda">Cuando la reserve, la verás aquí y en tu agenda.</p>
+                    <p class="pf-det-texto">Todavía no se reserva la hora.</p>
+                    <p class="pf-det-ayuda">Cuando {{ solicitud.solicitante.nombres }} la reserve, la verás aquí y en tu agenda.</p>
                     <details class="pf-excepcion"{% if abrir_agendar %} open{% endif %}>
                         <summary>¿No puede reservar por su cuenta? Agéndala tú</summary>
                         <form method="post" action="{% url 'solicitudes:registrar_atencion' solicitud.id_solicitud %}">
