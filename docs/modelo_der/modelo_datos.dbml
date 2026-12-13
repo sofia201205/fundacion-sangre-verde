@@ -1,0 +1,288 @@
+// --- USUARIOS Y AUTH ---
+Table AUTH_USER {
+  id int [pk, increment]
+  username varchar
+  email varchar
+  first_name varchar
+  last_name varchar
+  is_staff boolean
+  is_active boolean
+}
+
+Table ROL {
+  id_rol int [pk, increment]
+  nombre_rol varchar
+  descripcion text
+}
+
+Table AREA_ATENCION {
+  id_area int [pk, increment]
+  nombre_area varchar
+  descripcion text
+  estado_area boolean
+}
+
+Table USUARIO {
+  id_usuario int [pk, increment]
+  rol_id int [ref: > ROL.id_rol]
+  area_coordinacion_id int [ref: > AREA_ATENCION.id_area, null]
+  nombres varchar
+  apellidos varchar
+  rut varchar [unique]
+  ciudad_residencia varchar
+  correo varchar [unique]
+  telefono varchar
+  contrasena_hash varchar
+  tipo_solicitante varchar
+  estado_cuenta boolean
+}
+
+// --- VOLUNTARIOS / PROFESIONALES ---
+Table PROFESIONAL {
+  id int [pk, increment]
+  usuario_id int [ref: - USUARIO.id_usuario, not null]
+  area_id int [ref: > AREA_ATENCION.id_area, not null]
+  especialidad varchar
+  registro_profesional varchar
+  telefono varchar
+  activo boolean [default: true]
+}
+
+Table POSTULACION_VOLUNTARIO {
+  id int [pk, increment]
+  area_id int [ref: > AREA_ATENCION.id_area, not null]
+  usuario_id int [ref: > USUARIO.id_usuario, null]
+  nombres varchar
+  apellidos varchar
+  rut varchar
+  correo varchar
+  telefono varchar
+  antecedentes text
+  motivacion text
+  estado varchar // pendiente, aprobada, rechazada
+  fecha_postulacion datetime
+}
+
+Table DOCUMENTO_POSTULACION {
+  id int [pk, increment]
+  postulacion_id int [ref: > POSTULACION_VOLUNTARIO.id, not null]
+  tipo varchar // antecedentes, titulo, cv
+  nombre_archivo varchar
+  archivo varchar
+  fecha_subida datetime
+}
+
+Table EVALUACION_POSTULACION {
+  id int [pk, increment]
+  postulacion_id int [ref: > POSTULACION_VOLUNTARIO.id, not null]
+  evaluador_id int [ref: > USUARIO.id_usuario, not null]
+  resultado varchar // aprobada, rechazada
+  observaciones text
+  fecha_evaluacion datetime
+}
+
+Table INVITACION_CUENTA_VOLUNTARIO {
+  id int [pk, increment]
+  postulacion_id int [ref: - POSTULACION_VOLUNTARIO.id, not null]
+  usuario_creado_id int [ref: - USUARIO.id_usuario, null]
+  correo varchar
+  token varchar
+  estado varchar // pendiente, aceptada, expirada
+  fecha_envio datetime
+  fecha_expiracion datetime
+}
+
+// --- SOLICITUDES Y ATENCION ---
+Table BENEFICIARIO {
+  id_beneficiario int [pk, increment]
+  usuario_id int [ref: > USUARIO.id_usuario, null]
+  funcionario_titular_id int [ref: > USUARIO.id_usuario, null]
+  nombres varchar
+  apellidos varchar
+  rut varchar
+  tipo_beneficiario varchar
+  vinculo_funcionario varchar
+}
+
+Table SOLICITUD {
+  id int [pk, increment]
+  solicitante_id int [ref: > USUARIO.id_usuario]
+  area_id int [ref: > AREA_ATENCION.id_area]
+  beneficiario varchar
+  fecha_solicitud datetime
+  motivo text
+  antecedentes text
+  estado varchar
+}
+
+Table DOCUMENTO_SOLICITUD {
+  id int [pk, increment]
+  solicitud_id int [ref: > SOLICITUD.id]
+  nombre varchar
+  archivo varchar
+  fecha_subida datetime
+}
+
+Table REVISION_SOLICITUD {
+  id int [pk, increment]
+  solicitud_id int [ref: - SOLICITUD.id]
+  revisado_por_id int [ref: > AUTH_USER.id]
+  resultado varchar
+  observaciones text
+  fecha_revision datetime
+  fecha_actualizacion datetime
+}
+
+Table ASIGNACION_SOLICITUD {
+  id int [pk, increment]
+  solicitud_id int [ref: - SOLICITUD.id]
+  profesional_id int [ref: > PROFESIONAL.id]
+  asignado_por_id int [ref: > AUTH_USER.id]
+  fecha_asignacion datetime
+  fecha_actualizacion datetime
+}
+
+Table NOTIFICACION_SOLICITUD {
+  id int [pk, increment]
+  solicitud_id int [ref: > SOLICITUD.id]
+  destinatario_id int [ref: > USUARIO.id_usuario]
+  estado varchar
+  mensaje text
+  fecha_creacion datetime
+  leida boolean
+}
+
+Table ACCESO_SOLICITUDES {
+  id int [pk, increment]
+  usuario_id int [ref: - AUTH_USER.id]
+  area_id int [ref: > AREA_ATENCION.id_area, null]
+  todas_las_areas boolean
+}
+
+Table VINCULO_PROFESIONAL {
+  id int [pk, increment]
+  user_id int [ref: - AUTH_USER.id]
+  usuario_id int [ref: - USUARIO.id_usuario]
+}
+
+Table SOLICITUD_ATENCION {
+  id_solicitud int [pk, increment]
+  solicitud_origen_id int [ref: - SOLICITUD.id, null]
+  solicitante_id int [ref: > USUARIO.id_usuario]
+  beneficiario_id int [ref: > BENEFICIARIO.id_beneficiario]
+  area_id int [ref: > AREA_ATENCION.id_area]
+  motivo_consulta text
+  antecedentes text
+  fecha_hora_recepcion datetime
+  estado_actual varchar
+}
+
+Table ASIGNACION_PROFESIONAL {
+  id_asignacion int [pk, increment]
+  solicitud_id int [ref: > SOLICITUD_ATENCION.id_solicitud]
+  profesional_id int [ref: > PROFESIONAL.id]
+  asignador_id int [ref: > USUARIO.id_usuario]
+  fecha_asignacion date
+  estado_asignacion varchar
+}
+
+Table ATENCION {
+  id_atencion int [pk, increment]
+  solicitud_id int [ref: > SOLICITUD_ATENCION.id_solicitud]
+  profesional_id int [ref: > PROFESIONAL.id]
+  beneficiario_id int [ref: > BENEFICIARIO.id_beneficiario]
+  fecha_atencion date
+  hora_atencion time
+  tipo_atencion varchar
+  activa boolean
+}
+
+Table DISPONIBILIDAD_PROFESIONAL {
+  id_disponibilidad int [pk, increment]
+  profesional_id int [ref: > PROFESIONAL.id]
+  dia_semana int
+  hora_inicio time
+  hora_fin time
+  duracion_minutos int
+  activa boolean
+}
+
+// --- PERMUTAS ---
+Table SOLICITUD_PERMUTA {
+  id int [pk, increment]
+  solicitante_id int [ref: > AUTH_USER.id]
+  ciudad_origen varchar
+  ciudad_destino varchar
+  grado varchar
+  estado varchar
+  motivo_rechazo text
+  fecha_creacion datetime
+}
+
+Table DOCUMENTO_PERMUTA {
+  id int [pk, increment]
+  permuta_id int [ref: > SOLICITUD_PERMUTA.id]
+  tipo varchar
+  archivo varchar
+  fecha_subida datetime
+}
+
+Table COINCIDENCIA_PERMUTA {
+  id int [pk, increment]
+  permuta_1_id int [ref: > SOLICITUD_PERMUTA.id]
+  permuta_2_id int [ref: > SOLICITUD_PERMUTA.id]
+  estado varchar
+  fecha datetime
+}
+
+// --- DONACIONES Y APORTES ---
+Table CONFIGURACION_APORTES {
+  id int [pk, increment]
+  titular varchar
+  rut varchar
+  banco varchar
+  tipo_cuenta varchar
+  numero_cuenta varchar
+  correo_contacto varchar
+  fecha_actualizacion datetime
+}
+
+Table APORTANTE_MENSUAL {
+  id int [pk, increment]
+  nombre varchar
+  correo varchar [unique]
+  estado boolean
+  token_cancelacion uuid [unique]
+  fecha_registro datetime
+}
+
+Table RECORDATORIO_APORTE {
+  id int [pk, increment]
+  aportante_id int [ref: > APORTANTE_MENSUAL.id]
+  fecha_envio datetime
+  estado varchar
+}
+
+// --- CONTENIDO INSTITUCIONAL (CORE) ---
+Table INFORMACION_INSTITUCIONAL {
+  id int [pk, increment]
+  historia text
+  mision text
+  vision text
+  valores text
+  organigrama text
+  areas_trabajo text
+  actualizado_en datetime
+}
+
+Table PUBLICACION {
+  id int [pk, increment]
+  titulo varchar
+  contenido text
+  estado varchar
+  estado_revision varchar
+  fecha_revision datetime
+  fecha_publicacion datetime
+  creada_en datetime
+  actualizada_en datetime
+}
