@@ -88,9 +88,9 @@ Comprobaciones realizadas el 4 de diciembre de 2026:
 
 ### Pull Requests
 
-- [PR #95 - Corrección de permisos y redirección](../../../../pull/95)
-- [PR #97 - Registro, recuperación de contraseña, solicitudes y permisos](../../../../pull/97)
-- [PR #100 - Mejoras de registro, navegación por roles y accesibilidad](../../../../pull/100)
+- [PR #95 - Corrección de permisos y redirección](https://github.com/sofia201205/fundacion-sangre-verde/pull/95)
+- [PR #97 - Registro, recuperación de contraseña, solicitudes y permisos](https://github.com/sofia201205/fundacion-sangre-verde/pull/97)
+- [PR #100 - Mejoras de registro, navegación por roles y accesibilidad](https://github.com/sofia201205/fundacion-sangre-verde/pull/100)
 
 ### Commits relevantes
 
@@ -247,3 +247,95 @@ La distribución de commits del equipo presenta diferencias importantes. El cont
 - Completar las comprobaciones finales de la entrega.
 
 Las evidencias corresponden a las pruebas efectivamente realizadas. No constituyen una auditoría integral de seguridad ni una certificación de despliegue en producción.
+
+
+---
+
+## 10. Actualización de evidencias — 12 y 13 de diciembre de 2026
+
+### 10.1. Finalización de permisos y administración de usuarios
+
+- Revisión independiente del PR #112 por Paula.
+- Incorporación de una prueba automatizada adicional para verificar la pérdida de acceso profesional después de un cambio de rol.
+- Validación del bloqueo de acceso a solicitudes asignadas, historial de atenciones y disponibilidad.
+- Aprobación formal e integración del PR #112 en main.
+- Ejecución exitosa de 84 pruebas automatizadas.
+
+Commit relevante: `10a6fd2`.
+
+### 10.2. Seguridad y despliegue
+
+A partir de la revisión independiente realizada por Javiera, se implementaron las siguientes correcciones:
+
+- Incorporación de instrucciones de instalación para CMD.
+- Corrección del comando de comprobación de PostgreSQL.
+- Aislamiento de las imágenes Docker por proyecto.
+- Eliminación de la advertencia del directorio staticfiles.
+- Actualización de la documentación de instalación.
+
+Las correcciones fueron revisadas y aprobadas formalmente por Javiera mediante el PR #117.
+
+El 13 de diciembre se integró este PR en main y se verificó nuevamente el funcionamiento de las pruebas automatizadas.
+
+Commit de implementación: `2d168f5`.
+
+Commit de integración: `1b2f119`.
+
+### 10.3. Resultados de las validaciones
+
+| Fecha | Comprobación | Resultado |
+|---|---|---|
+| 12/12/2026 | Prueba adicional de cambio de rol | 1/1 aprobada |
+| 12/12/2026 | Pruebas generales del PR #112 | 84/84 aprobadas |
+| 12/12/2026 | Pruebas del PR #117 | 78/78 aprobadas sin advertencia de staticfiles |
+| 13/12/2026 | Pruebas de la rama del PR #118 | 78/78 aprobadas |
+| 13/12/2026 | Migraciones del PR #118 | Sin cambios detectados |
+| 13/12/2026 | Construcción de Docker desde main | Exitosa |
+| 13/12/2026 | Pruebas generales posteriores a la integración del PR #117 | 84/84 aprobadas |
+| 13/12/2026 | System check de Django | Sin problemas detectados |
+| 13/12/2026 | Estado del repositorio local | Limpio y sincronizado |
+
+La ejecución de las 84 pruebas del 13 de diciembre tuvo una duración de 68,490 segundos y no presentó la advertencia de staticfiles.
+
+### 10.4. Revisión cruzada y gestión como Scrum Master
+
+- Cierre justificado del PR #81 de Paula, previa confirmación de que sus funcionalidades fueron reemplazadas por implementaciones posteriores.
+- Comparación del PR #92 de Stefania con el formulario actualmente integrado.
+- Revisión formal del PR #118 de Mariana, incluyendo código, pruebas automatizadas, permisos, permutas, datos bancarios y DER.
+- Registro de una solicitud formal de cambios en el PR #118.
+- Revisión preliminar de los nuevos commits de Javiera relacionados con la reserva y confirmación de atenciones.
+- Comprobación de la eliminación de la actualización automática de atenciones pasadas como realizadas en la migración 0013.
+- Comunicación de observaciones y seguimiento de las responsabilidades del equipo.
+- Solicitud de seguimiento de las evidencias de respaldo y recuperación de la base de datos correspondientes al criterio A8.
+
+### 10.5. Trazabilidad de las actividades
+
+| Referencia | Actividad | Estado al 13/12/2026 |
+|---|---|---|
+| [PR #81](https://github.com/sofia201205/fundacion-sangre-verde/pull/81) | Revisión de implementación anterior | Cerrado sin merge |
+| [PR #92](https://github.com/sofia201205/fundacion-sangre-verde/pull/92) | Comparación de formularios | Pendiente de confirmación |
+| [PR #112](https://github.com/sofia201205/fundacion-sangre-verde/pull/112) | Permisos y administración de usuarios | Aprobado e integrado |
+| [Issue #113](https://github.com/sofia201205/fundacion-sangre-verde/issues/113) | Visualización de citas en el panel del coordinador | Pendiente de validación |
+| [PR #114](https://github.com/sofia201205/fundacion-sangre-verde/pull/114) | Seguridad y despliegue | Integrado y validado independientemente |
+| [Issue #115](https://github.com/sofia201205/fundacion-sangre-verde/issues/115) | Seguridad y validación del despliegue | Cerrado como completado |
+| [PR #116](https://github.com/sofia201205/fundacion-sangre-verde/pull/116) | Actualización de evidencias individuales | Aprobado e integrado |
+| [PR #117](https://github.com/sofia201205/fundacion-sangre-verde/pull/117) | Correcciones de despliegue | Aprobado e integrado |
+| [PR #118](https://github.com/sofia201205/fundacion-sangre-verde/pull/118) | Revisión de aportes, permutas y DER | Cambios solicitados |
+
+### 10.6. Estado y pendientes
+
+El issue #115 fue cerrado después de completar sus 15 criterios de aceptación originales, registrar la revisión independiente e integrar las correcciones correspondientes. El tablero del proyecto actualizó automáticamente su estado a Done.
+
+Continúan pendientes:
+
+- Correcciones y nueva revisión del PR #118.
+- Validación funcional del calendario y del issue #113.
+- Confirmación del cierre del PR #92.
+- Evidencias de respaldo y restauración correspondientes al criterio A8.
+- Integración y validación general de las contribuciones finales del equipo.
+- Identificación de la versión final mediante una etiqueta o release.
+- Confirmación de la entrega del manual y validación del cliente.
+
+La revisión preliminar de la rama de Javiera no incluyó la ejecución de sus nuevas pruebas automatizadas.
+
+Los resultados documentados corresponden a las comprobaciones efectivamente realizadas hasta el momento y no constituyen una certificación integral de seguridad ni de despliegue en producción.
