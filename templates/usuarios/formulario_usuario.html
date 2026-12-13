@@ -114,4 +114,36 @@
 
 </div>
 
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const rol = document.getElementById("id_rol");
+        const area = document.getElementById("id_area_atencion");
+        const tipo = document.getElementById("id_tipo_solicitante");
+
+        if (!rol || !area || !tipo) return;
+
+        function actualizarCampos() {
+            const nombre = rol.options[rol.selectedIndex]?.text
+                .trim().toLowerCase() || "";
+
+            const necesitaArea =
+                nombre === "coordinador de área" ||
+                nombre === "profesional";
+
+            const necesitaTipo = nombre === "solicitante";
+
+            area.closest("p").hidden = !necesitaArea;
+            area.disabled = !necesitaArea;
+            area.required = necesitaArea;
+
+            tipo.closest("p").hidden = !necesitaTipo;
+            tipo.disabled = !necesitaTipo;
+            tipo.required = necesitaTipo;
+        }
+
+        rol.addEventListener("change", actualizarCampos);
+        actualizarCampos();
+    });
+</script>
+
 {% endblock %}
