@@ -1,22 +1,30 @@
-# Actualización de casos de uso – Diciembre 2026
+# Casos de uso actualizados – Entrega final
 
 **Responsable:** Javiera
-**Rama:** `feature/calendario-atenciones`
-**Fecha:** 04/12/2026
+**Rama:** `fix/calendario-atenciones-final`
+**Fecha:** 12/12/2026
 
-Según la retroalimentación de la profesora, se debe simplificar el proceso para solicitar una atención y permitir que el solicitante elija una hora disponible. Para esto se agregó la disponibilidad de los profesionales y un calendario de atenciones. Se actualizaron solo los diagramas de los actores que cambian.
+En esta entrega se completó el flujo de atención entre el solicitante y el profesional:
 
-La numeración continúa la del informe: CU48 y CU49 (modificar y anular atención) y CU50 (aprobar o rechazar publicación) se agregaron en la revisión anterior.
+1. El solicitante envía su solicitud (CU12).
+2. El coordinador del área la revisa y asigna un profesional.
+3. El solicitante reserva su hora entre las horas libres de ese profesional (CU54).
+4. Después de la fecha, el profesional confirma si la atención se realizó (CU55) o no (CU56).
+
+La numeración continúa la del informe.
 
 ## Resumen de cambios
 
-| Actor | Caso de uso | Relación | Estado |
+| Actor | Caso de uso | Relación | Cambio |
 |---|---|---|---|
-| Profesional | **CU51** Configurar disponibilidad | Asociado al actor | ✅ Implementado |
-| Profesional | **CU52** Quitar horario de disponibilidad | «extend» de CU51 | ✅ Implementado |
-| Profesional | **CU53** Consultar calendario de atenciones | Asociado al actor | ✅ Implementado |
-| Solicitante registrado | **CU54** Seleccionar hora disponible | «include» de CU12 | ⏳ En desarrollo (depende de la integración con el formulario de solicitud) |
-| Administrador general | **CU50** Aprobar o rechazar publicación | «extend» de CU41 | ✅ Implementado (revisión anterior) |
+| Profesional | **CU20** Registrar atención (caso excepcional) | «extend» de CU18 | Modificado: el profesional solo agenda cuando la persona no puede reservar por su cuenta |
+| Profesional | **CU21** Consultar historial de atenciones | Asociado al actor | Modificado: muestra solo atenciones realizadas |
+| Profesional | **CU55** Confirmar atención realizada | «extend» de CU18 | Nuevo |
+| Profesional | **CU56** Registrar atención no realizada | «extend» de CU18 | Nuevo |
+| Solicitante registrado | **CU54** Reservar hora de atención | Asociado al actor | Modificado: antes era «include» de CU12; ahora ocurre después de la asignación del profesional |
+| Solicitante registrado | **CU57** Cambiar hora reservada | «extend» de CU54 | Nuevo |
+
+Sin cambios: CU18, CU19, CU48, CU49, CU51, CU52 y CU53 (solo se actualizaron sus descripciones).
 
 ## Diagrama del Profesional
 
@@ -30,45 +38,103 @@ La numeración continúa la del informe: CU48 y CU49 (modificar y anular atenci�
 
 ![Casos de uso del Administrador general](cu_administrador_general.png)
 
-## Descripción de los casos de uso nuevos
+## Estados de una atención
+
+Todas las páginas del profesional usan los mismos nombres:
+
+| Estado | Significado |
+|---|---|
+| Esperando reserva | La solicitud tiene profesional asignado, pero todavía no tiene hora |
+| Agendada | Tiene hora y la fecha todavía no llega |
+| Por confirmar | La fecha ya pasó y el profesional no ha indicado si se realizó |
+| Realizada | El profesional confirmó la atención; aparece en el historial |
+
+## Reglas que aplican a todos los casos
+
+- Solo se ofrecen horas **dentro de los horarios** configurados por el profesional (CU51) y **que no se crucen** con otra atención, considerando la duración de cada cita.
+- No se ofrecen horas que ya pasaron.
+- La reserva muestra las horas libres de las **próximas dos semanas**.
+- Cada profesional solo ve sus propias solicitudes y atenciones. Un profesional que intenta abrir una solicitud de otro recibe "página no encontrada".
+- Dos personas no pueden reservar la misma hora, aunque lo hagan al mismo tiempo.
+
+## Descripción de los casos de uso
+
+### CU18 – Consultar solicitudes asignadas
+- **Actor:** Profesional.
+- **Flujo principal:** el profesional ve sus solicitudes agrupadas por urgencia: *Por confirmar*, *Agendadas* (la más próxima primero, con "Hoy" y "Mañana") y *Esperando reserva* (plegado, la que lleva más tiempo esperando primero). Las atenciones realizadas salen de esta lista y pasan al historial (CU21).
+
+### CU20 – Registrar atención (caso excepcional)
+- **Actor:** Profesional.
+- **Relación:** extiende CU18.
+- **Precondición:** la solicitud está asignada al profesional y no tiene hora.
+- **Flujo principal:**
+  1. En el detalle de la solicitud, el profesional abre "¿No puede reservar por su cuenta? Agéndala tú".
+  2. Elige un día y una de sus horas libres, y el tipo de atención.
+  3. El sistema agenda la atención.
+- **Flujo alternativo:** si el profesional no tiene horarios configurados, el sistema le indica que los configure en "Mi disponibilidad".
+
+### CU21 – Consultar historial de atenciones
+- **Actor:** Profesional.
+- **Flujo principal:** el profesional ve sus atenciones realizadas con número de solicitud, fecha, persona atendida y tipo de atención. Puede filtrar por mes. Si tiene atenciones por confirmar, ve un aviso con un enlace para revisarlas.
+- **Flujo alternativo:** las atenciones anuladas o no realizadas se muestran aparte, en una lista plegada.
+
+### CU48 – Modificar atención registrada
+- **Actor:** Profesional.
+- **Flujo principal:**
+  - En una atención **agendada o por confirmar**, "Cambiar fecha u hora" permite elegir otra hora libre.
+  - En una atención **realizada**, "Editar" permite corregir la fecha, la hora o el tipo; la fecha debe ser pasada.
+
+### CU49 – Anular atención registrada
+- **Actor:** Profesional.
+- **Flujo principal:** desde la edición de la atención, el profesional la anula. Queda en el historial como anulada y la solicitud vuelve a *Esperando reserva*.
 
 ### CU51 – Configurar disponibilidad
 - **Actor:** Profesional.
-- **Precondición:** el profesional inició sesión.
 - **Flujo principal:**
-  1. El profesional ingresa a «Mi disponibilidad».
-  2. Marca uno o varios días de la semana.
-  3. Indica la hora de inicio, la hora de término y la duración de cada atención (30, 45 o 60 minutos).
-  4. Guarda el horario.
-  5. El sistema crea el horario en cada día marcado y lo muestra en «Mi semana», con la cantidad de atenciones que caben.
-- **Flujos alternativos:**
-  - Si no marca ningún día, el sistema pide seleccionar al menos uno.
-  - Si la hora de término no es posterior a la de inicio, el sistema muestra un error.
-  - Si el horario es más corto que la duración de una atención, el sistema muestra un error.
-  - Si el horario se cruza con otro ya registrado en alguno de los días, el sistema indica en qué días y no guarda ninguno.
-- **Postcondición:** las horas configuradas quedan disponibles para que los solicitantes puedan reservarlas (CU54).
+  1. En "Mi disponibilidad", el profesional marca uno o varios días.
+  2. Indica hora de inicio, hora de término y duración de cada cita.
+  3. Guarda el horario, que se repite todas las semanas.
+- **Flujos alternativos:** el sistema rechaza el horario si no se marca ningún día, si el término no es posterior al inicio, si es más corto que una cita o si se cruza con otro horario.
+- **Postcondición:** las horas quedan disponibles para la reserva (CU54) y para el caso excepcional (CU20).
 
 ### CU52 – Quitar horario de disponibilidad
 - **Actor:** Profesional.
 - **Relación:** extiende CU51.
-- **Flujo principal:** el profesional selecciona «Quitar» en un horario y confirma. El horario queda inactivo (no se borra) y deja de mostrarse en su semana y en el calendario.
-- **Restricción:** un profesional solo puede quitar sus propios horarios.
+- **Flujo principal:** el profesional quita un horario y confirma. Deja de ofrecerse para reservas nuevas; las citas ya reservadas se mantienen.
 
 ### CU53 – Consultar calendario de atenciones
 - **Actor:** Profesional.
-- **Flujo principal:**
-  1. El profesional ve el calendario del mes en «Mi disponibilidad».
-  2. Los días en que atiende aparecen en negrita, los días sin horario en gris y los días con atenciones tienen un punto.
-  3. Puede avanzar o retroceder de mes.
-  4. Al seleccionar un día, ve sus atenciones de ese día y sus horas de atención, con las horas ocupadas marcadas.
-- **Restricción:** el profesional solo ve sus propias atenciones.
+- **Flujo principal:** en "Mi agenda", el profesional ve el calendario del mes. Los días que atiende aparecen en negrita y los días con citas tienen un punto. Al elegir un día ve sus citas y sus horas libres (las seguidas se agrupan); también puede ver la semana completa. Al entrar sin elegir día, se abre el próximo día que atiende.
 
-### CU54 – Seleccionar hora disponible
+### CU54 – Reservar hora de atención
 - **Actor:** Solicitante registrado.
-- **Relación:** incluido en CU12 «Enviar solicitud de atención».
-- **Flujo principal propuesto:**
-  1. Al enviar una solicitud de atención, el solicitante elige el área.
-  2. El sistema muestra un calendario con los días y horas libres de los profesionales de esa área, según su disponibilidad (CU51) y descontando las horas ya reservadas.
-  3. El solicitante elige una hora y continúa con su solicitud.
-  4. La hora queda reservada y no puede ser elegida por otra persona.
-- **Estado:** en desarrollo. El flujo final (quién confirma la cita y cómo se asigna el profesional) se acordará con el equipo del coordinador y del formulario de solicitudes.
+- **Precondición:** el coordinador asignó un profesional a la solicitud.
+- **Flujo principal:**
+  1. En "Mis solicitudes", el solicitante presiona "Reservar hora".
+  2. El sistema muestra al profesional asignado y los días de las próximas dos semanas que tienen horas libres.
+  3. El solicitante elige un día y una hora, y confirma.
+  4. La atención queda agendada y aparece en la agenda del profesional.
+- **Flujos alternativos:**
+  - Si la solicitud aún no tiene profesional, el sistema indica que podrá reservar cuando se le asigne uno.
+  - Si otra persona tomó la hora mientras tanto, el sistema avisa que ya no está disponible y pide elegir otra.
+  - Si no hay horas libres en las próximas dos semanas, el sistema lo indica.
+
+### CU55 – Confirmar atención realizada
+- **Actor:** Profesional.
+- **Relación:** extiende CU18.
+- **Precondición:** la fecha y hora de la atención ya pasaron.
+- **Flujo principal:** el profesional presiona "Se realizó" en la lista o "Sí, se realizó" en el detalle, y confirma el aviso. La atención queda realizada y pasa al historial (CU21).
+- **Restricción:** no se puede confirmar antes de la fecha de la atención.
+
+### CU56 – Registrar atención no realizada
+- **Actor:** Profesional.
+- **Relación:** extiende CU18.
+- **Precondición:** la fecha y hora de la atención ya pasaron y no está confirmada.
+- **Flujo principal:** el profesional presiona "No se realizó" en el detalle y confirma. La atención queda registrada como no realizada y la solicitud vuelve a *Esperando reserva*, para que la persona pueda reservar una nueva hora (CU54).
+
+### CU57 – Cambiar hora reservada
+- **Actor:** Solicitante registrado.
+- **Relación:** extiende CU54.
+- **Precondición:** la atención está agendada y su fecha todavía no llega.
+- **Flujo principal:** el solicitante presiona "Cambiar hora", elige otra hora libre y confirma. La misma atención se actualiza con la nueva fecha.
+- **Restricción:** una atención ya realizada no se puede cambiar.
