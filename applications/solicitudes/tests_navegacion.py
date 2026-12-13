@@ -104,7 +104,7 @@ class DetalleSolicitudTests(BaseNavegacion):
             hora_inicio=time(9, 0), hora_fin=time(11, 0), duracion_minutos=60,
         )
         resp = self.client.get(self.url_detalle)
-        self.assertContains(resp, "todavía no reserva su hora")
+        self.assertContains(resp, "Todavía no se reserva la hora.")
         self.assertContains(resp, "¿No puede reservar por su cuenta? Agéndala tú")
         self.assertContains(resp, 'name="hora_atencion" value="09:00"', html=False)
         self.assertContains(resp, "Esperando reserva")
