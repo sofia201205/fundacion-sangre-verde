@@ -591,22 +591,28 @@ class AsignarProfesionalView(SolicitudDetalleView):
                         )
                     else:
                         solicitante = self.object.solicitante
-                        if self.object.beneficiario.strip().lower() != str(solicitante).strip().lower():
+                        if (
+                            self.object.beneficiario_registrado is None
+                            and self.object.beneficiario.strip().lower() != str(solicitante).strip().lower()
+                        ):
                             formulario.add_error(
                                 None,
                                 "Faltan los datos personales del beneficiario"
                             )
                         else:
-                            beneficiario, _ = Beneficiario.objects.get_or_create(
-                                usuario=solicitante,
-                                rut=solicitante.rut,
-                                defaults={
-                                    "nombres": solicitante.nombres,
-                                    "apellidos": solicitante.apellidos,
-                                    "tipo_beneficiario": solicitante.tipo_solicitante,
-                                    "vinculo_funcionario": "Titular",
-                                },
-                            )
+                            beneficiario = self.object.beneficiario_registrado
+
+                            if beneficiario is None:
+                                beneficiario, _ = Beneficiario.objects.get_or_create(
+                                    usuario=solicitante,
+                                    rut=solicitante.rut,
+                                    defaults={
+                                        "nombres": solicitante.nombres,
+                                        "apellidos": solicitante.apellidos,
+                                        "tipo_beneficiario": solicitante.tipo_solicitante,
+                                        "vinculo_funcionario": "Titular",
+                                    },
+                                )
                             solicitud_atencion, _ = SolicitudAtencion.objects.get_or_create(
                                 solicitud_origen=self.object,
                                 defaults={
@@ -735,7 +741,7 @@ def mis_solicitudes(request):
 @login_required(login_url="/solicitudes/ingresar/")
 def nueva_solicitud(request):
     from .forms import NuevaSolicitudForm
-    from .models import DocumentoSolicitud
+    from .models import Beneficiario, DocumentoSolicitud
 
     solicitante = get_object_or_404(
         Usuario,
@@ -755,6 +761,32 @@ def nueva_solicitud(request):
                 solicitud = form.save(commit=False)
                 solicitud.solicitante = solicitante
                 solicitud.estado = Solicitud.Estado.RECIBIDA
+
+                if form.cleaned_data["tipo_beneficiario"] == "familiar":
+                    beneficiario, _ = Beneficiario.objects.get_or_create(
+                        rut=form.cleaned_data["rut_familiar"],
+                        funcionario_titular=solicitante,
+                        defaults={
+                            "nombres": form.cleaned_data["nombres_familiar"],
+                            "apellidos": form.cleaned_data["apellidos_familiar"],
+                            "tipo_beneficiario": "Familiar",
+                            "vinculo_funcionario": form.cleaned_data["vinculo_familiar"],
+                        },
+                    )
+                else:
+                    beneficiario, _ = Beneficiario.objects.get_or_create(
+                        usuario=solicitante,
+                        rut=solicitante.rut,
+                        defaults={
+                            "nombres": solicitante.nombres,
+                            "apellidos": solicitante.apellidos,
+                            "tipo_beneficiario": solicitante.tipo_solicitante,
+                            "vinculo_funcionario": "Titular",
+                        },
+                    )
+
+                solicitud.beneficiario = str(beneficiario)
+                solicitud.beneficiario_registrado = beneficiario
                 solicitud.save()
 
                 for archivo in form.cleaned_data["archivos"]:

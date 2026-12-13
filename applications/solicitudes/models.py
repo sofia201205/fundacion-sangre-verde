@@ -21,6 +21,13 @@ class Solicitud(models.Model):
         related_name="solicitudes",
     )
     beneficiario = models.CharField(max_length=200)
+    beneficiario_registrado = models.ForeignKey(
+        "Beneficiario",
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="solicitudes_origen",
+    )
     fecha_solicitud = models.DateTimeField(auto_now_add=True)
     motivo = models.TextField()
     antecedentes = models.TextField(blank=True)
