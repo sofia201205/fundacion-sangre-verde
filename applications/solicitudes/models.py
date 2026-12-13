@@ -170,6 +170,8 @@ class Atencion(models.Model):
     activa = models.BooleanField(default=True)
     realizada = models.BooleanField(default=False)
     fecha_confirmacion = models.DateTimeField(null=True, blank=True)
+    # True cuando el profesional indicó que la atención no se realizó (distinto de anularla).
+    no_realizada = models.BooleanField(default=False)
 
     class Meta:
         constraints = [

@@ -83,6 +83,12 @@
         <p class="rh-vacio">Fue el {{ atencion.fecha_atencion|date:"l j \d\e F" }} a las {{ atencion.hora_atencion|time:"H:i" }}.</p>
     </section>
 
+    {% elif estado == "por_confirmar" %}
+    <section class="rh-caja">
+        <h2>Tu hora</h2>
+        <p class="rh-vacio">Tu atención fue el {{ atencion.fecha_atencion|date:"l j \d\e F" }} a las {{ atencion.hora_atencion|time:"H:i" }}. La profesional está confirmando si se realizó.</p>
+    </section>
+
     {% elif estado == "reservada" %}
     <section class="rh-caja">
         <h2>Tu hora</h2>

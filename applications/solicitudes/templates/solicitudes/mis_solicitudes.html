@@ -146,6 +146,8 @@
                             <span class="reserva-chip reserva-hora">{{ reserva.atencion.fecha_atencion|date:"D"|capfirst }} {{ reserva.atencion.fecha_atencion|date:"j" }} {{ reserva.atencion.fecha_atencion|date:"M"|lower }} · {{ reserva.atencion.hora_atencion|time:"H:i" }}</span>
                             <a href="{% url 'solicitudes:reservar_hora' solicitud.pk %}" class="reserva-link">Cambiar</a>
                         </span>
+                    {% elif reserva.estado == "por_confirmar" %}
+                        <span class="reserva-chip reserva-espera">Por confirmar</span>
                     {% elif reserva.estado == "realizada" %}
                         <span class="reserva-chip reserva-hora">Realizada</span>
                     {% elif solicitud.estado == "rechazada" %}
