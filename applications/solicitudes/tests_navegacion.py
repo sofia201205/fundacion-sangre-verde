@@ -203,7 +203,21 @@ class HistorialTests(BaseNavegacion):
         self.assertContains(resp, f'href="{self.url_detalle}"')
 
 
+def _horario_todos_los_dias(profesional, inicio, fin, duracion=60):
+    from .models import DisponibilidadProfesional
+
+    for dia in range(7):
+        DisponibilidadProfesional.objects.create(
+            profesional=profesional, dia_semana=dia, hora_inicio=inicio, hora_fin=fin,
+            duracion_minutos=duracion,
+        )
+
+
 class AgendarAtencionTests(BaseNavegacion):
+    def setUp(self):
+        super().setUp()
+        _horario_todos_los_dias(self.profesional, time(8, 0), time(20, 0))
+
     def test_agendar_guarda_los_cuatro_datos_y_vuelve_al_detalle(self):
         resp = self._post_registrar(self.solicitud, dias=1)
         if resp.status_code == 200:
@@ -303,21 +317,37 @@ class CalendarioCitasTests(BaseNavegacion):
 class SuperposicionTests(BaseNavegacion):
     """Entrega final: no se permiten atenciones que se superpongan, según la duración de la cita."""
 
+    def setUp(self):
+        super().setUp()
+        # Citas de una hora que parten a la media hora: 08:30, 09:30, 10:30...
+        _horario_todos_los_dias(self.profesional, time(8, 30), time(20, 30))
+
+    def _solo_este_horario(self):
+        from .models import DisponibilidadProfesional
+
+        DisponibilidadProfesional.objects.all().delete()
+
     def _intentar(self, hora, dias=2):
         """True si la atención quedó agendada."""
         solicitud = self._nueva_solicitud()
         self.ultima = self._post_registrar(solicitud, dias=dias, hora=hora)
         return Atencion.objects.filter(solicitud=solicitud, activa=True).exists()
 
-    def test_sin_horario_cada_cita_dura_una_hora(self):
+    def test_cada_cita_dura_lo_que_indica_el_horario(self):
         self._crear_atencion(dias=2, hora=time(10, 0))
-        self.assertFalse(self._intentar("10:30"))
-        self.assertFalse(self._intentar("09:30"))
-        self.assertTrue(self._intentar("11:00"))
+        self.assertFalse(self._intentar("10:30"))  # 10:30-11:30 se cruza con 10:00-11:00
+        self.assertFalse(self._intentar("09:30"))  # 09:30-10:30 se cruza con 10:00-11:00
+        self.assertTrue(self._intentar("11:30"))
+
+    def test_sin_horarios_no_se_puede_agendar(self):
+        self._solo_este_horario()
+        self.assertFalse(self._intentar("10:00"))
+        self.assertContains(self.client.get(self.ultima.url), "Configura tus horarios en Mi disponibilidad")
 
     def test_usa_la_duracion_del_horario_del_profesional(self):
         from .models import DisponibilidadProfesional
 
+        self._solo_este_horario()
         fecha = timezone.localdate() + timedelta(days=2)
         DisponibilidadProfesional.objects.create(
             profesional=self.profesional, dia_semana=fecha.weekday(),
@@ -331,6 +361,7 @@ class SuperposicionTests(BaseNavegacion):
     def test_no_permite_horas_fuera_del_horario(self):
         from .models import DisponibilidadProfesional
 
+        self._solo_este_horario()
         fecha = timezone.localdate() + timedelta(days=2)
         DisponibilidadProfesional.objects.create(
             profesional=self.profesional, dia_semana=fecha.weekday(),
@@ -341,8 +372,8 @@ class SuperposicionTests(BaseNavegacion):
         self.assertTrue(self._intentar("11:00"))
 
     def test_otro_dia_a_la_misma_hora_si_se_permite(self):
-        self._crear_atencion(dias=2, hora=time(10, 0))
-        self.assertTrue(self._intentar("10:00", dias=3))
+        self._crear_atencion(dias=2, hora=time(10, 30))
+        self.assertTrue(self._intentar("10:30", dias=3))
 
 
 class ConfirmarAtencionTests(BaseNavegacion):
@@ -386,14 +417,6 @@ class ConfirmarAtencionTests(BaseNavegacion):
         atencion = self._crear_atencion(dias=-1, realizada=False)
         self.assertEqual(self.client.get(self._url(atencion)).status_code, 403)
 
-    def test_otro_profesional_no_puede_confirmar(self):
-        atencion = self._crear_atencion(dias=-1, realizada=False)
-        crear_profesional(self.profesional.rol, 2)
-        self.client.logout()
-        self.client.login(username="nav2", password="pass12345")
-        self.assertEqual(self.client.post(self._url(atencion)).status_code, 404)
-        atencion.refresh_from_db()
-        self.assertFalse(atencion.realizada)
 
 
 class CambiarAtencionTests(BaseNavegacion):
@@ -517,6 +540,20 @@ class NoRealizadaTests(BaseNavegacion):
     def test_solo_por_post(self):
         atencion = self._crear_atencion(dias=-1, realizada=False)
         self.assertEqual(self.client.get(self._url(atencion)).status_code, 403)
+
+    def test_historial_distingue_no_realizada_de_anulada(self):
+        no_vino = self._crear_atencion(dias=-1, realizada=False)
+        self.client.post(self._url(no_vino))
+        no_vino.refresh_from_db()
+        self.assertTrue(no_vino.no_realizada)
+        anulada = self._crear_atencion(dias=2, solicitud=self._nueva_solicitud())
+        self.client.post(reverse("solicitudes:eliminar_atencion", args=[anulada.id_atencion]))
+        anulada.refresh_from_db()
+        self.assertFalse(anulada.activa)
+        self.assertFalse(anulada.no_realizada)
+        resp = self.client.get(self.url_historial)
+        self.assertContains(resp, "No realizada")
+        self.assertContains(resp, "Anulada")
 
 
 

@@ -97,7 +97,7 @@
             <summary>Anuladas o no realizadas ({{ anuladas|length }})</summary>
             <ul>
                 {% for atencion in anuladas %}
-                <li><strong>{{ atencion.fecha_atencion|date:"d/m/Y" }} · {{ atencion.hora_atencion|time:"H:i" }}</strong> · Solicitud #{{ atencion.solicitud.id_solicitud }} · {{ atencion.beneficiario.nombres }} {{ atencion.beneficiario.apellidos }} · {{ atencion.tipo_atencion }}</li>
+                <li><strong>{{ atencion.fecha_atencion|date:"d/m/Y" }} · {{ atencion.hora_atencion|time:"H:i" }}</strong> · {% if atencion.no_realizada %}No realizada{% else %}Anulada{% endif %} · Solicitud #{{ atencion.solicitud.id_solicitud }} · {{ atencion.beneficiario.nombres }} {{ atencion.beneficiario.apellidos }} · {{ atencion.tipo_atencion }}</li>
                 {% endfor %}
             </ul>
         </details>

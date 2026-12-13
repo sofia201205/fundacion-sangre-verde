@@ -186,3 +186,34 @@ class MisSolicitudesTests(ReservaBase):
         resp = self.client.get(self.url_lista)
         self.assertContains(resp, "Lun 14 dic · 11:00")
         self.assertContains(resp, ">Cambiar</a>", html=False)
+
+
+class PorConfirmarTests(ReservaBase):
+    """Revisión de Sofía (1): pasada la fecha, el solicitante no ve "realizada"
+    hasta que la profesional lo confirme."""
+
+    def test_reserva_pasada_sin_confirmar_dice_por_confirmar(self):
+        self.asignar()
+        self.atencion(fecha=date(2026, 12, 7))
+        resp = self.client.get(self.url)
+        self.assertNotContains(resp, "Tu atención ya se realizó")
+        self.assertContains(resp, "La profesional está confirmando si se realizó")
+
+    def test_reserva_pasada_no_se_puede_cambiar(self):
+        self.asignar()
+        self.atencion(fecha=date(2026, 12, 7))
+        self.client.post(self.url, {"fecha": "2026-12-14", "hora": "12:00"})
+        self.assertEqual(Atencion.objects.get(solicitud=self.sa).fecha_atencion, date(2026, 12, 7))
+
+    def test_mis_solicitudes_muestra_por_confirmar(self):
+        self.asignar()
+        self.atencion(fecha=date(2026, 12, 7))
+        resp = self.client.get(self.url_lista)
+        self.assertContains(resp, "Por confirmar")
+        self.assertNotContains(resp, "Realizada")
+
+    def test_confirmada_si_dice_realizada(self):
+        self.asignar()
+        self.atencion(fecha=date(2026, 12, 7), realizada=True)
+        self.assertContains(self.client.get(self.url_lista), "Realizada")
+

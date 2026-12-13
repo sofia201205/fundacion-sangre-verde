@@ -188,6 +188,16 @@ def _estado_cita(cita):
     return "Agendada"
 
 
+def bloquear_agenda(profesional):
+    """Bloquea la agenda del profesional hasta el fin de la transacción.
+
+    Lo usan el profesional (agendar o cambiar una atención) y el solicitante (reservar),
+    para que dos personas no tomen la misma hora al mismo tiempo."""
+    from applications.usuarios.models import Usuario
+
+    Usuario.objects.select_for_update().filter(pk=profesional.pk).first()
+
+
 def _fuera_de_horario(form, profesional):
     """La hora elegida debe estar dentro de los horarios configurados en "Mi disponibilidad"."""
     from .models import DisponibilidadProfesional
@@ -198,7 +208,8 @@ def _fuera_de_horario(form, profesional):
         return False
     horarios = DisponibilidadProfesional.objects.filter(profesional=profesional, activa=True)
     if not horarios.exists():
-        return False
+        form.add_error(None, "Configura tus horarios en Mi disponibilidad antes de agendar atenciones.")
+        return True
     hora = hora.replace(second=0, microsecond=0)
     if any(hora in h.bloques() for h in horarios if h.dia_semana == fecha.weekday()):
         return False
@@ -222,6 +233,10 @@ def _selector_de_horas(request, profesional, excluir_id=None):
         elegido = None
     dia_actual = next((d for d in dias if d["fecha"] == elegido), dias[0] if dias else None)
     return {"dias_libres": dias, "dia_actual": dia_actual}
+
+
+class _HoraNoDisponible(Exception):
+    """La hora elegida ya no se puede usar (fuera de horario o se cruza con otra)."""
 
 
 def _errores_de(form):
@@ -364,13 +379,12 @@ def registrar_atencion(request, solicitud_id):
 
     if request.method == "POST":
         form = AtencionForm(request.POST, solicitud=solicitud)
-        if (
-            form.is_valid()
-            and not _fuera_de_horario(form, usuario_actual)
-            and not _hora_ocupada(form, usuario_actual)
-        ):
+        if form.is_valid():
             try:
                 with transaction.atomic():
+                    bloquear_agenda(usuario_actual)
+                    if _fuera_de_horario(form, usuario_actual) or _hora_ocupada(form, usuario_actual):
+                        raise _HoraNoDisponible
                     existente = (
                         Atencion.objects.select_for_update()
                         .filter(solicitud=solicitud, activa=True)
@@ -386,6 +400,8 @@ def registrar_atencion(request, solicitud_id):
                     atencion.beneficiario = solicitud.beneficiario
                     atencion.activa = True
                     atencion.save()
+            except _HoraNoDisponible:
+                pass
             except IntegrityError:
                 existente = Atencion.objects.filter(solicitud=solicitud, activa=True).first()
                 if existente is not None:
@@ -393,8 +409,9 @@ def registrar_atencion(request, solicitud_id):
                         "solicitudes:editar_atencion", atencion_id=existente.id_atencion
                     )
                 raise
-            messages.success(request, "La atención quedó agendada.")
-            return redirect("solicitudes:detalle_solicitud", solicitud_id=solicitud.id_solicitud)
+            else:
+                messages.success(request, "La atención quedó agendada.")
+                return redirect("solicitudes:detalle_solicitud", solicitud_id=solicitud.id_solicitud)
 
     messages.error(request, _errores_de(form) or "Revisa los datos de la atención.")
     url = reverse("solicitudes:detalle_solicitud", args=[solicitud.id_solicitud])
@@ -438,14 +455,19 @@ def editar_atencion(request, atencion_id):
 
         if request.method == "POST":
             form = AtencionRealizadaForm(request.POST, instance=atencion, solicitud=solicitud)
-            if form.is_valid() and not _hora_ocupada(form, usuario_actual, excluir_id=atencion.id_atencion):
-                atencion_editada = form.save(commit=False)
-                atencion_editada.solicitud = solicitud
-                atencion_editada.profesional = usuario_actual
-                atencion_editada.beneficiario = solicitud.beneficiario
-                atencion_editada.save()
-                messages.success(request, "La atención quedó actualizada.")
-                return redirect("solicitudes:historial_atenciones")
+            if form.is_valid():
+                with transaction.atomic():
+                    bloquear_agenda(usuario_actual)
+                    libre = not _hora_ocupada(form, usuario_actual, excluir_id=atencion.id_atencion)
+                    if libre:
+                        atencion_editada = form.save(commit=False)
+                        atencion_editada.solicitud = solicitud
+                        atencion_editada.profesional = usuario_actual
+                        atencion_editada.beneficiario = solicitud.beneficiario
+                        atencion_editada.save()
+                if libre:
+                    messages.success(request, "La atención quedó actualizada.")
+                    return redirect("solicitudes:historial_atenciones")
         else:
             form = AtencionRealizadaForm(instance=atencion, solicitud=solicitud)
         return render(
@@ -456,18 +478,21 @@ def editar_atencion(request, atencion_id):
 
     if request.method == "POST":
         form = AtencionForm(request.POST, instance=atencion, solicitud=solicitud)
-        if (
-            form.is_valid()
-            and not _fuera_de_horario(form, usuario_actual)
-            and not _hora_ocupada(form, usuario_actual, excluir_id=atencion.id_atencion)
-        ):
-            atencion_editada = form.save(commit=False)
-            atencion_editada.solicitud = solicitud
-            atencion_editada.profesional = usuario_actual
-            atencion_editada.beneficiario = solicitud.beneficiario
-            atencion_editada.save()
-            messages.success(request, "La fecha y hora de la atención quedaron actualizadas.")
-            return redirect("solicitudes:detalle_solicitud", solicitud_id=solicitud.id_solicitud)
+        if form.is_valid():
+            with transaction.atomic():
+                bloquear_agenda(usuario_actual)
+                libre = not _fuera_de_horario(form, usuario_actual) and not _hora_ocupada(
+                    form, usuario_actual, excluir_id=atencion.id_atencion
+                )
+                if libre:
+                    atencion_editada = form.save(commit=False)
+                    atencion_editada.solicitud = solicitud
+                    atencion_editada.profesional = usuario_actual
+                    atencion_editada.beneficiario = solicitud.beneficiario
+                    atencion_editada.save()
+            if libre:
+                messages.success(request, "La fecha y hora de la atención quedaron actualizadas.")
+                return redirect("solicitudes:detalle_solicitud", solicitud_id=solicitud.id_solicitud)
     else:
         form = AtencionForm(instance=atencion, solicitud=solicitud)
 
@@ -532,7 +557,8 @@ def atencion_no_realizada(request, atencion_id):
         messages.error(request, "Solo puedes marcarla como no realizada después de su fecha y hora.")
     else:
         atencion.activa = False
-        atencion.save(update_fields=["activa"])
+        atencion.no_realizada = True
+        atencion.save(update_fields=["activa", "no_realizada"])
         messages.success(
             request,
             "La atención quedó registrada como no realizada. La persona puede reservar una nueva hora.",

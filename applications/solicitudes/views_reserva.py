@@ -21,7 +21,7 @@ from .models import (
     Solicitud,
     SolicitudAtencion,
 )
-from .views import _duracion_cita, _ya_ocurrio
+from .views import _duracion_cita, _ya_ocurrio, bloquear_agenda
 
 DIAS_A_MOSTRAR = 14
 
@@ -124,19 +124,25 @@ def reservar_hora(request, pk):
         return render(request, "solicitudes/reservar_hora.html", contexto)
 
     profesional = asignacion.profesional
-    if atencion is not None and (atencion.realizada or _ya_ocurrio(atencion)):
+    if atencion is not None and atencion.realizada:
         contexto["estado"] = "realizada"
+        return render(request, "solicitudes/reservar_hora.html", contexto)
+    if atencion is not None and _ya_ocurrio(atencion):
+        # La fecha pasó, pero el profesional todavía no confirma si se realizó.
+        contexto["estado"] = "por_confirmar"
         return render(request, "solicitudes/reservar_hora.html", contexto)
 
     if request.method == "POST":
         fecha = _leer_fecha(request.POST.get("fecha"))
         hora = _leer_hora(request.POST.get("hora"))
         with transaction.atomic():
-            # Bloquea al profesional para que dos personas no reserven la misma hora a la vez.
-            Usuario.objects.select_for_update().filter(pk=profesional.pk).first()
+            # Mismo bloqueo que usa el profesional al agendar o cambiar una atención.
+            bloquear_agenda(profesional)
             atencion = Atencion.objects.select_for_update().filter(
                 solicitud=solicitud_atencion, activa=True
             ).first()
+            if atencion is not None and (atencion.realizada or _ya_ocurrio(atencion)):
+                return redirect("solicitudes:reservar_hora", pk=solicitud.pk)
             libres = horas_libres(profesional, excluir_id=atencion.id_atencion if atencion else None)
             disponible = any(d["fecha"] == fecha and hora in d["horas"] for d in libres)
             if not disponible:
