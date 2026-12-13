@@ -43,6 +43,12 @@ En PowerShell:
 Copy-Item .env.example .env
 ```
 
+En CMD (Símbolo del sistema de Windows):
+
+```cmd
+copy .env.example .env
+```
+
 Abrir el archivo .env y reemplazar los valores de ejemplo por claves y contraseñas seguras.
 
 Mantener DEBUG=False y POSTGRES_HOST=db para la configuración local de entrega mediante Docker.
@@ -67,8 +73,16 @@ En una instalación nueva, PostgreSQL ejecutará automáticamente el script ubic
 
 Comprobar que PostgreSQL esté listo antes de continuar:
 
+En PowerShell o Bash:
+
 ```bash
-docker compose exec db pg_isready
+docker compose exec db sh -c 'PGUSER=$POSTGRES_USER PGDATABASE=$POSTGRES_DB pg_isready'
+```
+
+En CMD:
+
+```cmd
+docker compose exec db sh -c "PGUSER=$POSTGRES_USER PGDATABASE=$POSTGRES_DB pg_isready"
 ```
 
 ### 4.5. Ejecutar las migraciones

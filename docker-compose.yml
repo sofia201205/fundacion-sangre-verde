@@ -13,7 +13,7 @@ services:
 
   web:
     build: .
-    image: fundacion-sangre-verde-web
+    image: "${COMPOSE_PROJECT_NAME}-web"
     command: ["sh", "-c", "python manage.py collectstatic --noinput && exec python manage.py runserver 0.0.0.0:8000"]
     volumes:
       - ./media:/app/media
@@ -34,7 +34,7 @@ services:
       - db
 
   maintenance:
-    image: fundacion-sangre-verde-web
+    image: "${COMPOSE_PROJECT_NAME}-web"
     profiles: ["maintenance"]
     command: ["python", "manage.py", "check"]
     environment:
