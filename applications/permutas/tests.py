@@ -1,3 +1,156 @@
+from django.core import mail
+from django.core.exceptions import ValidationError
+from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase
+from django.urls import reverse
+from django.contrib.auth import get_user_model
+from django.contrib.auth.models import Permission
+from applications.permutas.models import SolicitudPermuta, DocumentoPermuta, CoincidenciaPermuta
+from applications.donaciones.models import ConfiguracionAportes
 
-# Create your tests here.
+User = get_user_model()
+
+class PermutasSeguridadYFlujoTests(TestCase):
+    def setUp(self):
+        self.user_normal = User.objects.create_user(
+            username="funcionario1",
+            email="func1@test.cl",
+            password="Password123!",
+            first_name="Juan",
+            last_name="Pérez",
+        )
+        self.user_contraparte = User.objects.create_user(
+            username="funcionario2",
+            email="func2@test.cl",
+            password="Password123!",
+            first_name="María",
+            last_name="López",
+        )
+        self.admin_user = User.objects.create_user(
+            username="admin_permutas",
+            email="admin@test.cl",
+            password="Password123!",
+            is_staff=True,
+            is_superuser=True,
+        )
+
+        permiso_doc = Permission.objects.get(codename="view_documentopermuta")
+        self.admin_user.user_permissions.add(permiso_doc)
+
+        self.permuta1 = SolicitudPermuta.objects.create(
+            solicitante=self.user_normal,
+            ciudad_origen="La Serena",
+            ciudad_destino="Santiago",
+            grado="Carabinero",
+            estado="pendiente",
+        )
+        archivo_prueba = SimpleUploadedFile("ticar.pdf", b"%PDF-1.4 contenido prueba", content_type="application/pdf")
+        self.documento = DocumentoPermuta.objects.create(
+            permuta=self.permuta1,
+            archivo=archivo_prueba,
+        )
+
+    def tearDown(self):
+        if self.documento.archivo:
+            self.documento.archivo.delete(save=False)
+
+    def test_permisos_revisar_permutas_y_descargar_credencial(self):
+        # Usuario no staff debe recibir 403 en revisión y en descarga
+        self.client.force_login(self.user_normal)
+        resp_rev = self.client.get(reverse("revisar_permutas_admin"))
+        self.assertEqual(resp_rev.status_code, 403)
+
+        resp_doc = self.client.get(reverse("descargar_credencial", args=[self.documento.pk]))
+        self.assertEqual(resp_doc.status_code, 403)
+
+        # Usuario staff autorizado debe acceder con 200
+        self.client.force_login(self.admin_user)
+        resp_doc_ok = self.client.get(reverse("descargar_credencial", args=[self.documento.pk]))
+        self.assertEqual(resp_doc_ok.status_code, 200)
+
+    def test_rechazo_exige_motivo_en_vista_y_modelo(self):
+        self.client.force_login(self.admin_user)
+        # Intentar rechazar sin motivo en vista no debe cambiar el estado
+        self.client.post(reverse("revisar_permutas_admin"), {
+            "permuta_id": self.permuta1.id,
+            "accion": "rechazar",
+            "motivo": "   ",
+        })
+        self.permuta1.refresh_from_db()
+        self.assertEqual(self.permuta1.estado, "pendiente")
+
+        # Intentar guardar rechazada sin motivo en modelo/admin debe lanzar ValidationError
+        self.permuta1.estado = "rechazada"
+        self.permuta1.motivo_rechazo = ""
+        with self.assertRaises(ValidationError):
+            self.permuta1.full_clean()
+
+    def test_evitar_aprobacion_y_correos_duplicados(self):
+        from django.test import RequestFactory
+        from django.contrib.messages.storage.fallback import FallbackStorage
+        from applications.permutas.views import revisar_permutas_admin
+
+        factory = RequestFactory()
+        mail.outbox.clear()
+
+        def enviar_post():
+            req = factory.post(reverse("revisar_permutas_admin"), {
+                "permuta_id": self.permuta1.id,
+                "accion": "aprobar",
+            })
+            req.user = self.admin_user
+            setattr(req, "session", "session")
+            setattr(req, "_messages", FallbackStorage(req))
+            return revisar_permutas_admin(req)
+
+        # Primera aprobación: cambia a aprobada y envía 1 correo
+        enviar_post()
+        self.permuta1.refresh_from_db()
+        self.assertEqual(self.permuta1.estado, "aprobada")
+        self.assertEqual(len(mail.outbox), 1)
+
+        # Segunda aprobación repetida: no vuelve a enviar correos
+        enviar_post()
+        self.assertEqual(len(mail.outbox), 1)
+
+
+        permuta2 = SolicitudPermuta.objects.create(
+            solicitante=self.user_contraparte,
+            ciudad_origen="Santiago",
+            ciudad_destino="La Serena",
+            grado="Carabinero",
+            estado="aprobada",
+        )
+        CoincidenciaPermuta.objects.create(permuta_1=self.permuta1, permuta_2=permuta2)
+
+        # Si permuta2 deja de estar aprobada, no debe mostrarse como compatible
+        permuta2.estado = "rechazada"
+        permuta2.motivo_rechazo = "Documentación vencida"
+        permuta2.save()
+
+        self.client.force_login(self.user_normal)
+        resp = self.client.get(reverse("lista_permutas"))
+        self.assertEqual(len(resp.context["permutas_compatibles"]), 0)
+
+class DatosBancariosVisibilidadTests(TestCase):
+    def test_oculta_datos_provisionales_sin_configuracion_oficial(self):
+        ConfiguracionAportes.objects.all().delete()
+        resp = self.client.get(reverse("core:haz_tu_aporte"))
+        self.assertEqual(resp.status_code, 200)
+        self.assertNotContains(resp, "[PROVISIONAL]")
+        self.assertNotContains(resp, 'id="btn-copiar"')
+
+    def test_muestra_datos_y_boton_copiar_con_configuracion_vigente(self):
+        ConfiguracionAportes.objects.create(
+            banco="BancoEstado",
+            titular="Fundación Sangre Verde",
+            rut="65.123.456-7",
+            tipo_cuenta="Cuenta Corriente",
+            numero_cuenta="123456789",
+            correo_contacto="aportes@fundacionsangreverde.cl",
+        )
+        resp = self.client.get(reverse("core:haz_tu_aporte"))
+        self.assertEqual(resp.status_code, 200)
+        self.assertContains(resp, "BancoEstado")
+        self.assertContains(resp, 'id="btn-copiar"')
+

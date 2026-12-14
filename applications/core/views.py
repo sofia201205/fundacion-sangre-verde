@@ -195,7 +195,6 @@ def eliminar_publicacion(request, publicacion_id):
 
     return redirect("core:gestionar_publicaciones")
 
-
 def haz_tu_aporte(request):
-    config = ConfiguracionAportes.objects.first()
+    config = ConfiguracionAportes.objects.order_by('-id').first()
     return render(request, "core/haz_tu_aporte.html", {"config": config})

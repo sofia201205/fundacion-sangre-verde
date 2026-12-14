@@ -4,7 +4,6 @@ from django.core.mail import send_mail
 from .models import SolicitudPermuta, DocumentoPermuta, CoincidenciaPermuta
 from .views import detectar_y_notificar_coincidencias
 
-
 class DocumentoPermutaInline(admin.TabularInline):
     model = DocumentoPermuta
     extra = 0
@@ -23,6 +22,7 @@ class SolicitudPermutaAdmin(admin.ModelAdmin):
         if change and obj.pk:
             estado_anterior = SolicitudPermuta.objects.filter(pk=obj.pk).values_list('estado', flat=True).first()
 
+        obj.full_clean()
         super().save_model(request, obj, form, change)
 
         if obj.estado == 'aprobada' and estado_anterior != 'aprobada':
@@ -38,7 +38,7 @@ class SolicitudPermutaAdmin(admin.ModelAdmin):
         elif obj.estado == 'rechazada' and estado_anterior != 'rechazada':
             send_mail(
                 subject="Tu solicitud de permuta fue rechazada",
-                message=f"Hola {obj.solicitante.first_name}, tu solicitud fue rechazada por el siguiente motivo:\n\n{obj.motivo_rechazo or 'Sin motivo especificado'}\n\nPuedes ingresar una nueva solicitud corregida en la plataforma.",
+                message=f"Hola {obj.solicitante.first_name}, tu solicitud fue rechazada por el siguiente motivo:\n\n{obj.motivo_rechazo.strip()}\n\nPuedes ingresar una nueva solicitud corregida en la plataforma.",
                 from_email=settings.DEFAULT_FROM_EMAIL,
                 recipient_list=[obj.solicitante.email],
                 fail_silently=True,

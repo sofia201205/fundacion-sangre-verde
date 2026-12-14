@@ -68,7 +68,9 @@ def lista_permutas(request):
     mis_solicitudes = SolicitudPermuta.objects.filter(solicitante=request.user).order_by('-fecha_creacion')
 
     coincidencias = CoincidenciaPermuta.objects.filter(
-        Q(permuta_1__solicitante=request.user) | Q(permuta_2__solicitante=request.user)
+        Q(permuta_1__solicitante=request.user) | Q(permuta_2__solicitante=request.user),
+        permuta_1__estado='aprobada',
+        permuta_2__estado='aprobada',
     ).select_related('permuta_1__solicitante', 'permuta_2__solicitante')
 
     permutas_compatibles = []
@@ -97,6 +99,10 @@ def revisar_permutas_admin(request):
         accion = request.POST.get('accion')
         motivo = request.POST.get('motivo', '').strip()
         permuta = get_object_or_404(SolicitudPermuta, pk=permuta_id)
+
+        if permuta.estado != 'pendiente':
+            messages.warning(request, f'Esta solicitud ya fue revisada anteriormente (estado actual: {permuta.get_estado_display()}).')
+            return redirect('revisar_permutas_admin')
 
         if accion == 'aprobar':
             permuta.estado = 'aprobada'
@@ -163,11 +169,12 @@ def detectar_y_notificar_coincidencias(nueva_permuta):
 
 @login_required
 def descargar_credencial(request, documento_id):
-    if not request.user.is_active or not request.user.is_staff:
-        raise PermissionDenied
     from django.http import FileResponse, Http404
     from django.core.exceptions import PermissionDenied
     from pathlib import Path
+
+    if not request.user.is_active or not request.user.is_staff:
+        raise PermissionDenied
 
     if not request.user.has_perm("permutas.view_documentopermuta"):
         raise PermissionDenied

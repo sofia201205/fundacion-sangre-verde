@@ -1,5 +1,11 @@
 from django.db import models
 from django.conf import settings
+from django.core.exceptions import ValidationError
+from django.core.files.storage import FileSystemStorage
+
+private_storage = FileSystemStorage(
+    location=getattr(settings, 'PRIVATE_MEDIA_ROOT', settings.BASE_DIR / 'documentos_privados')
+)
 
 class SolicitudPermuta(models.Model):
     ESTADOS = [
@@ -15,13 +21,23 @@ class SolicitudPermuta(models.Model):
     motivo_rechazo = models.TextField(blank=True, null=True)
     fecha_creacion = models.DateTimeField(auto_now_add=True)
 
+    def clean(self):
+        super().clean()
+        if self.estado == 'rechazada' and not (self.motivo_rechazo and self.motivo_rechazo.strip()):
+            raise ValidationError({
+                'motivo_rechazo': 'Debes indicar un motivo obligatorio cuando la solicitud es rechazada.'
+            })
+
     def __str__(self):
         return f"{self.solicitante} ({self.ciudad_origen} -> {self.ciudad_destino})"
 
 class DocumentoPermuta(models.Model):
     permuta = models.ForeignKey(SolicitudPermuta, on_delete=models.CASCADE, related_name='documentos')
     tipo = models.CharField(max_length=50, default='TICAR')
-    archivo = models.FileField(upload_to='permutas/credenciales_privadas/')
+    archivo = models.FileField(
+        upload_to='permutas/credenciales_privadas/',
+        storage=private_storage,
+    )
     fecha_subida = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):
