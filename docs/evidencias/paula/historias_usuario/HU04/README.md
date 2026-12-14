@@ -106,23 +106,97 @@ Resultado: Aprobado.
 
 ### Consideraciones técnicas
 
-Durante las pruebas locales se asignaron temporalmente permisos
-al coordinador en la base de datos. Se encuentra pendiente verificar
-la asignación automática de permisos después de incorporar los
-cambios del PR #112.
+Durante las pruebas iniciales se asignaron temporalmente permisos
+al coordinador en la base de datos.
 
-### Aspectos pendientes
+Posteriormente, tras la integración de los cambios del PR #112,
+se comprobó mediante pruebas automatizadas la asignación de
+permisos según el rol y el área correspondiente, sin intervención
+manual.
 
-- Verificar que la consulta de una solicitud no modifique
-  automáticamente su estado.
-- Completar la validación del acceso del administrador general.
-- Comprobar los permisos automáticos del coordinador.
-- Repetir las pruebas sobre la versión integrada.
+### Actualización de validaciones – 14/12/2026
+
+#### Evidencia 8. Permisos automáticos del coordinador
+
+Se ejecutaron 21 pruebas automatizadas relacionadas con la gestión
+de usuarios, permisos y visualización de solicitudes y citas.
+
+Se verificó que el coordinador recibe los permisos correspondientes
+a su rol y que se restringe el acceso a solicitudes de otras áreas.
+
+Resultado: 21 de 21 pruebas aprobadas.
+
+![Permisos automáticos](../../65_validacion_permisos_automaticos_coordinador.png)
+
+#### Evidencia 9. Consulta de solicitudes por el administrador general
+
+Se inició sesión con una cuenta de administrador general y se
+accedió al listado de solicitudes de atención.
+
+El sistema permitió visualizar las siete solicitudes registradas
+en el entorno local, correspondientes a distintas áreas y estados.
+
+Se seleccionó la solicitud N.º 7, correspondiente al área de
+Psicología, cuyo estado inicial era Recibida.
+
+Resultado: Aprobado.
+
+![Listado inicial](../../66_administrador_listado_solicitudes_antes_consulta.png)
+
+#### Evidencia 10. Consulta del detalle de la solicitud
+
+Se accedió al detalle de la solicitud N.º 7 mediante la opción
+Revisar, sin registrar una revisión ni modificar los datos.
+
+Se comprobó la visualización de la información del beneficiario,
+solicitante, área de atención, fecha, motivo y antecedentes.
+
+Durante la consulta, la solicitud conservó su estado Recibida.
+
+Resultado: Aprobado.
+
+![Consulta del detalle](../../67_administrador_consulta_detalle_sin_modificar_estado.png)
+
+#### Evidencia 11. Conservación del estado después de la consulta
+
+Se regresó al listado de solicitudes y se actualizó la página
+para comprobar que la consulta del detalle no ocasionara una
+modificación automática del estado.
+
+| Momento de la prueba | Estado |
+|---|---|
+| Antes de consultar | Recibida |
+| Durante la consulta | Recibida |
+| Después de consultar y actualizar | Recibida |
+
+Resultado: Aprobado.
+
+![Estado conservado](../../68_administrador_estado_conservado_despues_consulta.png)
+
+### Resultados finales de las validaciones
+
+| Criterio de aceptación | Resultado |
+|---|---|
+| Consulta de solicitudes por el administrador general | Aprobado |
+| Restricción de solicitudes según el área del coordinador | Aprobado |
+| Visualización del identificador, fecha, beneficiario y estado | Aprobado |
+| Consulta de antecedentes de la solicitud | Aprobado |
+| Acceso protegido a documentos adjuntos | Aprobado |
+| Consulta sin modificación automática del estado | Aprobado |
+| Asignación automática de permisos al coordinador | Aprobado |
 
 ### Estado actualizado de la HU04
 
-Parcialmente validada.
+Validada satisfactoriamente en los escenarios probados en el
+entorno local de integración.
 
-Se verificaron satisfactoriamente las restricciones de acceso
-por área y la protección de documentos adjuntos en el entorno
-local de pruebas.
+Se comprobó el funcionamiento de la consulta de solicitudes,
+la visualización de antecedentes, la protección de documentos
+adjuntos, las restricciones de acceso por área y la conservación
+del estado de la solicitud durante su consulta.
+
+Las pruebas generales de integración finalizaron con 180 de 180
+pruebas automatizadas aprobadas.
+
+Se mantienen las evidencias de las pruebas iniciales como
+antecedente histórico del proceso de validación.
