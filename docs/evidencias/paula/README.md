@@ -542,7 +542,7 @@ en el entorno local de pruebas.
 
 La primera cuenta disponía de solicitudes registradas.
 La segunda cuenta fue creada mediante el registro público
-y habilitada desde el panel administrativo de la Fundación.
+y habilitada desde el panel administrativo de la Fundación.code docs/evidencias/paula/historias_usuario/HU01/README.md
 
 Se verificó que la segunda cuenta no visualizara las
 solicitudes de la primera y se comprobó la restricción
@@ -565,10 +565,188 @@ exponer los datos personales de la solicitud.
 - 54_privacidad_listado_solicitudes.png
 - 55_bloqueo_comprobante_otro_titular.png
 
-### 15.5. Validaciones pendientes
+### 15.5. Estado de las validaciones
 
-- Incorporar pruebas automatizadas del comprobante.
-- Completar la validación de duplicados por titular.
-- Verificar la disponibilidad de las cuatro áreas oficiales.
-- Coordinar la migración de unión posterior al PR #120.
-- Ejecutar las pruebas generales de integración.
+| Actividad | Estado |
+|---|---|
+| Validación automatizada de redirección al comprobante | Completada |
+| Prevención de duplicados familiares por titular en los casos probados | Aprobada |
+| Privacidad de comprobantes entre titulares | Aprobada |
+| Disponibilidad de las cuatro áreas oficiales | Pendiente de coordinación |
+| Migración de unión posterior al PR #120 | Completada |
+| Ejecución de pruebas generales de integración | Aprobada |
+
+## 16. Integración de migraciones – 14/12/2026
+
+### 16.1. Objetivo
+
+Integrar las funcionalidades de solicitudes de atención,
+registro de beneficiarios, generación de comprobantes y
+reserva de horas, manteniendo la compatibilidad con los
+cambios incorporados en la rama principal del proyecto.
+
+### 16.2. Resolución de conflictos
+
+Después de la integración del PR #120 en main, se actualizó
+la rama de integración y se resolvió el conflicto existente
+en el archivo mis_solicitudes.html.
+
+Se conservaron ambas funcionalidades:
+
+- Consulta del comprobante de solicitud.
+- Consulta y reserva de horas de atención.
+
+La tabla de solicitudes quedó organizada en siete columnas,
+permitiendo visualizar ambas funcionalidades de manera
+independiente.
+
+### 16.3. Migración de unión
+
+Se generó la siguiente migración mediante Django:
+
+0015_merge_20261214_1843.py
+
+Esta migración establece las siguientes dependencias:
+
+- 0012_solicitud_beneficiario_registrado.
+- 0014_atencion_no_realizada.
+
+La migración de unión no incorpora operaciones adicionales
+sobre la estructura de las tablas.
+
+### 16.4. Verificaciones realizadas
+
+| Verificación | Resultado |
+|---|---|
+| Reconstrucción de la imagen Docker | Exitosa |
+| Verificación de configuración de Django | Sin errores |
+| Detección de cambios sin migraciones | Sin cambios pendientes |
+| Revisión del plan de migraciones | Exitosa |
+| Aplicación de migraciones | Exitosa |
+| Verificación de migraciones de solicitudes | Todas aplicadas |
+
+### 16.5. Evidencias
+
+- [56. Migración de unión](56_migracion_union_0015.png)
+- [57. Verificación del plan de migraciones](57_verificacion_plan_migraciones.png)
+- [58. Migraciones aplicadas](58_migraciones_aplicadas_correctamente.png)
+
+## 17. Pruebas automatizadas de integración – 14/12/2026
+
+### 17.1. Primera ejecución
+
+Se ejecutaron las pruebas automatizadas generales del
+proyecto mediante Docker y Django.
+
+| Resultado | Cantidad |
+|---|---:|
+| Pruebas ejecutadas | 180 |
+| Pruebas aprobadas | 178 |
+| Pruebas fallidas | 2 |
+| Porcentaje de aprobación | 98,89 % |
+
+Las pruebas fallidas correspondían a:
+
+- test_creacion_solicitud_titular.
+- test_creacion_solicitud_familiar.
+
+Ambas pruebas esperaban una redirección al listado de
+solicitudes después del registro.
+
+Debido a la incorporación del comprobante solicitado
+en la HU03, el comportamiento esperado cambió hacia
+la visualización automática del comprobante generado.
+
+### 17.2. Correcciones realizadas
+
+Se actualizaron las dos pruebas automatizadas para
+comprobar la redirección al comprobante correspondiente
+al identificador de la solicitud creada.
+
+Se conservaron las validaciones existentes relacionadas
+con el beneficiario, titular, parentesco y estado inicial.
+
+Posteriormente, se ejecutaron individualmente ambas
+pruebas corregidas, obteniendo resultados satisfactorios.
+
+### 17.3. Resultado final
+
+Se ejecutó nuevamente la totalidad de las pruebas
+automatizadas del proyecto.
+
+| Resultado | Cantidad |
+|---|---:|
+| Pruebas ejecutadas | 180 |
+| Pruebas aprobadas | 180 |
+| Pruebas fallidas | 0 |
+| Errores | 0 |
+| Porcentaje de aprobación | 100 % |
+| Tiempo de ejecución | 131,229 segundos |
+
+Resultado general: APROBADO.
+
+### 17.4. Evidencias
+
+- [59. Primera ejecución de pruebas generales](59_pruebas_generales_178_aprobadas.png)
+- [60. Pruebas corregidas del comprobante](60_pruebas_corregidas_comprobante.png)
+- [61. Resultado final de las 180 pruebas](61_pruebas_generales_180_aprobadas.png)
+
+## 18. Validación funcional posterior a la integración
+
+### 18.1. Objetivo
+
+Comprobar que las funcionalidades de comprobante y
+reserva de horas puedan utilizarse desde el listado
+de solicitudes después de integrar los cambios del equipo.
+
+### 18.2. Resultados
+
+| Prueba realizada | Resultado |
+|---|---|
+| Visualización de las siete columnas | Aprobada |
+| Visualización del botón Ver comprobante | Aprobada |
+| Consulta del comprobante de solicitud aprobada | Aprobada |
+| Visualización del estado inicial Recibida | Aprobada |
+| Regreso al listado de solicitudes | Aprobada |
+| Visualización del botón Reservar hora | Aprobada |
+| Acceso al módulo de reserva | Aprobada |
+| Identificación del profesional asignado | Aprobada |
+| Confirmación de reserva de hora | No verificable por falta de disponibilidad |
+
+### 18.3. Observaciones
+
+Se comprobó que una solicitud aprobada permite consultar
+su comprobante de recepción y acceder al módulo de reserva
+de horas desde la misma interfaz.
+
+Durante la prueba, el profesional asignado no disponía
+de horarios libres para las próximas dos semanas, por lo
+que no fue posible completar una reserva desde dicha cuenta.
+
+### 18.4. Evidencias
+
+- [62. Integración de comprobante y reserva de horas](62_integracion_comprobante_reserva_hora.png)
+- [63. Comprobante de solicitud aprobada](63_comprobante_solicitud_aprobada.png)
+- [64. Acceso al módulo de reserva](64_acceso_reserva_hora.png)
+
+## 19. Conclusión de la integración
+
+La integración local permitió conservar las funcionalidades
+de registro de solicitudes para titulares y familiares,
+validación de datos, generación de comprobantes,
+protección de información entre titulares y acceso
+al módulo de reserva de horas.
+
+Se resolvieron los conflictos de código y migraciones
+identificados durante el proceso.
+
+Las 180 pruebas automatizadas ejecutadas finalizaron
+satisfactoriamente en el entorno local de integración.
+
+Se mantienen como aspectos pendientes:
+
+- Coordinar la disponibilidad de las cuatro áreas oficiales.
+- Completar la validación manual de una reserva con
+  disponibilidad horaria.
+- Actualizar el Pull Request #121 para su revisión
+  por la responsable de integración.

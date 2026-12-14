@@ -361,14 +361,16 @@ class NuevaSolicitudFormularioTests(TestCase):
             self.url_nueva, self.datos_base()
         )
 
-        self.assertRedirects(
-            respuesta,
-            reverse("solicitudes:mis_solicitudes"),
-            fetch_redirect_response=False,
+        solicitud = Solicitud.objects.get(
+            solicitante=self.solicitante
         )
 
-        solicitud = Solicitud.objects.get(
-                solicitante=self.solicitante
+        self.assertRedirects(
+            respuesta,
+            reverse(
+                "solicitudes:comprobante_solicitud",
+                kwargs={"pk": solicitud.pk},
+            ),
         )
 
         self.assertEqual(
@@ -389,14 +391,16 @@ class NuevaSolicitudFormularioTests(TestCase):
             self.url_nueva, self.datos_familiar()
         )
 
-        self.assertRedirects(
-            respuesta,
-            reverse("solicitudes:mis_solicitudes"),
-            fetch_redirect_response=False,
-        )
-
         solicitud = Solicitud.objects.get(
             solicitante=self.solicitante
+        )
+
+        self.assertRedirects(
+            respuesta,
+            reverse(
+                "solicitudes:comprobante_solicitud",
+                kwargs={"pk": solicitud.pk},
+            ),
         )
 
         beneficiario = solicitud.beneficiario_registrado
