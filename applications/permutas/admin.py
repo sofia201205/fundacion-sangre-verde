@@ -1,8 +1,7 @@
-from django.contrib import admin
-from django.conf import settings
-from django.core.mail import send_mail
+from django.contrib import admin, messages
+from django.core.exceptions import PermissionDenied
 from .models import SolicitudPermuta, DocumentoPermuta, CoincidenciaPermuta
-from .views import detectar_y_notificar_coincidencias
+from .views import aprobar_solicitud_permuta, rechazar_solicitud_permuta
 
 class DocumentoPermutaInline(admin.TabularInline):
     model = DocumentoPermuta
@@ -22,27 +21,36 @@ class SolicitudPermutaAdmin(admin.ModelAdmin):
         if change and obj.pk:
             estado_anterior = SolicitudPermuta.objects.filter(pk=obj.pk).values_list('estado', flat=True).first()
 
+        # Si el administrador está cambiando el estado de la solicitud, exigir el permiso específico
+        if change and estado_anterior != obj.estado:
+            if not request.user.has_perm('permutas.revisar_permuta'):
+                raise PermissionDenied("No tienes permiso para aprobar o rechazar solicitudes de permuta.")
+
+            if obj.estado == 'aprobada':
+                # Dejamos el estado anterior para que aprobar_solicitud_permuta haga el cambio atómico y envíe correos
+                obj.estado = estado_anterior
+                obj.full_clean()
+                super().save_model(request, obj, form, change)
+                procesada, _ = aprobar_solicitud_permuta(obj.pk)
+                if not procesada:
+                    messages.warning(request, "La solicitud ya no estaba pendiente y no pudo ser aprobada.")
+                return
+
+            elif obj.estado == 'rechazada':
+                motivo = (obj.motivo_rechazo or '').strip()
+                if not motivo:
+                    messages.error(request, "Debes indicar un motivo obligatorio para rechazar la solicitud.")
+                    return
+                obj.estado = estado_anterior
+                obj.full_clean()
+                super().save_model(request, obj, form, change)
+                procesada, _ = rechazar_solicitud_permuta(obj.pk, motivo)
+                if not procesada:
+                    messages.warning(request, "La solicitud ya no estaba pendiente y no pudo ser rechazada.")
+                return
+
         obj.full_clean()
         super().save_model(request, obj, form, change)
-
-        if obj.estado == 'aprobada' and estado_anterior != 'aprobada':
-            send_mail(
-                subject="Tu solicitud de permuta fue aprobada",
-                message=f"Hola {obj.solicitante.first_name}, tu solicitud de permuta ({obj.ciudad_origen} -> {obj.ciudad_destino}) ya está publicada en el banco.",
-                from_email=settings.DEFAULT_FROM_EMAIL,
-                recipient_list=[obj.solicitante.email],
-                fail_silently=True,
-            )
-            detectar_y_notificar_coincidencias(obj)
-
-        elif obj.estado == 'rechazada' and estado_anterior != 'rechazada':
-            send_mail(
-                subject="Tu solicitud de permuta fue rechazada",
-                message=f"Hola {obj.solicitante.first_name}, tu solicitud fue rechazada por el siguiente motivo:\n\n{obj.motivo_rechazo.strip()}\n\nPuedes ingresar una nueva solicitud corregida en la plataforma.",
-                from_email=settings.DEFAULT_FROM_EMAIL,
-                recipient_list=[obj.solicitante.email],
-                fail_silently=True,
-            )
 
 
 @admin.register(DocumentoPermuta)

@@ -6,6 +6,8 @@ from django.core.mail import send_mail
 from django.conf import settings
 from django.db.models import Q
 from .models import SolicitudPermuta, DocumentoPermuta, CoincidenciaPermuta
+from django.contrib.auth.decorators import login_required, permission_required
+from django.db import transaction
 import re
 
 
@@ -84,11 +86,50 @@ def lista_permutas(request):
         'mis_solicitudes': mis_solicitudes,
     })
 
+def aprobar_solicitud_permuta(permuta_id):
+    with transaction.atomic():
+        permuta = SolicitudPermuta.objects.select_for_update().get(pk=permuta_id)
+        if permuta.estado != 'pendiente':
+            return False, permuta
+
+        permuta.estado = 'aprobada'
+        permuta.motivo_rechazo = ''
+        permuta.save()
+
+    send_mail(
+        subject="Tu solicitud de permuta fue aprobada",
+        message=f"Hola {permuta.solicitante.first_name}, tu solicitud de permuta ({permuta.ciudad_origen} -> {permuta.ciudad_destino}) ya está publicada en el banco.",
+        from_email=settings.DEFAULT_FROM_EMAIL,
+        recipient_list=[permuta.solicitante.email],
+        fail_silently=True,
+    )
+    detectar_y_notificar_coincidencias(permuta)
+    return True, permuta
+
+
+def rechazar_solicitud_permuta(permuta_id, motivo):
+    with transaction.atomic():
+        permuta = SolicitudPermuta.objects.select_for_update().get(pk=permuta_id)
+        if permuta.estado != 'pendiente':
+            return False, permuta
+
+        permuta.estado = 'rechazada'
+        permuta.motivo_rechazo = motivo
+        permuta.save()
+
+    send_mail(
+        subject="Tu solicitud de permuta fue rechazada",
+        message=f"Hola {permuta.solicitante.first_name}, tu solicitud fue rechazada por el siguiente motivo:\n\n{motivo}\n\nPuedes ingresar una nueva solicitud corrigiendo los antecedentes.",
+        from_email=settings.DEFAULT_FROM_EMAIL,
+        recipient_list=[permuta.solicitante.email],
+        fail_silently=True,
+    )
+    return True, permuta
+
 # MAR05 y MAR06: Revisión administrativa (Aprobar o Rechazar con motivo) (RF29)
 @login_required
+@permission_required('permutas.revisar_permuta', raise_exception=True)
 def revisar_permutas_admin(request):
-    if not request.user.is_active or not request.user.is_staff:
-        raise PermissionDenied
 
     pendientes = SolicitudPermuta.objects.filter(
         estado='pendiente'
@@ -100,43 +141,23 @@ def revisar_permutas_admin(request):
         motivo = request.POST.get('motivo', '').strip()
         permuta = get_object_or_404(SolicitudPermuta, pk=permuta_id)
 
-        if permuta.estado != 'pendiente':
-            messages.warning(request, f'Esta solicitud ya fue revisada anteriormente (estado actual: {permuta.get_estado_display()}).')
-            return redirect('revisar_permutas_admin')
-
         if accion == 'aprobar':
-            permuta.estado = 'aprobada'
-            permuta.motivo_rechazo = ''
-            permuta.save()
+            procesada, permuta = aprobar_solicitud_permuta(permuta_id)
+            if not procesada:
+                messages.warning(request, f'Esta solicitud ya fue revisada anteriormente (estado actual: {permuta.get_estado_display()}).')
+            else:
+                messages.success(request, 'Permuta aprobada, publicada y verificada para coincidencias.')
 
-            send_mail(
-                subject="Tu solicitud de permuta fue aprobada",
-                message=f"Hola {permuta.solicitante.first_name}, tu solicitud de permuta ({permuta.ciudad_origen} -> {permuta.ciudad_destino}) ya está publicada en el banco.",
-                from_email=settings.DEFAULT_FROM_EMAIL,
-                recipient_list=[permuta.solicitante.email],
-                fail_silently=True,
-            )
-
-            detectar_y_notificar_coincidencias(permuta)
-            messages.success(request, 'Permuta aprobada, publicada y verificada para coincidencias.')
-            
         elif accion == 'rechazar':
             if not motivo:
                 messages.error(request, 'Debes indicar un motivo obligatorio para rechazar la solicitud.')
                 return redirect('revisar_permutas_admin')
 
-            permuta.estado = 'rechazada'
-            permuta.motivo_rechazo = motivo
-            permuta.save()
-
-            send_mail(
-                subject="Tu solicitud de permuta fue rechazada",
-                message=f"Hola {permuta.solicitante.first_name}, tu solicitud fue rechazada por el siguiente motivo:\n\n{motivo}\n\nPuedes ingresar una nueva solicitud corrigiendo los antecedentes.",
-                from_email=settings.DEFAULT_FROM_EMAIL,
-                recipient_list=[permuta.solicitante.email],
-                fail_silently=True,
-            )
-            messages.info(request, 'Solicitud rechazada y notificada al funcionario.')
+            procesada, permuta = rechazar_solicitud_permuta(permuta_id, motivo)
+            if not procesada:
+                messages.warning(request, f'Esta solicitud ya fue revisada anteriormente (estado actual: {permuta.get_estado_display()}).')
+            else:
+                messages.info(request, 'Solicitud rechazada y notificada al funcionario.')
 
         return redirect('revisar_permutas_admin')
 
@@ -168,16 +189,10 @@ def detectar_y_notificar_coincidencias(nueva_permuta):
                 )
 
 @login_required
+@permission_required('permutas.revisar_permuta', raise_exception=True)
 def descargar_credencial(request, documento_id):
     from django.http import FileResponse, Http404
-    from django.core.exceptions import PermissionDenied
     from pathlib import Path
-
-    if not request.user.is_active or not request.user.is_staff:
-        raise PermissionDenied
-
-    if not request.user.has_perm("permutas.view_documentopermuta"):
-        raise PermissionDenied
 
     documento = get_object_or_404(
         DocumentoPermuta,

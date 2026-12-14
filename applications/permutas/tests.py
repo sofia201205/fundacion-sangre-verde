@@ -26,16 +26,28 @@ class PermutasSeguridadYFlujoTests(TestCase):
             first_name="María",
             last_name="López",
         )
-        self.admin_user = User.objects.create_user(
-            username="admin_permutas",
-            email="admin@test.cl",
+        # Usuario staff SIN el permiso específico (debe ser bloqueado con 403)
+        self.staff_sin_permiso = User.objects.create_user(
+            username="staff_raso",
+            email="staff@test.cl",
             password="Password123!",
             is_staff=True,
-            is_superuser=True,
+            is_superuser=False,
+        )
+        # Usuario CON el permiso específico pero NO superusuario (debe pasar con 200)
+        self.admin_user = User.objects.create_user(
+            username="revisor_permutas",
+            email="revisor@test.cl",
+            password="Password123!",
+            is_staff=True,
+            is_superuser=False,
         )
 
-        permiso_doc = Permission.objects.get(codename="view_documentopermuta")
-        self.admin_user.user_permissions.add(permiso_doc)
+        permiso_revisar = Permission.objects.get(
+            codename="revisar_permuta",
+            content_type__app_label="permutas",
+        )
+        self.admin_user.user_permissions.add(permiso_revisar)
 
         self.permuta1 = SolicitudPermuta.objects.create(
             solicitante=self.user_normal,
@@ -55,18 +67,29 @@ class PermutasSeguridadYFlujoTests(TestCase):
             self.documento.archivo.delete(save=False)
 
     def test_permisos_revisar_permutas_y_descargar_credencial(self):
-        # Usuario no staff debe recibir 403 en revisión y en descarga
+        # 1. Usuario normal debe recibir 403
         self.client.force_login(self.user_normal)
-        resp_rev = self.client.get(reverse("revisar_permutas_admin"))
-        self.assertEqual(resp_rev.status_code, 403)
+        self.assertEqual(self.client.get(reverse("revisar_permutas_admin")).status_code, 403)
+        self.assertEqual(self.client.get(reverse("descargar_credencial", args=[self.documento.pk])).status_code, 403)
 
-        resp_doc = self.client.get(reverse("descargar_credencial", args=[self.documento.pk]))
-        self.assertEqual(resp_doc.status_code, 403)
+        # 2. Usuario is_staff SIN permiso específico debe recibir 403 en vista, POST y descarga
+        self.client.force_login(self.staff_sin_permiso)
+        self.assertEqual(self.client.get(reverse("revisar_permutas_admin")).status_code, 403)
+        self.assertEqual(self.client.post(reverse("revisar_permutas_admin"), {
+            "permuta_id": self.permuta1.id,
+            "accion": "aprobar",
+        }).status_code, 403)
+        self.assertEqual(self.client.get(reverse("descargar_credencial", args=[self.documento.pk])).status_code, 403)
 
-        # Usuario staff autorizado debe acceder con 200
+        # 3. Usuario autorizado NO superusuario debe acceder con 200
         self.client.force_login(self.admin_user)
-        resp_doc_ok = self.client.get(reverse("descargar_credencial", args=[self.documento.pk]))
-        self.assertEqual(resp_doc_ok.status_code, 200)
+        self.assertEqual(self.client.get(reverse("revisar_permutas_admin")).status_code, 200)
+        self.assertEqual(self.client.get(reverse("descargar_credencial", args=[self.documento.pk])).status_code, 200)
+
+        # 4. Validar que el archivo está en almacenamiento privado y no accesible por /media/
+        self.assertIn("credenciales_privadas", self.documento.archivo.path)
+        resp_url_publica = self.client.get(f"/media/{self.documento.archivo.name}")
+        self.assertEqual(resp_url_publica.status_code, 404)
 
     def test_rechazo_exige_motivo_en_vista_y_modelo(self):
         self.client.force_login(self.admin_user)
