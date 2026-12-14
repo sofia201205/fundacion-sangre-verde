@@ -180,11 +180,11 @@ class AccesoSolicitudesTests(TestCase):
         resp = self.client.get(self.url_editar)
         self.assertEqual(resp.status_code, 403)
 
-    def test_historial_permite_editar_atencion_propia_activa_con_asignacion_vigente(self):
+    def test_detalle_permite_gestionar_atencion_propia_activa_con_asignacion_vigente(self):
         self.client.login(username="ana", password="pass12345")
-        resp = self.client.get(self.url_historial)
+        resp = self.client.get(self.url_detalle)
         self.assertEqual(resp.status_code, 200)
-        self.assertContains(resp, reverse("solicitudes:editar_atencion", args=[self.atencion.id_atencion]))
+        self.assertContains(resp, reverse("solicitudes:confirmar_atencion", args=[self.atencion.id_atencion]))
 
     def test_historial_no_muestra_editar_si_asignacion_no_vigente(self):
         self.asignacion.estado_asignacion = "s"

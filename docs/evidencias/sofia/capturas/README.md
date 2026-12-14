@@ -4,7 +4,9 @@
 - [1 al 3 de diciembre: 97 capturas](01_al_03_diciembre/README.md)
 - [4 de diciembre: 113 capturas](04_diciembre/README.md)
 
-**Total:** 219 capturas, con enlaces individuales en los índices.
+- [14 de diciembre: 5 capturas](14_diciembre/README.md)
+
+**Total:** 224 capturas, con enlaces individuales en los índices.
 
 ## Comprobación técnica final del 4 de diciembre
 
