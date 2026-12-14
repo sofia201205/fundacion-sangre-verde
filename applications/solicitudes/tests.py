@@ -245,3 +245,238 @@ class AccesoSolicitudesTests(TestCase):
         self.assertEqual(resp.status_code, 403)
         self.atencion.refresh_from_db()
         self.assertTrue(self.atencion.activa)
+
+class NuevaSolicitudFormularioTests(TestCase):
+
+    def setUp(self):
+        self.area = AreaAtencion.objects.create(
+            nombre_area="Psicologia",
+            descripcion="Area de prueba",
+            estado_area=True,
+        )
+
+    def datos_base(self):
+        return {
+            "area": self.area.pk,
+            "motivo": "Solicitud de apoyo profesional",
+            "antecedentes": "Antecedentes de prueba",
+            "tipo_beneficiario": "titular",
+        }
+
+    def datos_familiar(self):
+        datos = self.datos_base()
+        datos.update({
+            "tipo_beneficiario": "familiar",
+            "nombres_familiar": "Maria",
+            "apellidos_familiar": "Gonzalez",
+            "rut_familiar": "12.345.678-5",
+            "vinculo_familiar": "Hija",
+        })
+        return datos
+
+    def test_formulario_titular_valido(self):
+        from .forms import NuevaSolicitudForm
+
+        form = NuevaSolicitudForm(data=self.datos_base())
+
+        self.assertTrue(form.is_valid(), form.errors)
+
+    def test_formulario_familiar_valido(self):
+        from .forms import NuevaSolicitudForm
+
+        form = NuevaSolicitudForm(data=self.datos_familiar())
+
+        self.assertTrue(form.is_valid(), form.errors)
+
+    def test_familiar_sin_datos_obligatorios(self):
+        from .forms import NuevaSolicitudForm
+
+        datos = self.datos_base()
+        datos["tipo_beneficiario"] = "familiar"
+
+        form = NuevaSolicitudForm(data=datos)
+
+        self.assertFalse(form.is_valid())
+        self.assertIn("nombres_familiar", form.errors)
+        self.assertIn("apellidos_familiar", form.errors)
+        self.assertIn("rut_familiar", form.errors)
+        self.assertIn("vinculo_familiar", form.errors)
+
+    def test_familiar_rut_invalido(self):
+        from .forms import NuevaSolicitudForm
+
+        datos = self.datos_familiar()
+        datos["rut_familiar"] = "12.345.678-9"
+
+        form = NuevaSolicitudForm(data=datos)
+
+        self.assertFalse(form.is_valid())
+        self.assertIn("rut_familiar", form.errors)
+
+    def test_normalizacion_rut_familiar(self):
+        from .forms import NuevaSolicitudForm
+
+        form = NuevaSolicitudForm(data=self.datos_familiar())
+
+        self.assertTrue(form.is_valid(), form.errors)
+        self.assertEqual(
+            form.cleaned_data["rut_familiar"],
+            "12345678-5",
+        )
+
+    def preparar_solicitante(self):
+        rol = Rol.objects.create(
+            nombre_rol="Solicitante",
+            descripcion="Rol de prueba",
+        )
+
+        self.solicitante = Usuario.objects.create(
+            rol=rol,
+            nombres="Carlos",
+            apellidos="Gonzalez",
+            rut="11.111.111-1",
+            ciudad_residencia="Coquimbo",
+            correo="carlos@example.com",
+            telefono="912345678",
+            contrasena_hash="hash",
+            tipo_solicitante="Funcionario",
+            estado_cuenta=True,
+        )
+
+        usuario_auth = User.objects.create_user(
+            username="carlos_prueba",
+            email="carlos@example.com",
+            password="Prueba12345",
+        )
+
+        self.client.force_login(usuario_auth)
+        self.url_nueva = reverse("solicitudes:nueva_solicitud")
+
+    def test_creacion_solicitud_titular(self):
+        from .models import Solicitud
+
+        self.preparar_solicitante()
+
+        respuesta = self.client.post(
+            self.url_nueva, self.datos_base()
+        )
+
+        self.assertRedirects(
+            respuesta,
+            reverse("solicitudes:mis_solicitudes"),
+            fetch_redirect_response=False,
+        )
+
+        solicitud = Solicitud.objects.get(
+                solicitante=self.solicitante
+        )
+
+        self.assertEqual(
+            solicitud.estado, Solicitud.Estado.RECIBIDA
+        )
+        self.assertIsNotNone(solicitud.beneficiario_registrado)
+        self.assertEqual(
+            solicitud.beneficiario_registrado.usuario,
+            self.solicitante,
+        )
+
+    def test_creacion_solicitud_familiar(self):
+        from .models import Solicitud
+
+        self.preparar_solicitante()
+
+        respuesta = self.client.post(
+            self.url_nueva, self.datos_familiar()
+        )
+
+        self.assertRedirects(
+            respuesta,
+            reverse("solicitudes:mis_solicitudes"),
+            fetch_redirect_response=False,
+        )
+
+        solicitud = Solicitud.objects.get(
+            solicitante=self.solicitante
+        )
+
+        beneficiario = solicitud.beneficiario_registrado
+
+        self.assertIsNotNone(beneficiario)
+        self.assertEqual(beneficiario.rut, "12345678-5")
+        self.assertEqual(beneficiario.tipo_beneficiario, "Familiar")
+        self.assertEqual(beneficiario.vinculo_funcionario, "Hija")
+        self.assertEqual(
+            beneficiario.funcionario_titular,
+            self.solicitante,
+        )
+
+    def test_no_duplicar_beneficiario_familiar(self):
+        from .models import Solicitud
+
+        self.preparar_solicitante()
+
+        datos = self.datos_familiar()
+
+        respuesta1 = self.client.post(self.url_nueva, datos)
+
+        datos["motivo"] = "Segunda solicitud familiar"
+        datos["rut_familiar"] = "12345678-5"
+
+        respuesta2 = self.client.post(self.url_nueva, datos)
+
+        self.assertEqual(respuesta1.status_code, 302)
+        self.assertEqual(respuesta2.status_code, 302)
+
+        beneficiarios = Beneficiario.objects.filter(
+            rut="12345678-5",
+            funcionario_titular=self.solicitante,
+        )
+
+        self.assertEqual(beneficiarios.count(), 1)
+
+        solicitudes = Solicitud.objects.filter(
+            solicitante=self.solicitante,
+        )
+
+        self.assertEqual(solicitudes.count(), 2)
+        self.assertEqual(
+            solicitudes.filter(
+                beneficiario_registrado=beneficiarios.get()
+            ).count(),
+            2,
+        )
+
+    def test_no_duplicar_beneficiario_titular(self):
+        from .models import Solicitud
+
+        self.preparar_solicitante()
+
+        datos = self.datos_base()
+
+        respuesta1 = self.client.post(self.url_nueva, datos)
+
+        datos["motivo"] = "Segunda solicitud titular"
+
+        respuesta2 = self.client.post(self.url_nueva, datos)
+
+        self.assertEqual(respuesta1.status_code, 302)
+        self.assertEqual(respuesta2.status_code, 302)
+
+        beneficiarios = Beneficiario.objects.filter(
+            usuario=self.solicitante,
+            rut=self.solicitante.rut,
+        )
+
+        self.assertEqual(beneficiarios.count(), 1)
+
+        solicitudes = Solicitud.objects.filter(
+            solicitante=self.solicitante,
+        )
+
+        self.assertEqual(solicitudes.count(), 2)
+        self.assertEqual(
+            solicitudes.filter(
+                beneficiario_registrado=beneficiarios.get()
+            ).count(),
+            2,
+        )

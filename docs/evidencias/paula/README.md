@@ -188,3 +188,109 @@ Las capturas de las pruebas funcionales y automatizadas se encuentran en esta ca
 Las pruebas funcionales realizadas permiten verificar el flujo de solicitudes para titulares y familiares, incluyendo su aprobación, rechazo, asignación profesional, notificaciones y restricciones de acceso.
 
 La integración definitiva queda pendiente de la revisión de migraciones, permisos y pruebas generales del equipo.
+
+## 9. Pruebas adicionales y validación de beneficiarios - 13/12/2026
+
+### 9.1. Objetivo
+
+Complementar las pruebas automatizadas del módulo de solicitudes,
+verificar el registro de titulares y familiares, revisar posibles
+duplicados de beneficiarios e investigar la prueba general fallida.
+
+### 9.2. Revisión de beneficiarios duplicados
+
+Se realizaron consultas sobre la base de datos local de pruebas,
+obteniéndose los siguientes resultados:
+
+- No se encontraron duplicados exactos considerando RUT, usuario
+  y funcionario titular.
+- Se identificó un mismo RUT asociado a dos funcionarios titulares
+  diferentes, con vínculos familiares distintos.
+- Se comprobó que el sistema utiliza get_or_create() para reutilizar
+  beneficiarios existentes.
+- Se encuentra pendiente confirmar con el equipo si un familiar
+  puede estar asociado a distintos titulares.
+
+No se eliminaron registros ni se modificaron las migraciones.
+
+### 9.3. Nuevas pruebas automatizadas
+
+Se incorporaron nueve pruebas automatizadas en el archivo
+applications/solicitudes/tests.py, dentro de la clase
+NuevaSolicitudFormularioTests.
+
+| N° | Prueba | Resultado |
+|---|---|---|
+| 1 | Formulario válido para titular | Aprobada |
+| 2 | Formulario válido para familiar | Aprobada |
+| 3 | Validación de campos familiares obligatorios | Aprobada |
+| 4 | Rechazo de RUT familiar inválido | Aprobada |
+| 5 | Normalización del RUT familiar | Aprobada |
+| 6 | Creación de solicitud para titular | Aprobada |
+| 7 | Creación de solicitud para familiar | Aprobada |
+| 8 | Reutilización de familiar del mismo titular | Aprobada |
+| 9 | Reutilización del beneficiario titular | Aprobada |
+
+### 9.4. Resultados de las pruebas automatizadas
+
+| Descripción | Resultado |
+|---|---|
+| Pruebas anteriores del módulo | 19 |
+| Nuevas pruebas incorporadas | 9 |
+| Total de pruebas del módulo | 28 |
+| Pruebas aprobadas del módulo | 28 |
+| Pruebas fallidas del módulo | 0 |
+| Porcentaje de aprobación del módulo | 100% |
+| Pruebas generales ejecutadas | 37 |
+| Pruebas generales aprobadas | 36 |
+| Pruebas generales fallidas | 1 |
+| Porcentaje de aprobación general | 97,3% |
+
+### 9.5. Análisis de la prueba general fallida
+
+Se identificó una prueba fallida correspondiente al módulo
+de usuarios.
+
+- Archivo: applications/usuarios/tests.py
+- Línea: 158
+- Prueba: test_link_usuarios_ve_en_base_como_admin
+- Texto esperado: Administración de usuarios y roles.
+- Texto mostrado: Administrar usuarios.
+
+Se verificó que el enlace de usuarios se encuentra presente
+en el HTML generado. La prueba falla debido a una diferencia
+entre el texto esperado y el contenido actual de la interfaz.
+
+Se deja documentado el hallazgo para su revisión con el equipo
+responsable, sin modificar el módulo de usuarios.
+
+### 9.6. Evidencias adicionales
+
+| Evidencia | Descripción |
+|---|---|
+| 28 | Pruebas de formulario para titular y familiar |
+| 29 | Pruebas de creación y reutilización de beneficiarios |
+| 30 | Aprobación de las 28 pruebas de solicitudes |
+| 31 | Identificación del error del módulo de usuarios |
+| 32 | Resultado general de las 37 pruebas |
+
+### 9.7. Pendientes de integración
+
+- Coordinar la resolución del conflicto en views.py con Sofía.
+- Coordinar la migración de unión con las migraciones de Javiera.
+- Verificar los permisos automáticos del coordinador del PR #112.
+- Confirmar los criterios de aceptación de la HU03 con Stefania.
+- Definir la regla de asociación de familiares a distintos titulares.
+- Coordinar la revisión de la prueba fallida del módulo de usuarios.
+- Repetir las pruebas generales después de la integración.
+
+### 9.8. Conclusión
+
+Las 28 pruebas automatizadas del módulo de solicitudes fueron
+aprobadas satisfactoriamente. Se verificó la creación de solicitudes
+para titulares y familiares, la validación del RUT y la reutilización
+de beneficiarios en solicitudes sucesivas del mismo titular.
+
+Se mantienen pendientes las actividades de integración y coordinación
+con el equipo. El Pull Request #121 permanece sujeto a revisión,
+sin realizar una fusión directa con main.
