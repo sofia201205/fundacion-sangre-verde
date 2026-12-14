@@ -908,7 +908,10 @@ def nueva_solicitud(request):
                         archivo=archivo,
                     )
 
-            return redirect("solicitudes:mis_solicitudes")
+            return redirect(
+                "solicitudes:comprobante_solicitud",
+                pk=solicitud.pk,
+            )
     else:
         form = NuevaSolicitudForm()
 
@@ -917,6 +920,29 @@ def nueva_solicitud(request):
         "solicitudes/nueva_solicitud.html",
         {"form": form},
     )
+
+
+@login_required(login_url="/solicitudes/ingresar/")
+def comprobante_solicitud(request, pk):
+    solicitante = get_object_or_404(
+        Usuario,
+        correo=request.user.email,
+        estado_cuenta=True,
+        rol__nombre_rol__iexact="Solicitante",
+    )
+
+    solicitud = get_object_or_404(
+        Solicitud.objects.select_related("area"),
+        pk=pk,
+        solicitante=solicitante,
+    )
+
+    return render(
+        request,
+        "solicitudes/comprobante_solicitud.html",
+        {"solicitud": solicitud},
+    )
+
 
 @login_required(login_url="/solicitudes/ingresar/")
 def acceso_solicitudes(request):

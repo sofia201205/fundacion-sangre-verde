@@ -25,6 +25,7 @@ from .views import (
     historial_atenciones,
     mis_solicitudes,
     nueva_solicitud,
+    comprobante_solicitud,
     acceso_solicitudes,
 )
 
@@ -34,6 +35,11 @@ urlpatterns = [
     path("", acceso_solicitudes, name="acceso_solicitudes"),
     path("mis-solicitudes/", mis_solicitudes, name="mis_solicitudes"),
     path("nueva/", nueva_solicitud, name="nueva_solicitud"),
+    path(
+        "comprobante/<int:pk>/",
+        comprobante_solicitud,
+        name="comprobante_solicitud",
+    ),
     path("coordinador/", SolicitudesCoordinadorView.as_view(), name="coordinador_lista"),
     path("asignadas/", solicitudes_asignadas, name="solicitudes_asignadas"),
     path("asignadas/<int:solicitud_id>/", detalle_solicitud, name="detalle_solicitud"),

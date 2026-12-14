@@ -358,15 +358,47 @@ de ellos realice el registro.
 
 ### 11.5. Consideraciones para la integración
 
-La implementación actual permite reutilizar beneficiarios
-asociados al mismo titular.
+El 14/12/2026, tras la revisión de los requerimientos
+del cliente y la coordinación con la responsable de
+integración del proyecto, se acordó mantener el modelo
+actual de beneficiarios familiares para esta entrega.
 
-Se encuentra pendiente revisar la asociación de un mismo
-beneficiario con distintos titulares, evitando duplicidades
-innecesarias y garantizando el acceso autorizado.
+Se establecieron las siguientes condiciones:
 
-Esta validación será considerada durante la integración
-del Pull Request #121 y las pruebas correspondientes.
+- Mantener la normalización y validación del RUT.
+- Evitar registros duplicados de un mismo beneficiario
+  familiar dentro del mismo titular.
+- Permitir la reutilización de beneficiarios previamente
+  registrados por el mismo titular.
+- Garantizar la privacidad de la información entre titulares.
+- No establecer una restricción global de unicidad del RUT.
+- No incorporar una relación adicional entre beneficiarios
+  y titulares para esta entrega.
+
+### 11.6. Limitación conocida del modelo actual
+
+El modelo actual permite que un beneficiario familiar
+esté registrado de manera independiente por distintos
+titulares.
+
+En consecuencia, si ambos padres registran al mismo hijo,
+pueden generarse dos registros asociados a titulares
+diferentes, aun cuando correspondan al mismo RUT.
+
+Esta limitación fue identificada y aceptada para el
+alcance de la presente entrega, considerando que el
+cliente confirmó que es suficiente que uno de los
+padres realice el registro.
+
+### 11.7. Validaciones pendientes de integración
+
+- Verificar la prevención de registros duplicados dentro
+  del mismo titular.
+- Comprobar la reutilización de beneficiarios existentes.
+- Verificar el aislamiento de la información privada
+  entre distintos titulares.
+- Ejecutar las pruebas generales después de la
+  integración de las migraciones correspondientes.
 
 ## 12. Mejora de usabilidad del formulario - 14/12/2026
 
@@ -400,3 +432,143 @@ visibles cuando no son necesarios.
 La mejora busca disminuir la confusión durante el ingreso de
 solicitudes, especialmente en personas mayores, facilitando una
 interacción más sencilla e intuitiva con la plataforma.
+
+## 13. Implementación y validación del comprobante de solicitud – 14/12/2026
+
+### 13.1. Objetivo
+
+Completar el criterio de aceptación de la HU03 correspondiente
+a la generación de un comprobante después del registro exitoso
+de una solicitud de atención.
+
+### 13.2. Funcionalidades implementadas
+
+- Generación automática del comprobante.
+- Identificador único de la solicitud.
+- Visualización de fecha y hora de registro.
+- Identificación del beneficiario y área de atención.
+- Visualización del estado inicial «Recibida».
+- Consulta posterior desde Mis solicitudes.
+- Impresión y almacenamiento en PDF mediante el navegador.
+- Restricción de acceso según el titular autenticado.
+
+La implementación utiliza los datos existentes del modelo
+Solicitud, sin requerir migraciones adicionales para
+esta funcionalidad.
+
+### 13.3. Pruebas funcionales realizadas
+
+| Prueba | Resultado |
+|---|---|
+| Visualización del listado con comprobantes | Aprobada |
+| Consulta de comprobante existente | Aprobada |
+| Impresión y almacenamiento en PDF | Aprobada |
+| Generación automática al enviar una solicitud | Aprobada |
+| Asociación del comprobante con el titular | Aprobada |
+| Restricción de acceso sin autenticación | Aprobada |
+
+### 13.4. Evidencias
+
+- 39_listado_solicitudes_comprobante.png
+- 40_comprobante_solicitud.png
+- 41_vista_previa_comprobante_pdf.png
+- 42_generacion_automatica_comprobante.png
+- 43_validacion_comprobante_titular.png
+- 44_comprobante_acceso_sin_autenticacion.png
+
+## 14. Validación del registro y habilitación de cuentas – 14/12/2026
+
+### 14.1. Objetivo
+
+Verificar el funcionamiento del registro público de
+solicitantes y el proceso de habilitación administrativa
+correspondiente a la HU01.
+
+### 14.2. Pruebas realizadas
+
+| Prueba | Resultado |
+|---|---|
+| Acceso al formulario de registro público | Aprobada |
+| Registro de una nueva cuenta | Aprobada |
+| Registro inicial con cuenta deshabilitada | Aprobada |
+| Bloqueo de inicio de sesión antes de aprobación | Aprobada |
+| Deshabilitación desde el panel de la Fundación | Aprobada |
+| Habilitación desde el panel de la Fundación | Aprobada |
+| Sincronización de los estados de ambas cuentas | Aprobada |
+| Inicio de sesión posterior a la habilitación | Aprobada |
+
+### 14.3. Observación técnica
+
+Durante las pruebas se identificó que la modificación
+manual del estado de cuenta desde el administrador de
+Django no sincronizó automáticamente el estado de
+autenticación del usuario.
+
+Posteriormente, se realizó el procedimiento de
+deshabilitación y habilitación desde el módulo
+Usuarios y roles de la plataforma de la Fundación.
+
+Se comprobó que este procedimiento sincroniza los campos
+estado_cuenta e is_active, permitiendo posteriormente
+el inicio de sesión.
+
+Se recomienda utilizar el módulo Usuarios y roles para
+la habilitación de cuentas y revisar la posibilidad de
+evitar inconsistencias desde el administrador de Django.
+
+### 14.4. Evidencias
+
+- 45_formulario_registro_publico.png
+- 46_registro_publico_exitoso.png
+- 47_bloqueo_cuenta_pendiente.png
+- 48_validacion_cuenta_deshabilitada.png
+- 49_inconsistencia_habilitacion_cuenta.png
+- 50_cuenta_deshabilitada_panel_fundacion.png
+- 51_cuenta_habilitada_panel_fundacion.png
+- 52_sincronizacion_cuenta_habilitada.png
+- 53_inicio_sesion_cuenta_habilitada.png
+
+## 15. Validación de privacidad entre titulares – 14/12/2026
+
+### 15.1. Objetivo
+
+Comprobar que los solicitantes solamente puedan consultar
+las solicitudes y comprobantes asociados a su propia cuenta.
+
+### 15.2. Procedimiento
+
+Se utilizaron dos cuentas independientes con rol Solicitante
+en el entorno local de pruebas.
+
+La primera cuenta disponía de solicitudes registradas.
+La segunda cuenta fue creada mediante el registro público
+y habilitada desde el panel administrativo de la Fundación.
+
+Se verificó que la segunda cuenta no visualizara las
+solicitudes de la primera y se comprobó la restricción
+de acceso directo al comprobante de la solicitud N.º 7.
+
+### 15.3. Resultados
+
+| Prueba | Resultado |
+|---|---|
+| Aislamiento del listado de solicitudes | Aprobada |
+| Restricción de acceso directo a comprobante ajeno | Aprobada |
+| Protección de datos del beneficiario en el comprobante | Aprobada |
+
+El sistema impidió la visualización del comprobante ajeno
+mediante una respuesta de recurso no encontrado, sin
+exponer los datos personales de la solicitud.
+
+### 15.4. Evidencias
+
+- 54_privacidad_listado_solicitudes.png
+- 55_bloqueo_comprobante_otro_titular.png
+
+### 15.5. Validaciones pendientes
+
+- Incorporar pruebas automatizadas del comprobante.
+- Completar la validación de duplicados por titular.
+- Verificar la disponibilidad de las cuatro áreas oficiales.
+- Coordinar la migración de unión posterior al PR #120.
+- Ejecutar las pruebas generales de integración.
