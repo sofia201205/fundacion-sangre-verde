@@ -750,3 +750,61 @@ Se mantienen como aspectos pendientes:
   disponibilidad horaria.
 - Actualizar el Pull Request #121 para su revisión
   por la responsable de integración.
+
+  ## 20. Validación de permisos automáticos del coordinador - 14/12/2026
+
+### 20.1. Objetivo
+
+Verificar la asignación automática de permisos del coordinador,
+la vinculación con su área de atención y las restricciones
+de acceso entre áreas, conforme a las observaciones del PR #121
+y los cambios incorporados mediante el PR #112.
+
+### 20.2. Validaciones realizadas
+
+| Validación | Resultado |
+|---|---|
+| Asignación automática de permisos al coordinador | Aprobada |
+| Vinculación con el área correspondiente | Aprobada |
+| Permiso de visualización de solicitudes | Aprobada |
+| Permiso de modificación de solicitudes | Aprobada |
+| Ausencia de privilegios de superusuario y staff | Aprobada |
+| Visualización de citas de su propia área | Aprobada |
+| Restricción de acceso a solicitudes de otras áreas | Aprobada |
+| Bloqueo de acceso directo a detalles de otra área (404) | Aprobada |
+| Restricción de acceso del profesional al panel del coordinador (403) | Aprobada |
+| Retiro de permisos al cambiar de rol | Aprobada |
+| Rechazo de roles que requieren área sin área asignada | Aprobada |
+
+### 20.3. Resultados de las pruebas automatizadas
+
+Se ejecutaron conjuntamente las pruebas de gestión de usuarios
+y de visualización de citas por parte del coordinador en el
+entorno local de integración mediante Docker.
+
+| Resultado | Cantidad |
+|---|---|
+| Pruebas ejecutadas | 21 |
+| Pruebas aprobadas | 21 |
+| Pruebas fallidas | 0 |
+| Errores | 0 |
+| Porcentaje de aprobación | 100 % |
+| Tiempo de ejecución | 21,692 segundos |
+
+Estas pruebas forman parte de las 180 pruebas generales
+ejecutadas anteriormente y fueron repetidas de manera
+específica para verificar las observaciones de revisión.
+
+### 20.4. Evidencia
+
+- [65. Validación de permisos automáticos del coordinador](65_validacion_permisos_automaticos_coordinador.png)
+
+### 20.5. Conclusión
+
+Se comprobó mediante pruebas automatizadas que el sistema
+asigna los permisos correspondientes al rol de coordinador
+sin requerir su asignación manual.
+
+Asimismo, se verificaron las restricciones de acceso entre
+áreas y la separación de privilegios entre coordinadores
+y profesionales.
