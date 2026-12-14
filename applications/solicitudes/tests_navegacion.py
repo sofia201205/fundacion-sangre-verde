@@ -417,6 +417,15 @@ class ConfirmarAtencionTests(BaseNavegacion):
         atencion = self._crear_atencion(dias=-1, realizada=False)
         self.assertEqual(self.client.get(self._url(atencion)).status_code, 403)
 
+    def test_otro_profesional_no_puede_confirmar(self):
+        atencion = self._crear_atencion(dias=-1, realizada=False)
+        crear_profesional(self.profesional.rol, 2)
+        self.client.logout()
+        self.client.login(username="nav2", password="pass12345")
+        self.assertEqual(self.client.post(self._url(atencion)).status_code, 404)
+        atencion.refresh_from_db()
+        self.assertFalse(atencion.realizada)
+
 
 
 class CambiarAtencionTests(BaseNavegacion):
@@ -540,6 +549,16 @@ class NoRealizadaTests(BaseNavegacion):
     def test_solo_por_post(self):
         atencion = self._crear_atencion(dias=-1, realizada=False)
         self.assertEqual(self.client.get(self._url(atencion)).status_code, 403)
+
+    def test_otro_profesional_no_puede_marcarla_como_no_realizada(self):
+        atencion = self._crear_atencion(dias=-1, realizada=False)
+        crear_profesional(self.profesional.rol, 2)
+        self.client.logout()
+        self.client.login(username="nav2", password="pass12345")
+        self.assertEqual(self.client.post(self._url(atencion)).status_code, 404)
+        atencion.refresh_from_db()
+        self.assertTrue(atencion.activa)
+        self.assertFalse(atencion.no_realizada)
 
     def test_historial_distingue_no_realizada_de_anulada(self):
         no_vino = self._crear_atencion(dias=-1, realizada=False)

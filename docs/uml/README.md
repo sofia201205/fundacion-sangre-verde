@@ -2,7 +2,7 @@
 
 **Responsable:** Javiera
 **Rama:** `fix/calendario-atenciones-final`
-**Fecha:** 12/12/2026
+**Fecha:** 13/12/2026
 
 En esta entrega se completó el flujo de atención entre el solicitante y el profesional:
 
@@ -23,8 +23,10 @@ La numeración continúa la del informe.
 | Profesional | **CU56** Registrar atención no realizada | «extend» de CU18 | Nuevo |
 | Solicitante registrado | **CU54** Reservar hora de atención | Asociado al actor | Modificado: antes era «include» de CU12; ahora ocurre después de la asignación del profesional |
 | Solicitante registrado | **CU57** Cambiar hora reservada | «extend» de CU54 | Nuevo |
+| Profesional | **CU48** Modificar atención registrada | «extend» de CU18 y de CU21 | Modificado: antes solo extendía CU21; ahora también se usa desde el detalle de la solicitud |
+| Profesional | **CU49** Anular atención registrada | «extend» de CU48 | Modificado: antes extendía CU21; la anulación se hace desde la página de modificación |
 
-Sin cambios: CU18, CU19, CU48, CU49, CU51, CU52 y CU53 (solo se actualizaron sus descripciones).
+Sin cambios: CU18, CU19, CU51, CU52 y CU53 (solo se actualizaron sus descripciones).
 
 ## Diagrama del Profesional
 
@@ -48,6 +50,10 @@ Todas las páginas del profesional usan los mismos nombres:
 | Agendada | Tiene hora y la fecha todavía no llega |
 | Por confirmar | La fecha ya pasó y el profesional no ha indicado si se realizó |
 | Realizada | El profesional confirmó la atención; aparece en el historial |
+| No realizada | La fecha pasó y el profesional registró que no se realizó (CU56); la solicitud vuelve a *Esperando reserva* |
+| Anulada | El profesional la anuló (CU49); la solicitud vuelve a *Esperando reserva* |
+
+Las atenciones *No realizada* y *Anulada* aparecen aparte en el historial, cada una con su estado.
 
 ## Reglas que aplican a todos los casos
 
@@ -80,13 +86,15 @@ Todas las páginas del profesional usan los mismos nombres:
 
 ### CU48 – Modificar atención registrada
 - **Actor:** Profesional.
+- **Relación:** extiende CU18 y CU21.
 - **Flujo principal:**
-  - En una atención **agendada o por confirmar**, "Cambiar fecha u hora" permite elegir otra hora libre.
-  - En una atención **realizada**, "Editar" permite corregir la fecha, la hora o el tipo; la fecha debe ser pasada.
+  - Desde el **detalle de la solicitud** (CU18), en una atención **agendada o por confirmar**, "Cambiar fecha u hora" permite elegir otra hora libre.
+  - Desde el **historial** (CU21), en una atención **realizada**, "Editar" permite corregir la fecha, la hora o el tipo; la fecha debe ser pasada.
 
 ### CU49 – Anular atención registrada
 - **Actor:** Profesional.
-- **Flujo principal:** desde la edición de la atención, el profesional la anula. Queda en el historial como anulada y la solicitud vuelve a *Esperando reserva*.
+- **Relación:** extiende CU48.
+- **Flujo principal:** en la página de modificación de la atención (CU48), el profesional presiona "Anular atención" y confirma. Queda en el historial como *Anulada* y la solicitud vuelve a *Esperando reserva*.
 
 ### CU51 – Configurar disponibilidad
 - **Actor:** Profesional.
@@ -137,4 +145,4 @@ Todas las páginas del profesional usan los mismos nombres:
 - **Relación:** extiende CU54.
 - **Precondición:** la atención está agendada y su fecha todavía no llega.
 - **Flujo principal:** el solicitante presiona "Cambiar hora", elige otra hora libre y confirma. La misma atención se actualiza con la nueva fecha.
-- **Restricción:** una atención ya realizada no se puede cambiar.
+- **Restricción:** el solicitante no puede cambiar una atención cuya fecha ya pasó, ya sea que esté *Por confirmar* (el profesional todavía no indica si se realizó) o *Realizada*. En ese caso el sistema le muestra que el profesional está confirmando la atención.
