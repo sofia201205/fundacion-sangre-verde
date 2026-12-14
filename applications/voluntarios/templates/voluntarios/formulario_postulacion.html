@@ -1,3 +1,4 @@
+
 {% extends "base_sangre_verde.html" %}
 
 {% block title %}Postulación de Voluntariado | Fundación Sangre Verde{% endblock %}
@@ -42,26 +43,67 @@
         margin-top: 0;
     }
 
-    .formulario-voluntariado p {
+    .campo-formulario {
         margin-bottom: 18px;
     }
 
-    .formulario-voluntariado label {
+    .campo-formulario label {
         display: block;
         margin-bottom: 6px;
         font-weight: 700;
         color: var(--verde-oscuro);
     }
 
-    .formulario-voluntariado input,
-    .formulario-voluntariado select,
-    .formulario-voluntariado textarea {
+    .campo-formulario input,
+    .campo-formulario select,
+    .campo-formulario textarea {
         width: 100%;
+        padding: 11px 12px;
+        border: 1px solid var(--borde);
+        border-radius: 8px;
+        box-sizing: border-box;
     }
 
-    .formulario-voluntariado input[type="file"] {
+    .campo-formulario input:focus,
+    .campo-formulario select:focus,
+    .campo-formulario textarea:focus {
+        outline: none;
+        border-color: var(--verde-principal);
+        box-shadow: 0 0 0 2px rgba(11, 90, 11, 0.12);
+    }
+
+    .telefono-contenedor {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+    }
+
+    .telefono-prefijo {
+        min-width: 75px;
+        padding: 11px 12px;
+        background: #F4F7F0;
+        border: 1px solid var(--borde);
+        border-radius: 8px;
+        color: var(--verde-oscuro);
+        font-weight: 700;
+        text-align: center;
+    }
+
+    .telefono-contenedor .campo-prefijo {
+        width: 65px;
+        text-align: center;
+    }
+
+    .telefono-contenedor .campo-numero {
+        flex: 1;
+        min-width: 0;
+        text-align: center;
+        letter-spacing: 2px;
+    }
+
+    .campo-archivo {
         padding: 12px;
-        border: 1px dashed var(--verde-oliva);
+        border: 1px dashed var(--verde-oliva) !important;
         background: #F7F9F5;
         border-radius: 8px;
     }
@@ -89,6 +131,12 @@
         margin: 6px 0 10px 20px;
     }
 
+    .texto-ayuda {
+        color: var(--texto-suave);
+        font-size: 0.88rem;
+        margin-top: 5px;
+    }
+
     .boton-enviar {
         width: 100%;
         margin-top: 20px;
@@ -110,6 +158,10 @@
         .formulario-voluntariado {
             padding: 22px 18px;
         }
+
+        .telefono-contenedor {
+            gap: 6px;
+        }
     }
 </style>
 {% endblock %}
@@ -130,7 +182,67 @@
 
             <h2>Datos personales</h2>
 
-            {{ form.as_p }}
+            <div class="campo-formulario">
+                {{ form.nombres.label_tag }}
+                {{ form.nombres }}
+                {{ form.nombres.errors }}
+            </div>
+
+            <div class="campo-formulario">
+                {{ form.apellidos.label_tag }}
+                {{ form.apellidos }}
+                {{ form.apellidos.errors }}
+            </div>
+
+            <div class="campo-formulario">
+                {{ form.rut.label_tag }}
+                {{ form.rut }}
+                {{ form.rut.errors }}
+            </div>
+
+            <div class="campo-formulario">
+                {{ form.correo.label_tag }}
+                {{ form.correo }}
+                {{ form.correo.errors }}
+            </div>
+
+            <div class="campo-formulario">
+                <label for="{{ form.prefijo_telefono.id_for_label }}">
+                    Teléfono
+                </label>
+
+                <div class="telefono-contenedor">
+                    <span class="telefono-prefijo">+56</span>
+                    {{ form.prefijo_telefono }}
+                    {{ form.numero_telefono }}
+                </div>
+
+                {{ form.prefijo_telefono.errors }}
+                {{ form.numero_telefono.errors }}
+
+                <p class="texto-ayuda">
+                    Ingresa un dígito después de +56 y luego los ocho dígitos
+                    de tu número telefónico.
+                </p>
+            </div>
+
+            <div class="campo-formulario">
+                {{ form.area_interes.label_tag }}
+                {{ form.area_interes }}
+                {{ form.area_interes.errors }}
+            </div>
+
+            <div class="campo-formulario">
+                {{ form.antecedentes_generales.label_tag }}
+                {{ form.antecedentes_generales }}
+                {{ form.antecedentes_generales.errors }}
+            </div>
+
+            <div class="campo-formulario">
+                {{ form.motivacion.label_tag }}
+                {{ form.motivacion }}
+                {{ form.motivacion.errors }}
+            </div>
 
             <h2>Documentos obligatorios</h2>
 
@@ -143,8 +255,26 @@
                     <li>Currículum vitae.</li>
                 </ul>
 
-                Formatos permitidos: PDF, JPG, PNG, DOC y DOCX.<br>
+                Formatos permitidos: PDF, JPG, JPEG, PNG, DOC y DOCX.<br>
                 Tamaño máximo: 10 MB por archivo.
+            </div>
+
+            <div class="campo-formulario">
+                {{ form.certificado_antecedentes.label_tag }}
+                {{ form.certificado_antecedentes }}
+                {{ form.certificado_antecedentes.errors }}
+            </div>
+
+            <div class="campo-formulario">
+                {{ form.certificado_titulo.label_tag }}
+                {{ form.certificado_titulo }}
+                {{ form.certificado_titulo.errors }}
+            </div>
+
+            <div class="campo-formulario">
+                {{ form.curriculum_vitae.label_tag }}
+                {{ form.curriculum_vitae }}
+                {{ form.curriculum_vitae.errors }}
             </div>
 
             <button type="submit" class="boton-enviar">

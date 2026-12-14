@@ -70,9 +70,8 @@
 
         <h1>Fundación Sangre Verde</h1>
         <p>
-            Estamos aquí para apoyar a Carabineros
-            y sus familias. Encuentra la ayuda que
-            necesitas o conoce cómo colaborar.
+             Apoyamos a Carabineros y sus familias. Conoce los servicios disponibles,
+             encuentra orientación y descubre cómo colaborar con nuestra Fundación.
         </p>
 
     {% else %}
@@ -92,17 +91,17 @@
 
         <a href="{% url 'usuarios:registrar_cuenta' %}" class="modulo">
             <h3>📋 Solicitar atención</h3>
-            <p>Crea una cuenta para solicitar apoyo para ti o tu familia.</p>
+            <p>Regístrate para solicitar apoyo para ti o tu familia.</p>
         </a>
 
         <a href="{% url 'solicitudes:ingresar' %}" class="modulo">
             <h3>🔑 Ya tengo una cuenta</h3>
-            <p>Inicia sesión para acceder a tus servicios.</p>
+            <p>Ingresa a tu cuenta para acceder a los servicios disponibles.</p>
         </a>
 
         <a href="{% url 'presentar_postulacion' %}" class="modulo">
             <h3>🤝 Quiero ser voluntario</h3>
-            <p>Postula para colaborar con nuestra Fundación.</p>
+            <p>Conoce cómo puedes postular para colaborar con nuestra Fundación.</p>
         </a>
 
         <a href="{% url 'core:haz_tu_aporte' %}" class="modulo">
@@ -129,92 +128,92 @@
 
         <a href="{% url 'solicitudes:nueva_solicitud' %}" class="modulo">
             <h3>📋 Solicitar atención</h3>
-            <p>Pide apoyo para ti o tu familia.</p>
+            <p>Solicita apoyo para ti o un familiar a través de la Fundación.</p>
         </a>
 
         <a href="{% url 'solicitudes:mis_solicitudes' %}" class="modulo">
             <h3>📂 Mis solicitudes</h3>
-            <p>Consulta el estado de las solicitudes que has enviado.</p>
+            <p>Revisa el estado y avance de tus solicitudes de atención.</p>
         </a>
 
         <a href="{% url 'solicitudes:mis_notificaciones' %}" class="modulo">
             <h3>🔔 Mis notificaciones</h3>
-            <p>Revisa las novedades relacionadas con tus solicitudes.</p>
+            <p>Consulta avisos y actualizaciones sobre tus solicitudes.</p>
         </a>
 
         <a href="{% url 'lista_permutas' %}" class="modulo">
             <h3>🔄 Permutas</h3>
-            <p>Consulta las opciones de traslado institucional.</p>
+            <p>Revisa las opciones de permuta y traslado disponibles.</p>
         </a>
 
     {% elif rol_navegacion == "coordinador" %}
 
         <a href="{% url 'solicitudes:coordinador_lista' %}" class="modulo">
             <h3>📋 Solicitudes de mi área</h3>
-            <p>Revisa y gestiona las solicitudes de atención de tu área.</p>
+            <p>Revisa las solicitudes recibidas y gestiona su atención dentro de tu área.</p>
         </a>
 
         <a href="{% url 'solicitudes:para_asignar' %}" class="modulo">
             <h3>👥 Solicitudes para asignar</h3>
-            <p>Asigna profesionales a las solicitudes correspondientes.</p>
+            <p>Asigna cada solicitud al profesional correspondiente para su atención.</p>
         </a>
 
     {% elif rol_navegacion == "profesional" %}
 
         <a href="{% url 'solicitudes:solicitudes_asignadas' %}" class="modulo">
             <h3>📋 Mis solicitudes asignadas</h3>
-            <p>Consulta las solicitudes de atención que tienes a cargo.</p>
+            <p>Consulta las solicitudes de atención que te han sido asignadas.</p>
         </a>
 
         <a href="{% url 'solicitudes:historial_atenciones' %}" class="modulo">
             <h3>📂 Historial de atenciones</h3>
-            <p>Consulta y gestiona tus registros de atención.</p>
+            <p>Revisa el historial y los registros de las atenciones realizadas.</p>
         </a>
 
     {% elif rol_navegacion == "administrador" %}
 
         <a href="{% url 'usuarios:lista_usuarios' %}" class="modulo">
             <h3>👥 Administrar usuarios</h3>
-            <p>Gestiona cuentas, roles y habilitaciones.</p>
+            <p>Administra las cuentas de usuario, sus roles y permisos de acceso.</p>
         </a>
 
         <a href="{% url 'solicitudes:coordinador_lista' %}" class="modulo">
             <h3>📋 Solicitudes de atención</h3>
-            <p>Consulta y supervisa las solicitudes de atención.</p>
+            <p>Consulta y supervisa las solicitudes de atención de la Fundación.</p>
         </a>
 
-        <a href="{% url 'presentar_postulacion' %}" class="modulo">
+        <a href="{% url 'consultar_postulaciones' %}" class="modulo">
             <h3>🤝 Voluntariado</h3>
-            <p>Accede al módulo de voluntariado.</p>
+            <p>Revisa las postulaciones y gestiona las actividades de voluntariado.</p>
         </a>
 
         <a href="{% url 'registrar_aportante_mensual' %}" class="modulo">
             <h3>💛 Donaciones</h3>
-            <p>Accede al registro de aportantes mensuales.</p>
+            <p>Administra el registro de aportantes y sus donaciones mensuales.</p>
         </a>
 
         <a href="{% url 'lista_permutas' %}" class="modulo">
             <h3>🔄 Banco de permutas</h3>
-            <p>Consulta las permutas publicadas.</p>
+            <p>Consulta y gestiona las permutas institucionales publicadas.</p>
         </a>
 
         {% if user.is_staff %}
         <a href="{% url 'revisar_permutas_admin' %}" class="modulo">
             <h3>✅ Revisar permutas</h3>
-            <p>Revisa las solicitudes pendientes de aprobación.</p>
+            <p>Revisa y aprueba las solicitudes de permuta pendientes.</p>
         </a>
         {% endif %}
 
         <a href="{% url 'core:contenidos_publicos' %}" class="modulo">
             <h3>📢 Contenidos</h3>
-            <p>Consulta las publicaciones institucionales.</p>
+            <p>Gestiona las publicaciones y novedades institucionales.</p>
         </a>
 
     {% elif rol_navegacion == "voluntario" %}
 
         <article class="modulo">
             <h3>🤝 Bienvenido al voluntariado</h3>
-            <p>El acceso a las funciones de voluntariado está en preparación.</p>
+            <p>Estamos trabajando para habilitar próximamente las funciones del módulo de voluntariado.</p>
         </article>
 
     {% else %}
@@ -222,8 +221,7 @@
         <article class="modulo">
             <h3>Necesitas ayuda con tu cuenta</h3>
             <p>
-                Comunícate con Fundación Sangre Verde
-                para revisar los accesos de tu cuenta.
+                Si tienes problemas para acceder a tu cuenta, comunícate con la Fundación Sangre Verde para recibir asistencia.
             </p>
         </article>
 

@@ -367,3 +367,36 @@ innecesarias y garantizando el acceso autorizado.
 
 Esta validación será considerada durante la integración
 del Pull Request #121 y las pruebas correspondientes.
+
+## 12. Mejora de usabilidad del formulario - 14/12/2026
+
+Se incorporó una mejora dinámica en el formulario de solicitudes
+para facilitar su utilización y reducir la cantidad de campos
+visibles cuando no son necesarios.
+
+### 12.1. Funcionalidades incorporadas
+
+- Visualización condicional de los datos familiares.
+- Ocultamiento de campos familiares al seleccionar «Para mí».
+- Activación de campos obligatorios al seleccionar «Para un familiar».
+- Conservación de los datos al cambiar de opción sin recargar la página.
+
+### 12.2. Pruebas funcionales realizadas
+
+| Prueba | Resultado |
+|---|---|
+| Ocultamiento de campos familiares | Aprobada |
+| Visualización de los cuatro campos familiares | Aprobada |
+| Conservación de datos al cambiar de opción | Aprobada |
+
+### 12.3. Evidencias
+
+- 34_formulario_dinamico_titular.png
+- 35_formulario_dinamico_familiar.png
+- 36_conservacion_datos_familiar.png
+
+### 12.4. Justificación
+
+La mejora busca disminuir la confusión durante el ingreso de
+solicitudes, especialmente en personas mayores, facilitando una
+interacción más sencilla e intuitiva con la plataforma.

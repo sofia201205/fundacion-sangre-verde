@@ -230,7 +230,7 @@ class NuevaSolicitudForm(forms.ModelForm):
         widget=ArchivosSolicitudInput(
             attrs={"accept": ".jpg,.jpeg,.png,.pdf", "multiple": True}
         ),
-        help_text="Máximo 5 archivos de 5 MB cada uno.",
+        help_text="Puedes adjuntar hasta 5 archivos en formato JPG, JPEG, PNG o PDF. Cada archivo debe pesar como máximo 5 MB.",
     )
 
 

@@ -301,3 +301,65 @@ class AccesoSolicitudes(models.Model):
     class Meta:
         verbose_name = "Acceso a solicitudes"
         verbose_name_plural = "Accesos a solicitudes"
+
+
+class DisponibilidadProfesional(models.Model):
+    """Bloque semanal en que un profesional puede atender (ej.: lunes de 09:00 a 13:00)."""
+
+    class DiaSemana(models.IntegerChoices):
+        LUNES = 0, "Lunes"
+        MARTES = 1, "Martes"
+        MIERCOLES = 2, "Miércoles"
+        JUEVES = 3, "Jueves"
+        VIERNES = 4, "Viernes"
+        SABADO = 5, "Sábado"
+        DOMINGO = 6, "Domingo"
+
+    class DuracionAtencion(models.IntegerChoices):
+        TREINTA = 30, "30 minutos"
+        CUARENTA_Y_CINCO = 45, "45 minutos"
+        SESENTA = 60, "1 hora"
+
+    id_disponibilidad = models.AutoField(primary_key=True)
+    profesional = models.ForeignKey(
+        "usuarios.Usuario",
+        on_delete=models.CASCADE,
+        related_name="disponibilidades",
+    )
+    dia_semana = models.PositiveSmallIntegerField(choices=DiaSemana.choices)
+    hora_inicio = models.TimeField()
+    hora_fin = models.TimeField()
+    duracion_minutos = models.PositiveSmallIntegerField(
+        choices=DuracionAtencion.choices,
+        default=DuracionAtencion.SESENTA,
+    )
+    activa = models.BooleanField(default=True)
+
+    class Meta:
+        ordering = ["dia_semana", "hora_inicio"]
+        constraints = [
+            models.CheckConstraint(
+                condition=Q(hora_fin__gt=models.F("hora_inicio")),
+                name="disponibilidad_fin_mayor_inicio",
+            )
+        ]
+
+    def __str__(self):
+        return (
+            f"{self.profesional} - {self.get_dia_semana_display()} "
+            f"{self.hora_inicio:%H:%M}-{self.hora_fin:%H:%M}"
+        )
+
+    def bloques(self):
+        """Devuelve la lista de horas de inicio de cada atención dentro del bloque."""
+        from datetime import datetime, timedelta
+
+        base = datetime(2000, 1, 1)
+        actual = datetime.combine(base, self.hora_inicio)
+        fin = datetime.combine(base, self.hora_fin)
+        paso = timedelta(minutes=self.duracion_minutos)
+        horas = []
+        while actual + paso <= fin:
+            horas.append(actual.time())
+            actual += paso
+        return horas
