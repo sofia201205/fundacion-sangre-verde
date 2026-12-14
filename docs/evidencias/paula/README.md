@@ -321,3 +321,49 @@ manteniendo el formato y la cantidad de evidencias anteriores.
 Esta actualización corresponde exclusivamente a documentación
 y evidencias funcionales, sin modificaciones al código fuente,
 migraciones ni lógica del sistema.
+
+## 11. Validación del requerimiento de beneficiarios familiares - 14/12/2026
+
+### 11.1. Objetivo
+
+Confirmar con el cliente la regla de negocio relacionada con
+el registro de beneficiarios familiares asociados a distintos
+titulares.
+
+### 11.2. Respuesta del cliente
+
+Mediante una comunicación de audio recibida el 14/12/2026,
+el cliente confirmó que un hijo puede estar asociado tanto
+al padre como a la madre. Sin embargo, es suficiente que uno
+de ellos realice el registro.
+
+### 11.3. Reglas de negocio validadas
+
+- Permitir la asociación de un familiar con distintos titulares.
+- Evitar registros duplicados innecesarios.
+- No exigir que ambos padres registren al mismo hijo.
+- Permitir la reutilización de beneficiarios existentes.
+- No impedir automáticamente la asociación con otro titular
+  por la existencia previa del mismo RUT.
+
+### 11.4. Evidencia de validación
+
+- Evidencia N.º 33.
+- Archivo: 33_validacion_cliente_beneficiarios.m4a
+- Fecha de recepción: 14/12/2026.
+- Medio: WhatsApp.
+- Fuente: Cliente de Fundación Sangre Verde.
+- Resguardo: Archivo almacenado fuera del repositorio
+  para preservar la privacidad de la comunicación.
+
+### 11.5. Consideraciones para la integración
+
+La implementación actual permite reutilizar beneficiarios
+asociados al mismo titular.
+
+Se encuentra pendiente revisar la asociación de un mismo
+beneficiario con distintos titulares, evitando duplicidades
+innecesarias y garantizando el acceso autorizado.
+
+Esta validación será considerada durante la integración
+del Pull Request #121 y las pruebas correspondientes.
