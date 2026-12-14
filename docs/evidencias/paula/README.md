@@ -289,8 +289,35 @@ responsable, sin modificar el módulo de usuarios.
 Las 28 pruebas automatizadas del módulo de solicitudes fueron
 aprobadas satisfactoriamente. Se verificó la creación de solicitudes
 para titulares y familiares, la validación del RUT y la reutilización
-de beneficiarios en solicitudes sucesivas del mismo titular.
+de beneficiarios en solicitudes sucesivas del mismo titular
 
 Se mantienen pendientes las actividades de integración y coordinación
 con el equipo. El Pull Request #121 permanece sujeto a revisión,
 sin realizar una fusión directa con main.
+
+## 10. Actualización de evidencias HU07 y HU08 - 13/12/2026
+
+Se incorporaron las evidencias actualizadas proporcionadas por
+Javiera, correspondientes a las pruebas realizadas el 13/12/2026,
+con las pantallas de la versión de entrega final.
+
+### 10.1. Historias de usuario actualizadas
+
+| Historia | Descripción | Evidencias |
+|---|---|---|
+| HU07 | Consultar solicitudes asignadas y contactar al solicitante | 3 capturas |
+| HU08 | Registrar y consultar atenciones realizadas | 5 capturas |
+
+### 10.2. Ubicación de las evidencias
+
+- [HU07](historias_usuario/HU07/README.md)
+- [HU08](historias_usuario/HU08/README.md)
+
+### 10.3. Observaciones
+
+Se incorporaron ocho capturas actualizadas y dos archivos README,
+manteniendo el formato y la cantidad de evidencias anteriores.
+
+Esta actualización corresponde exclusivamente a documentación
+y evidencias funcionales, sin modificaciones al código fuente,
+migraciones ni lógica del sistema.
