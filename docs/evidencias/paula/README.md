@@ -808,3 +808,121 @@ sin requerir su asignación manual.
 Asimismo, se verificaron las restricciones de acceso entre
 áreas y la separación de privilegios entre coordinadores
 y profesionales.
+
+## 21. Validación integral del flujo de reserva de horas – 14/12/2026
+
+### 21.1. Objetivo
+
+Comprobar la integración entre el módulo de solicitudes de
+atención y el módulo profesional de disponibilidad y reserva
+de horas, verificando el funcionamiento desde los perfiles
+de solicitante, profesional y administrador general.
+
+### 21.2. Configuración de disponibilidad profesional
+
+Se inició sesión con la cuenta del profesional de prueba
+y se configuraron los siguientes horarios de atención.
+
+| Parámetro | Configuración |
+|---|---|
+| Días de atención | Martes y miércoles |
+| Hora de inicio | 09:00 |
+| Hora de término | 13:00 |
+| Duración de cada cita | 1 hora |
+| Espacios disponibles por día | 4 |
+
+Resultado: Aprobado.
+
+![Disponibilidad profesional](74_configuracion_disponibilidad_profesional.png)
+
+### 21.3. Visualización de horarios disponibles
+
+Se ingresó con la cuenta del solicitante y se seleccionó
+la opción Reservar hora de la solicitud N.º 4, correspondiente
+al área de Psicología.
+
+El sistema presentó los días y horarios disponibles del
+profesional asignado para las próximas dos semanas.
+
+Resultado: Aprobado.
+
+![Horarios disponibles](75_solicitante_visualiza_horarios_disponibles.png)
+
+### 21.4. Confirmación de reserva
+
+Se seleccionó una hora disponible y se confirmó la reserva
+desde el perfil del solicitante.
+
+| Campo | Resultado |
+|---|---|
+| Solicitud | N.º 4 |
+| Beneficiaria | Camila Prueba Familiar |
+| Área | Psicología |
+| Profesional | Profesional Prueba |
+| Fecha de atención | 15/12/2026 |
+| Hora de atención | 10:00 |
+
+El sistema mostró el mensaje «Tu hora quedó reservada»
+y presentó la opción de cambiar la hora.
+
+Resultado: Aprobado.
+
+![Confirmación de reserva](76_confirmacion_reserva_hora_exitosa.png)
+
+### 21.5. Verificación desde el perfil del solicitante
+
+Se regresó al módulo Mis solicitudes y se comprobó que
+la fecha y hora reservadas quedaron asociadas a la
+solicitud correspondiente.
+
+Resultado: Aprobado.
+
+![Reserva en Mis solicitudes](77_mis_solicitudes_hora_reservada.png)
+
+### 21.6. Verificación desde el perfil profesional
+
+Se inició sesión con la cuenta del profesional asignado
+y se consultó la agenda del martes 15 de diciembre.
+
+Se comprobó que la cita de la beneficiaria aparecía
+registrada a las 10:00 horas.
+
+Resultado: Aprobado.
+
+![Agenda profesional](78_agenda_profesional_reserva_confirmada.png)
+
+### 21.7. Verificación desde el administrador general
+
+Se ingresó al listado de solicitudes de atención mediante
+la cuenta del administrador general.
+
+Se comprobó que la solicitud N.º 4 presentaba la fecha
+y hora de atención correspondientes a la reserva realizada.
+
+Resultado: Aprobado.
+
+![Reserva desde administrador](79_administrador_visualiza_reserva_confirmada.png)
+
+### 21.8. Resultados finales
+
+| Validación | Resultado |
+|---|---|
+| Configuración de disponibilidad profesional | Aprobada |
+| Visualización de horarios disponibles | Aprobada |
+| Confirmación de reserva | Aprobada |
+| Visualización desde el solicitante | Aprobada |
+| Visualización desde el profesional | Aprobada |
+| Visualización desde el administrador | Aprobada |
+
+Total: 6 de 6 validaciones aprobadas.
+
+### 21.9. Conclusión
+
+Se completó satisfactoriamente la validación manual de
+reserva de horas que había quedado pendiente por falta
+de disponibilidad profesional.
+
+Se comprobó la integración del módulo de solicitudes
+con las funcionalidades incorporadas mediante el PR #120,
+verificando la correspondencia de la información entre
+los tres perfiles evaluados en el entorno local.
