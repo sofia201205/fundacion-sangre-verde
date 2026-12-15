@@ -1,61 +1,130 @@
-#!/bin/bash
-set -e
+#!/usr/bin/env bash
+set -euo pipefail
 
-if [ -z "$1" ]; then
-  echo "Uso: ./scripts/restore_db.sh ./backups/<carpeta_respaldo> [bd_destino_opcional]"
+CARPETA_RESPALDO="${1:?Uso: $0 <carpeta_respaldo> [bd_alternativa]}"
+BD_ALTERNATIVA="${2:-}"
+
+if [ ! -d "${CARPETA_RESPALDO}" ]; then
+  echo "Error: No existe la carpeta de respaldo ${CARPETA_RESPALDO}" >&2
   exit 1
 fi
 
-CARPETA_RESPALDO="$1"
-BD_DESTINO="$2"
 DUMP_FILE=$(find "${CARPETA_RESPALDO}" -maxdepth 1 -name "*.dump" | head -n 1)
-TAR_FILE=$(find "${CARPETA_RESPALDO}" -maxdepth 1 -name "*.tar.gz" | head -n 1)
+MEDIA_FILE=$(find "${CARPETA_RESPALDO}" -maxdepth 1 -name "*.tar.gz" | head -n 1)
 
 if [ -z "${DUMP_FILE}" ]; then
-  echo "Error: No se encontró archivo .dump en ${CARPETA_RESPALDO}"
+  echo "Error: No se encontró archivo .dump en ${CARPETA_RESPALDO}" >&2
   exit 1
 fi
 
-echo "================================================================="
-echo " ADVERTENCIA DE SEGURIDAD: RESTAURACIÓN CON --clean"
-echo "================================================================="
-echo "Esta acción sobrescribirá los datos existentes usando --clean."
-echo "Origen: ${CARPETA_RESPALDO}"
-[ -n "${BD_DESTINO}" ] && echo "Base de datos destino (aislada): ${BD_DESTINO}"
-read -p "Escriba CONFIRMAR para continuar: " CONFIRM
-if [ "${CONFIRM}" != "CONFIRMAR" ]; then
-  echo "Restauración cancelada."
-  exit 0
+DUMP_NAME=$(basename "${DUMP_FILE}")
+
+# 1. VERIFICACIÓN DE INTEGRIDAD (SHA-256)
+echo "[1/5] Verificando integridad de los respaldos..."
+if [ ! -f "${DUMP_FILE}.sha256" ]; then
+  echo "Error: Falta archivo de integridad ${DUMP_FILE}.sha256" >&2
+  exit 1
+fi
+(cd "${CARPETA_RESPALDO}" && sha256sum -c "${DUMP_NAME}.sha256")
+
+if [ -n "${MEDIA_FILE}" ]; then
+  MEDIA_NAME=$(basename "${MEDIA_FILE}")
+  if [ ! -f "${MEDIA_FILE}.sha256" ]; then
+    echo "Error: Falta archivo de integridad ${MEDIA_FILE}.sha256" >&2
+    exit 1
+  fi
+  (cd "${CARPETA_RESPALDO}" && sha256sum -c "${MEDIA_NAME}.sha256")
 fi
 
-echo "[1/4] Deteniendo servicio web..."
-docker compose stop web || true
+# 2. EXTRAER Y VALIDAR EN CARPETA TEMPORAL ANTES DE BORRAR NADA
+echo "[2/5] Extrayendo y validando archivos en carpeta temporal..."
+TMP_DIR=$(mktemp -d)
+cleanup() {
+  rm -rf "${TMP_DIR}"
+  docker compose exec -T db rm -f "/tmp/${DUMP_NAME}" >/dev/null 2>&1 || true
+}
+trap cleanup EXIT
 
-echo "[2/4] Generando respaldo preventivo previo a la restauración..."
-PREV_DIR="backups/preventivo_$(date +%Y%m%d_%H%M%S)"
-mkdir -p "${PREV_DIR}"
-docker compose exec -T db sh -c "pg_dump -U \$POSTGRES_USER -d \${BD_DESTINO:-\$POSTGRES_DB} -F c -f /tmp/prev_fsv.dump" || true
-docker compose cp "db:/tmp/prev_fsv.dump" "${PREV_DIR}/prev_fsv.dump" 2>/dev/null || true
-docker compose exec -T db rm -f /tmp/prev_fsv.dump || true
-[ -d "media" ] && cp -r media "${PREV_DIR}/"
-[ -d "documentos_privados" ] && cp -r documentos_privados "${PREV_DIR}/"
-echo "Respaldo preventivo guardado en ${PREV_DIR}"
+if [ -n "${MEDIA_FILE}" ]; then
+  tar -tzf "${MEDIA_FILE}" > /dev/null
+  tar -xzf "${MEDIA_FILE}" -C "${TMP_DIR}"
 
-echo "[3/4] Restaurando base de datos con --exit-on-error y --single-transaction..."
-docker compose cp "${DUMP_FILE}" db:/tmp/restore_fsv.dump
-if [ -n "${BD_DESTINO}" ]; then
-  docker compose exec -T db sh -c "pg_restore -U \$POSTGRES_USER -d '${BD_DESTINO}' --clean --if-exists --no-owner --exit-on-error --single-transaction /tmp/restore_fsv.dump"
+  ARCHIVOS_EXTRAIDOS=$(find "${TMP_DIR}" -type f | wc -l)
+  if [ "${ARCHIVOS_EXTRAIDOS}" -eq 0 ]; then
+    echo "Error: El archivo comprimido está vacío; se cancela la operación." >&2
+    exit 1
+  fi
+fi
+
+docker compose cp "${DUMP_FILE}" "db:/tmp/${DUMP_NAME}"
+docker compose exec -T db sh -c "pg_restore --list \"/tmp/${DUMP_NAME}\" > /dev/null"
+
+# 3. EVIDENCIA ANTES DE LA RESTAURACIÓN
+echo "[3/5] Registrando evidencia ANTES de la restauración..."
+CONTEO_ANTES=$(find media documentos_privados -type f 2>/dev/null | wc -l | tr -d ' ')
+echo " -> Archivos actuales en entorno principal: ${CONTEO_ANTES}"
+find media documentos_privados -type f 2>/dev/null | sort
+
+# 4. RESTAURACIÓN (AISLADA EN BD ALTERNATIVA vs ENTORNO PRINCIPAL)
+if [ -n "${BD_ALTERNATIVA}" ]; then
+  echo "[4/5] Ejecutando restauración aislada en BD alternativa: ${BD_ALTERNATIVA}..."
+  docker compose exec -T db sh -c "psql -U \"\$POSTGRES_USER\" -d postgres -c 'DROP DATABASE IF EXISTS \"${BD_ALTERNATIVA}\";'"
+  docker compose exec -T db sh -c "psql -U \"\$POSTGRES_USER\" -d postgres -c 'CREATE DATABASE \"${BD_ALTERNATIVA}\";'"
+  docker compose exec -T db sh -c "pg_restore -U \"\$POSTGRES_USER\" -d \"${BD_ALTERNATIVA}\" --clean --if-exists --no-owner \"/tmp/${DUMP_NAME}\""
+
+  CARPETA_PRUEBA="backups/prueba_aislada_$(date +%Y%m%d_%H%M%S)"
+  mkdir -p "${CARPETA_PRUEBA}"
+  [ -d "${TMP_DIR}/media" ] && cp -r "${TMP_DIR}/media" "${CARPETA_PRUEBA}/"
+  [ -d "${TMP_DIR}/documentos_privados" ] && cp -r "${TMP_DIR}/documentos_privados" "${CARPETA_PRUEBA}/"
+
+  echo "[5/5] Evidencia DESPUÉS (entorno aislado):"
+  CONTEO_AISLADO=$(find "${CARPETA_PRUEBA}" -type f | wc -l | tr -d ' ')
+  echo " -> Archivos recuperados en ${CARPETA_PRUEBA}: ${CONTEO_AISLADO}"
+  find "${CARPETA_PRUEBA}" -type f | sort
+  echo "Restauración en BD alternativa completada sin alterar el entorno principal."
 else
-  docker compose exec -T db sh -c "pg_restore -U \$POSTGRES_USER -d \$POSTGRES_DB --clean --if-exists --no-owner --exit-on-error --single-transaction /tmp/restore_fsv.dump"
-fi
-docker compose exec -T db rm -f /tmp/restore_fsv.dump
+  echo "[4/5] Generando respaldo preventivo obligatorio antes de sobrescribir..."
+  FECHA_PREV=$(date +%Y%m%d_%H%M%S)
+  CARPETA_PREV="backups/preventivo_pre_restore_${FECHA_PREV}"
+  mkdir -p "${CARPETA_PREV}"
 
-echo "[4/4] Restaurando carpetas media/ y documentos_privados/..."
-if [ -n "${TAR_FILE}" ]; then
-  rm -rf media documentos_privados
-  tar -xzf "${TAR_FILE}" -C .
+  docker compose exec -T db sh -c "pg_dump -U \"\$POSTGRES_USER\" -d \"\$POSTGRES_DB\" -F c -f \"/tmp/prev_${FECHA_PREV}.dump\""
+  docker compose cp "db:/tmp/prev_${FECHA_PREV}.dump" "${CARPETA_PREV}/prev_${FECHA_PREV}.dump"
+  docker compose exec -T db rm -f "/tmp/prev_${FECHA_PREV}.dump"
+
+  CARPETAS_PREV=()
+  [ -d "media" ] && CARPETAS_PREV+=("media")
+  [ -d "documentos_privados" ] && CARPETAS_PREV+=("documentos_privados")
+  if [ ${#CARPETAS_PREV[@]} -gt 0 ]; then
+    tar -czf "${CARPETA_PREV}/prev_archivos_${FECHA_PREV}.tar.gz" "${CARPETAS_PREV[@]}"
+  fi
+
+  # Reemplazar archivos locales solo tras validar extracción y respaldo preventivo
+  if [ -n "${MEDIA_FILE}" ]; then
+    [ -d "media" ] && rm -rf media/*
+    [ -d "documentos_privados" ] && rm -rf documentos_privados/*
+
+    if [ -d "${TMP_DIR}/media" ]; then
+      mkdir -p media
+      cp -r "${TMP_DIR}/media/." media/
+    fi
+    if [ -d "${TMP_DIR}/documentos_privados" ]; then
+      mkdir -p documentos_privados
+      cp -r "${TMP_DIR}/documentos_privados/." documentos_privados/
+    fi
+  fi
+
+  # Restaurar base de datos principal
+  docker compose exec -T db sh -c "pg_restore -U \"\$POSTGRES_USER\" -d \"\$POSTGRES_DB\" --clean --if-exists --no-owner \"/tmp/${DUMP_NAME}\""
+
+  # 5. EVIDENCIA DESPUÉS Y REINICIO CONDICIONADO
+  echo "[5/5] Registrando evidencia DESPUÉS de la restauración..."
+  CONTEO_DESPUES=$(find media documentos_privados -type f 2>/dev/null | wc -l | tr -d ' ')
+  echo " -> Archivos recuperados en entorno principal: ${CONTEO_DESPUES}"
+  find media documentos_privados -type f 2>/dev/null | sort
+
+  echo "Reiniciando servicio web tras restauración íntegra..."
+  docker compose restart web
+  echo "Restauración completada y plataforma reiniciada correctamente."
 fi
 
-echo "Iniciando servicio web nuevamente..."
-docker compose start web || true
-echo "Restauración completada exitosamente (código de salida 0)."
