@@ -149,15 +149,23 @@ if EMAIL_MODE == "smtp":
     if SMTP_SECURITY not in ("starttls", "ssl"):
         raise ValueError("SMTP_SECURITY debe ser starttls o ssl")
 
+    puerto_default = 465 if SMTP_SECURITY == "ssl" else 587
+    puerto_configurado = os.getenv("SMTP_PORT", "").strip()
+
+    try:
+        SMTP_PORT = int(puerto_configurado or puerto_default)
+    except ValueError:
+        raise ValueError("SMTP_PORT debe ser un numero entero") from None
+
+    if not 1 <= SMTP_PORT <= 65535:
+        raise ValueError("SMTP_PORT debe estar entre 1 y 65535")
+
     MAILERS = {
         "default": {
             "BACKEND": "django.core.mail.backends.smtp.EmailBackend",
             "OPTIONS": {
                 "host": os.environ["SMTP_HOST"],
-                "port": int(os.getenv(
-                    "SMTP_PORT",
-                    "465" if SMTP_SECURITY == "ssl" else "587"
-                )),
+                "port": SMTP_PORT,
                 "username": os.environ["SMTP_USERNAME"],
                 "password": os.environ["SMTP_PASSWORD"],
                 "use_tls": SMTP_SECURITY == "starttls",
