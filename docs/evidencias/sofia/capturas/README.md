@@ -70,3 +70,6 @@ Se incorporan seis capturas técnicas y transcripciones de los resultados de ter
 - Verificacion de 70 commits propios en 14 dias distintos.
 - Integracion del PR #127.
 - Validacion de regla de negocio de voluntariado con el cliente.
+- Segunda revision independiente: 351 ejecuciones de pruebas aprobadas y cuatro problemas reproducidos mediante pruebas adicionales.
+- Conservacion de siete pruebas propias como evidencia reproducible.
+- Revision adicional de los PR #121, #118, #122 y #126.

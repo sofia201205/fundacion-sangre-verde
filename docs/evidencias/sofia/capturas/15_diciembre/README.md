@@ -70,3 +70,99 @@ Se conservan cuatro capturas de las revisiones e integracion. Los resultados de 
 No se modifico la base de datos original durante las pruebas independientes. Los PR #118, #121 y #122 permanecen pendientes de correcciones.
 
 Criterios relacionados: A1, A2, A3, A4, A5, A6, A7 y A8.
+
+---
+
+## 7. Segunda revision independiente - jornada de tarde
+
+### PR #121 - Solicitudes y beneficiarios
+
+Commit revisado: c9df103.
+
+- Actualizacion del entorno aislado de Docker.
+- Migracion 0017 aplicada correctamente.
+- 250 pruebas aprobadas en 171,026 segundos.
+- Incluye 247 pruebas de la autora y tres pruebas propias de privacidad.
+- Verificacion de 30 pruebas de gestion de areas, incluidas en las 250 anteriores.
+- Simulacion exitosa de configuracion de las cuatro areas oficiales.
+
+Se incorporo una prueba propia adicional de integracion:
+tests_rut_integracion_independiente.py.
+
+Resultado: fallo confirmado al crear dos beneficiarios para el mismo titular cuando el RUT tiene formatos distintos.
+
+Se solicito normalizar el RUT en los dos flujos de creacion y asignacion, conservando los registros historicos.
+
+Estado: pendiente de correccion y nueva validacion.
+
+### PR #118 - Aportes y permutas
+
+Commit revisado: 9bb7c25.
+
+- Actualizacion de una copia aislada limpia.
+- Conservacion de las modificaciones temporales anteriores mediante Git stash.
+- 101 pruebas originales aprobadas en 79,832 segundos.
+- Simulacion de fallo SMTP ejecutada correctamente.
+
+Se incorporaron tres pruebas propias adicionales en:
+tests_revision_independiente.py.
+
+Resultados:
+
+- Error al rechazar una permuta desde Django Admin por una funcion duplicada.
+- Fallo al impedir la carga de un archivo TXT desde Django Admin.
+- Fallo al verificar la correspondencia entre extension y contenido del archivo.
+
+Tambien se identificaron riesgos en la migracion de credenciales privadas y en la recuperacion de recordatorios pendientes.
+
+Estado: pendiente de correcciones.
+
+### PR #122 - Respaldo y recuperacion A8
+
+Commit revisado: 1c7ba86.
+
+- Revision de los cuatro scripts PowerShell y Bash.
+- Verificacion de la incorporacion de SHA-256 y extraccion temporal.
+- Deteccion de regresiones en confirmacion, detencion del servicio web y restauracion transaccional.
+- Deteccion de riesgos al eliminar bases alternativas y reemplazar documentos.
+
+Los scripts de restauracion no fueron ejecutados durante esta revision debido a los riesgos identificados.
+
+Estado: pendiente de correcciones y prueba integral aislada.
+
+### PR #126 - Coordinacion y trazabilidad
+
+Commit revisado: 05a94c1.
+
+- Revision de las tres actas de reuniones.
+- Revision de la trazabilidad y evidencias de pruebas.
+- Solicitud de ajustes en identificadores RF, enlaces, reglas de negocio y privacidad de las comunicaciones.
+- Solicitud de actualizar la prueba RF16 con datos ficticios.
+
+Estado: pendiente de ajustes documentales.
+
+## 8. Balance de la jornada de tarde
+
+- 351 ejecuciones de pruebas aprobadas.
+- Cuatro pruebas propias adicionales: tres fallos de asercion y un error.
+- Cuatro PR revisados.
+- Observaciones comunicadas a las responsables.
+- Entornos de revision aislados detenidos.
+- Base de datos original sin modificaciones.
+- PR propios #124 y #128 pendientes de revision externa.
+
+Los resultados corresponden a distintas ejecuciones y no representan 351 pruebas unicas. Las revisiones no implican aprobacion definitiva de los PR pendientes.
+
+## 9. Archivos de pruebas independientes
+
+Se conservan los archivos elaborados durante las revisiones tecnicas:
+
+- [Privacidad del comprobante - 3 pruebas](pruebas_independientes/tests_privacidad_comprobante.py)
+- [Normalizacion del RUT titular - 1 prueba](pruebas_independientes/tests_rut_integracion_independiente.py)
+- [Permutas y validacion documental - 3 pruebas](pruebas_independientes/tests_revision_independiente.py)
+
+Estos archivos se incluyen como evidencia individual y no modifican las aplicaciones del sistema.
+
+Para reproducir las pruebas, deben copiarse al directorio de la aplicacion correspondiente dentro de una copia aislada del commit revisado: applications/solicitudes para el PR #121 y applications/permutas para el PR #118.
+
+Las pruebas utilizan datos ficticios y no requieren intervenir la base de datos original.
