@@ -58,3 +58,155 @@ Resultado: No aprobado en esta prueba.
 Observación: Queda pendiente verificar la causa por la cual la solicitud asignada no aparece en el panel del profesional en el entorno de pruebas utilizado.
 
 ![Captura 4](captura_04.png)
+
+## Actualización de pruebas funcionales – 14/12/2026
+
+### Antecedentes
+
+Durante las pruebas iniciales se comprobó que el administrador
+general podía asignar solicitudes aprobadas a profesionales
+del área correspondiente. Sin embargo, no fue posible visualizar
+la solicitud desde el perfil profesional.
+
+Posteriormente, tras la integración de los cambios del PR #120,
+se repitieron las validaciones sobre la versión integrada del
+sistema, comprobando el funcionamiento del flujo de asignación
+y visualización de solicitudes.
+
+### Evidencia 5. Restricción de asignación de solicitudes no aprobadas
+
+Se accedió mediante una cuenta de administrador general al
+detalle de la solicitud N.º 7, correspondiente al área de
+Psicología y cuyo estado era Recibida.
+
+Se comprobó que la interfaz no presenta la opción de asignar
+un profesional y muestra el siguiente mensaje:
+
+«La solicitud debe estar aprobada para asignar un profesional».
+
+Resultado: Aprobado en la interfaz de usuario.
+
+![Restricción de asignación](../../69_restriccion_asignacion_solicitud_no_aprobada.png)
+
+### Evidencia 6. Verificación de la asignación registrada
+
+Se consultó el detalle de la solicitud N.º 4, correspondiente
+a una solicitud de atención psicológica para un familiar.
+
+Se comprobó que la asignación realizada anteriormente permanecía
+registrada después de la integración del sistema.
+
+| Campo | Resultado |
+|---|---|
+| Solicitud | N.º 4 |
+| Estado | Aprobada |
+| Profesional asignado | Profesional Prueba |
+| Área de atención | Psicología |
+| Última actualización | 13/12/2026 16:34 |
+
+Resultado: Aprobado.
+
+![Asignación registrada](../../70_asignacion_profesional_solicitud_aprobada.png)
+
+### Evidencia 7. Visualización desde el perfil profesional
+
+Se inició sesión con la cuenta del profesional asignado y se
+accedió al módulo Solicitudes asignadas.
+
+Al desplegar la sección Esperando reserva, se visualizó la
+solicitud correspondiente a Camila Prueba Familiar, vinculada
+al área de Psicología.
+
+Se comprobó que las solicitudes pendientes de reserva se
+presentan separadas de las atenciones agendadas.
+
+Resultado: Aprobado.
+
+![Solicitud asignada](../../71_profesional_visualiza_solicitud_asignada.png)
+
+### Evidencia 8. Consulta del detalle desde el perfil profesional
+
+Se seleccionó la opción Ver detalle de la solicitud asignada.
+
+El sistema permitió consultar los siguientes antecedentes:
+
+- Nombre del beneficiario.
+- Tipo de beneficiario y vínculo familiar.
+- Área de atención.
+- Fecha y hora de recepción.
+- Motivo de la consulta.
+- Antecedentes registrados.
+- Estado de la reserva.
+- Datos de contacto del solicitante.
+
+Se verificó la correspondencia de los antecedentes con la
+solicitud registrada y aprobada desde el perfil administrativo.
+
+Resultado: Aprobado.
+
+![Detalle profesional](../../72_profesional_detalle_solicitud_asignada.png)
+
+### Evidencia 9. Verificación de la vinculación entre solicitudes
+
+Durante la validación se identificó una diferencia entre el
+número de solicitud mostrado al administrador y el presentado
+al profesional.
+
+Se revisaron los modelos de Django y se realizó una consulta
+de lectura en la base de datos local para comprobar la relación
+entre ambos registros.
+
+| Modelo | Identificador |
+|---|---|
+| Solicitud | 4 |
+| SolicitudAtencion | 2 |
+| solicitud_origen_id | 4 |
+
+Se confirmó que el registro N.º 2 del modelo SolicitudAtencion
+se encuentra vinculado a la solicitud original N.º 4 mediante
+el campo solicitud_origen, definido como una relación OneToOneField.
+
+La diferencia de numeración corresponde a identificadores
+independientes de ambos modelos.
+
+Resultado: Vinculación comprobada correctamente.
+
+![Verificación de vinculación](../../73_verificacion_vinculo_solicitud_atencion.png)
+
+### Observación de usabilidad
+
+Se recomienda unificar el identificador de solicitud presentado
+en las interfaces del administrador, solicitante y profesional,
+conservando los identificadores internos de los modelos.
+
+Esta mejora permitiría facilitar la trazabilidad de las
+solicitudes y evitar confusiones entre los usuarios del sistema.
+
+### Resultados finales de las validaciones
+
+| Criterio de aceptación | Resultado |
+|---|---|
+| Asignación de una solicitud previamente aprobada | Aprobado |
+| Restricción de asignación de solicitudes no aprobadas desde la interfaz | Aprobado |
+| Selección de un profesional del área correspondiente | Aprobado |
+| Validación cuando no existen profesionales disponibles | Aprobado |
+| Registro de la asignación | Aprobado |
+| Visualización desde el perfil profesional | Aprobado |
+| Consulta del detalle de la solicitud asignada | Aprobado |
+| Correspondencia entre los registros de solicitud | Aprobado |
+
+### Estado actualizado de la HU06
+
+Validada satisfactoriamente en los escenarios funcionales
+comprobados en el entorno local.
+
+Se verificó que el administrador general puede gestionar
+la asignación de solicitudes aprobadas y que el profesional
+asignado puede visualizar y consultar sus antecedentes.
+
+La incidencia de visualización registrada durante las pruebas
+iniciales no se reprodujo en la versión integrada.
+
+Se conserva la evidencia de la prueba inicial como antecedente
+histórico y se registra la diferencia de numeración como
+una oportunidad de mejora de usabilidad.

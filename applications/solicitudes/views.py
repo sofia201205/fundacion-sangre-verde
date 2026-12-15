@@ -1,6 +1,6 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
-from django.core.exceptions import PermissionDenied
+from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import IntegrityError, transaction
 from django.db.models import Prefetch
 from django.shortcuts import get_object_or_404, redirect, render
@@ -16,6 +16,8 @@ from applications.voluntarios.models import Profesional
 from applications.usuarios.models import Usuario
 
 from .forms import AtencionForm, AsignacionSolicitudForm, EstadoSolicitudForm, RevisionSolicitudForm
+from .validadores import normalizar_rut_beneficiario
+from .notificaciones import enviar_correo_cambio_estado
 from .models import (
     AsignacionProfesional,
     AsignacionSolicitud,
@@ -27,6 +29,36 @@ from .models import (
     Solicitud,
     RevisionSolicitud,
 )
+
+
+def _obtener_titular(solicitante):
+    """Reutiliza el titular del mismo usuario sin reescribir datos históricos."""
+    rut = normalizar_rut_beneficiario(solicitante.rut)
+    titulares = Beneficiario.objects.filter(usuario=solicitante)
+    actual = titulares.filter(rut=rut).first()
+    if actual is not None:
+        return actual
+
+    # Los registros anteriores pueden conservar puntos, espacios o una k.
+    for anterior in titulares.order_by("pk"):
+        try:
+            rut_anterior = normalizar_rut_beneficiario(anterior.rut)
+        except ValidationError:
+            continue
+        if rut_anterior == rut:
+            return anterior
+
+    titular, _ = Beneficiario.objects.get_or_create(
+        usuario=solicitante,
+        rut=rut,
+        defaults={
+            "nombres": solicitante.nombres,
+            "apellidos": solicitante.apellidos,
+            "tipo_beneficiario": solicitante.tipo_solicitante,
+            "vinculo_funcionario": "Titular",
+        },
+    )
+    return titular
 
 
 def _obtener_profesional(request):
@@ -780,6 +812,7 @@ class RegistrarRevisionView(SolicitudDetalleView):
                             f"{solicitud.get_estado_display()}."
                         ),
                     )
+                    enviar_correo_cambio_estado(solicitud)
 
             return redirect(
                 "solicitudes:solicitud_detalle",
@@ -878,7 +911,6 @@ class AsignarProfesionalView(SolicitudDetalleView):
                         area_id=self.object.area_id,
                         activo=True,
                         usuario__estado_cuenta=True,
-                        area__estado_area=True,
                     )
                     .first()
                 )
@@ -902,22 +934,25 @@ class AsignarProfesionalView(SolicitudDetalleView):
                         )
                     else:
                         solicitante = self.object.solicitante
-                        if self.object.beneficiario.rstrip(" .").casefold() != str(solicitante).rstrip(" .").casefold():
+                        if (
+                            self.object.beneficiario_registrado is None
+                            and self.object.beneficiario.rstrip(" .").casefold() != str(solicitante).rstrip(" .").casefold()
+                        ):
                             formulario.add_error(
                                 None,
                                 "Faltan los datos personales del beneficiario"
                             )
                         else:
-                            beneficiario, _ = Beneficiario.objects.get_or_create(
-                                usuario=solicitante,
-                                rut=solicitante.rut,
-                                defaults={
-                                    "nombres": solicitante.nombres,
-                                    "apellidos": solicitante.apellidos,
-                                    "tipo_beneficiario": solicitante.tipo_solicitante,
-                                    "vinculo_funcionario": "Titular",
-                                },
-                            )
+                            beneficiario = self.object.beneficiario_registrado
+
+                            if beneficiario is None:
+                                try:
+                                    beneficiario = _obtener_titular(solicitante)
+                                except ValidationError as error:
+                                    formulario.add_error(None, error)
+                                    return self.render_to_response(
+                                        self.get_context_data(form=formulario)
+                                    )
                             solicitud_atencion, _ = SolicitudAtencion.objects.get_or_create(
                                 solicitud_origen=self.object,
                                 defaults={
@@ -1014,6 +1049,7 @@ class ActualizarEstadoView(SolicitudDetalleView):
                             f"{solicitud.get_estado_display()}."
                         ),
                     )
+                    enviar_correo_cambio_estado(solicitud)
 
             return redirect(
                 "solicitudes:solicitud_detalle",
@@ -1046,7 +1082,7 @@ def mis_solicitudes(request):
 @login_required(login_url="/solicitudes/ingresar/")
 def nueva_solicitud(request):
     from .forms import NuevaSolicitudForm
-    from .models import DocumentoSolicitud
+    from .models import Beneficiario, DocumentoSolicitud
 
     solicitante = get_object_or_404(
         Usuario,
@@ -1066,6 +1102,31 @@ def nueva_solicitud(request):
                 solicitud = form.save(commit=False)
                 solicitud.solicitante = solicitante
                 solicitud.estado = Solicitud.Estado.RECIBIDA
+
+                if form.cleaned_data["tipo_beneficiario"] == "familiar":
+                    beneficiario, _ = Beneficiario.objects.get_or_create(
+                        rut=form.cleaned_data["rut_familiar"],
+                        funcionario_titular=solicitante,
+                        defaults={
+                            "nombres": form.cleaned_data["nombres_familiar"],
+                            "apellidos": form.cleaned_data["apellidos_familiar"],
+                            "tipo_beneficiario": "Familiar",
+                            "vinculo_funcionario": form.cleaned_data["vinculo_familiar"],
+                        },
+                    )
+                else:
+                    try:
+                        beneficiario = _obtener_titular(solicitante)
+                    except ValidationError as error:
+                        form.add_error(None, error)
+                        return render(
+                            request,
+                            "solicitudes/nueva_solicitud.html",
+                            {"form": form},
+                        )
+
+                solicitud.beneficiario = str(beneficiario)
+                solicitud.beneficiario_registrado = beneficiario
                 solicitud.save()
 
                 for archivo in form.cleaned_data["archivos"]:
@@ -1075,7 +1136,10 @@ def nueva_solicitud(request):
                         archivo=archivo,
                     )
 
-            return redirect("solicitudes:mis_solicitudes")
+            return redirect(
+                "solicitudes:comprobante_solicitud",
+                pk=solicitud.pk,
+            )
     else:
         form = NuevaSolicitudForm()
 
@@ -1084,6 +1148,29 @@ def nueva_solicitud(request):
         "solicitudes/nueva_solicitud.html",
         {"form": form},
     )
+
+
+@login_required(login_url="/solicitudes/ingresar/")
+def comprobante_solicitud(request, pk):
+    solicitante = get_object_or_404(
+        Usuario,
+        correo=request.user.email,
+        estado_cuenta=True,
+        rol__nombre_rol__iexact="Solicitante",
+    )
+
+    solicitud = get_object_or_404(
+        Solicitud.objects.select_related("area"),
+        pk=pk,
+        solicitante=solicitante,
+    )
+
+    return render(
+        request,
+        "solicitudes/comprobante_solicitud.html",
+        {"solicitud": solicitud},
+    )
+
 
 @login_required(login_url="/solicitudes/ingresar/")
 def acceso_solicitudes(request):
