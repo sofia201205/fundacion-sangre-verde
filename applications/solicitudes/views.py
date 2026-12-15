@@ -16,6 +16,7 @@ from applications.voluntarios.models import Profesional
 from applications.usuarios.models import Usuario
 
 from .forms import AtencionForm, AsignacionSolicitudForm, EstadoSolicitudForm, RevisionSolicitudForm
+from .notificaciones import enviar_correo_cambio_estado
 from .models import (
     AsignacionProfesional,
     AsignacionSolicitud,
@@ -780,6 +781,7 @@ class RegistrarRevisionView(SolicitudDetalleView):
                             f"{solicitud.get_estado_display()}."
                         ),
                     )
+                    enviar_correo_cambio_estado(solicitud)
 
             return redirect(
                 "solicitudes:solicitud_detalle",
@@ -1020,6 +1022,7 @@ class ActualizarEstadoView(SolicitudDetalleView):
                             f"{solicitud.get_estado_display()}."
                         ),
                     )
+                    enviar_correo_cambio_estado(solicitud)
 
             return redirect(
                 "solicitudes:solicitud_detalle",
