@@ -36,3 +36,29 @@ Planned operations:
 ## Alcance
 
 Los grupos documentales pueden contener antecedentes del mismo día; los resultados se interpretan según la fecha y etapa indicada. Pruebas realizadas en entorno local con cuentas y datos de prueba. Las pruebas de aportes y permutas corresponden a la integración de módulos del equipo, no a la autoría exclusiva de sus funcionalidades. El envío real de correo, el flujo de beneficiarios familiares, la integración del calendario y la validación de producción siguen pendientes. No se incluyen conversaciones privadas, archivos de usuarios, contraseñas ni archivos de configuración. Revisar las imágenes antes de publicar fuera del repositorio privado.
+
+## 14 de diciembre de 2026 — Bloque de la tarde
+
+- [Evidencias de revisión, integración, seguridad y configuración SMTP](14_diciembre_tarde/README.md).
+- Aprobación e integración del PR #120.
+- Validación independiente de 171 pruebas automatizadas.
+- Integración del PR #123.
+- Revisión técnica del PR #122.
+- Respaldo preventivo y comprobación SHA256.
+- Actualización de migraciones y validación de permisos PostgreSQL.
+- Implementación y pruebas de configuración SMTP mediante el PR #124.
+- Coordinación del equipo y validación de requerimientos con el cliente.
+
+Se incorporan cinco capturas técnicas y transcripciones de los resultados obtenidos en terminal. El envío real de correos permanece pendiente de validación.
+
+## 14 de diciembre de 2026 — Bloque nocturno
+
+- [Evidencias de revisión técnica y pruebas de regresión](14_diciembre_noche/README.md).
+- Investigación de la implementación de la HU02 (RF19).
+- Validación independiente de 195 pruebas del PR #121.
+- Validación de migraciones 0012 y 0015.
+- Revisión técnica de los PR #118, #121 y #122.
+- Aprobación e integración del PR #125.
+- Ejecución de 171 pruebas de regresión del PR #124.
+
+Se incorporan seis capturas técnicas y transcripciones de los resultados de terminal. Las 366 ejecuciones de pruebas fueron exitosas en versiones distintas del sistema.
