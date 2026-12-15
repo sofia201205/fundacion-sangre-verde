@@ -16,7 +16,13 @@ def mover_credenciales_a_privado(apps, schema_editor):
         ruta_relativa = doc.archivo.name
         origen = media_root / ruta_relativa
         destino = private_root / ruta_relativa
-        if origen.exists() and not destino.exists():
+
+        if destino.exists():
+            if origen.exists() and origen != destino:
+                origen.unlink()
+            continue
+
+        if origen.exists():
             destino.parent.mkdir(parents=True, exist_ok=True)
             shutil.move(str(origen), str(destino))
 

@@ -1,7 +1,11 @@
 from django.db import models
 from django.conf import settings
+from pathlib import Path
 from django.core.exceptions import ValidationError
 from django.core.files.storage import FileSystemStorage
+
+EXTENSIONES_TICAR_PERMITIDAS = {'.pdf', '.jpg', '.jpeg', '.png'}
+TAMANO_MAX_TICAR = 5 * 1024 * 1024  # 5 MB
 
 private_storage = FileSystemStorage(
     location=getattr(settings, 'PRIVATE_MEDIA_ROOT', settings.BASE_DIR / 'documentos_privados')
@@ -35,6 +39,28 @@ class SolicitudPermuta(models.Model):
         permissions = [
             ("revisar_permuta", "Puede aprobar o rechazar solicitudes de permuta"),
         ]
+
+def validar_archivo_ticar(archivo):
+    if not archivo:
+        raise ValidationError("La credencial TICAR es obligatoria.")
+
+    ext = Path(archivo.name).suffix.lower()
+    if ext not in EXTENSIONES_TICAR_PERMITIDAS:
+        raise ValidationError("Formato no permitido para TICAR. Usa PDF, JPG o PNG.")
+
+    if archivo.size > TAMANO_MAX_TICAR:
+        raise ValidationError("La credencial TICAR no puede superar los 5 MB.")
+
+    pos = archivo.tell() if hasattr(archivo, 'tell') else None
+    cabecera = archivo.read(8)
+    if pos is not None:
+        archivo.seek(pos)
+
+    es_pdf = cabecera.startswith(b'%PDF-')
+    es_jpg = cabecera.startswith(b'\xff\xd8\xff')
+    es_png = cabecera.startswith(b'\x89PNG\r\n\x1a\n')
+    if not (es_pdf or es_jpg or es_png):
+        raise ValidationError("El contenido del archivo TICAR no coincide con un PDF, JPG o PNG válido.")
 
 class DocumentoPermuta(models.Model):
     permuta = models.ForeignKey(SolicitudPermuta, on_delete=models.CASCADE, related_name='documentos')

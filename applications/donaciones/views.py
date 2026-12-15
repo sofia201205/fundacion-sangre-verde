@@ -6,6 +6,7 @@ from django.core.exceptions import ValidationError
 from django.conf import settings
 from django.urls import reverse
 from django.utils import timezone
+from datetime import timedelta
 from .models import AportanteMensual, RecordatorioAporte, ConfiguracionAportes
 from django.db import transaction
 
@@ -90,6 +91,13 @@ def ejecutar_envio_recordatorios_mensuales(dominio_base=None):
             aportante = AportanteMensual.objects.select_for_update().filter(pk=aportante_id, estado=True).first()
             if not aportante:
                 continue
+
+            limite_pendiente = ahora - timedelta(minutes=10)
+            RecordatorioAporte.objects.filter(
+                aportante=aportante,
+                estado='Pendiente',
+                fecha_envio__lt=limite_pendiente,
+            ).update(estado='Fallido')
 
             # Bloquea duplicados incluso en ejecuciones simultáneas (considerando Enviado o Pendiente en curso)
             ya_procesado_este_mes = RecordatorioAporte.objects.filter(

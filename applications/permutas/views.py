@@ -3,14 +3,15 @@ import re
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required, permission_required
-from django.core.exceptions import PermissionDenied
+from django.core.exceptions import PermissionDenied, ValidationError
 from django.core.mail import send_mail
 from django.db import transaction
 from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect, render
-from .models import CoincidenciaPermuta, DocumentoPermuta, SolicitudPermuta
+from .models import CoincidenciaPermuta, DocumentoPermuta, SolicitudPermuta, validar_archivo_ticar
 
 logger = logging.getLogger(__name__)
+
 
 def _enviar_correo_seguro(subject, message, recipient_list):
     try:
@@ -49,12 +50,18 @@ def crear_solicitud_permuta(request):
             return render(request, 'permutas/crear_permuta.html', contexto)
 
         patron_ciudad = re.compile(r'^[A-Za-zÁÉÍÓÚáéíóúÑñÜü\s\-\.]{3,60}$')
-        if not patron_ciudad.match(ciudad_origen) or not patron_ciudad.match(destino := ciudad_destino):
+        if not patron_ciudad.match(ciudad_origen) or not patron_ciudad.match(ciudad_destino):
             messages.error(request, 'Las ciudades ingresadas contienen caracteres inválidos. Usa solo letras (ej. Santiago, Coquimbo).')
             return render(request, 'permutas/crear_permuta.html', contexto)
 
         if ciudad_origen.lower() == ciudad_destino.lower():
             messages.error(request, 'La ciudad de origen y la ciudad de destino no pueden ser iguales.')
+            return render(request, 'permutas/crear_permuta.html', contexto)
+
+        try:
+            validar_archivo_ticar(credencial)
+        except ValidationError as exc:
+            messages.error(request, exc.message)
             return render(request, 'permutas/crear_permuta.html', contexto)
 
         estado_correo = {'ok': False}
@@ -67,7 +74,9 @@ def crear_solicitud_permuta(request):
                 grado=grado,
                 estado='pendiente',
             )
-            DocumentoPermuta.objects.create(permuta=permuta, archivo=credencial)
+            doc = DocumentoPermuta(permuta=permuta, archivo=credencial)
+            doc.full_clean()
+            doc.save()
 
             def _notificar_creacion():
                 estado_correo['ok'] = _enviar_correo_seguro(
@@ -85,6 +94,7 @@ def crear_solicitud_permuta(request):
         return redirect('lista_permutas')
 
     return render(request, 'permutas/crear_permuta.html', contexto)
+
 
 # MAR07, MAR08 y MAR09: Ver permutas aprobadas, coincidencias y datos de contacto (RF30-RF33)
 @login_required
@@ -110,7 +120,7 @@ def lista_permutas(request):
     })
 
 
-def aprobar_solicitud_permuta(permuta_id, campos_extra=None):
+def aprobar_solicitud_permuta(permuta_id, campos_extra=None, notificar=True):
     estado_correo = {'ok': False}
 
     with transaction.atomic():
@@ -127,17 +137,49 @@ def aprobar_solicitud_permuta(permuta_id, campos_extra=None):
         permuta.full_clean()
         permuta.save()
 
-        def _post_aprobacion():
-            estado_correo['ok'] = _enviar_correo_seguro(
-                subject="Tu solicitud de permuta fue aprobada",
-                message=f"Hola {permuta.solicitante.first_name}, tu solicitud de permuta ({permuta.ciudad_origen} -> {permuta.ciudad_destino}) ya está publicada en el banco.",
-                recipient_list=[permuta.solicitante.email],
-            )
-            detectar_y_notificar_coincidencias(permuta)
+        if notificar:
+            def _post_aprobacion():
+                estado_correo['ok'] = _enviar_correo_seguro(
+                    subject="Tu solicitud de permuta fue aprobada",
+                    message=f"Hola {permuta.solicitante.first_name}, tu solicitud de permuta ({permuta.ciudad_origen} -> {permuta.ciudad_destino}) ya está publicada en el banco.",
+                    recipient_list=[permuta.solicitante.email],
+                )
+                detectar_y_notificar_coincidencias(permuta)
 
-        transaction.on_commit(_post_aprobacion)
+            transaction.on_commit(_post_aprobacion)
 
     return True, permuta, estado_correo['ok']
+
+
+def rechazar_solicitud_permuta(permuta_id, motivo, campos_extra=None, notificar=True):
+    estado_correo = {'ok': False}
+
+    with transaction.atomic():
+        permuta = SolicitudPermuta.objects.select_for_update().get(pk=permuta_id)
+        if permuta.estado != 'pendiente':
+            return False, permuta, False
+
+        if campos_extra:
+            for campo, valor in campos_extra.items():
+                setattr(permuta, campo, valor)
+
+        permuta.estado = 'rechazada'
+        permuta.motivo_rechazo = motivo
+        permuta.full_clean()
+        permuta.save()
+
+        if notificar:
+            def _post_rechazo():
+                estado_correo['ok'] = _enviar_correo_seguro(
+                    subject="Tu solicitud de permuta fue rechazada",
+                    message=f"Hola {permuta.solicitante.first_name}, tu solicitud fue rechazada por el siguiente motivo:\n\n{motivo}\n\nPuedes ingresar una nueva solicitud corrigiendo los antecedentes.",
+                    recipient_list=[permuta.solicitante.email],
+                )
+
+            transaction.on_commit(_post_rechazo)
+
+    return True, permuta, estado_correo['ok']
+
 
 def rechazar_solicitud_permuta(permuta_id, motivo, campos_extra=None):
     estado_correo = {'ok': False}
