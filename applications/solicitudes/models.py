@@ -21,6 +21,13 @@ class Solicitud(models.Model):
         related_name="solicitudes",
     )
     beneficiario = models.CharField(max_length=200)
+    beneficiario_registrado = models.ForeignKey(
+        "Beneficiario",
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="solicitudes_origen",
+    )
     fecha_solicitud = models.DateTimeField(auto_now_add=True)
     motivo = models.TextField()
     antecedentes = models.TextField(blank=True)
@@ -83,8 +90,22 @@ class Beneficiario(models.Model):
         on_delete=models.CASCADE,
         null=True,
         blank=True,
-        related_name="beneficiarios_titulares",
+                related_name="beneficiarios_titulares",
     )
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["funcionario_titular", "rut"],
+                condition=Q(funcionario_titular__isnull=False),
+                name="uniq_beneficiario_titular_rut",
+            ),
+            models.UniqueConstraint(
+                fields=["usuario", "rut"],
+                condition=Q(usuario__isnull=False),
+                name="uniq_beneficiario_usuario_rut",
+            ),
+        ]
 
     def __str__(self):
         return f"{self.nombres} {self.apellidos}"
