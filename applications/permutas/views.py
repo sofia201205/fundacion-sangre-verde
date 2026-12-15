@@ -3,7 +3,8 @@ import re
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required, permission_required
-from django.core.exceptions import PermissionDenied, ValidationError
+from django.core.exceptions import PermissionDenied
+from django.core.exceptions import ValidationError
 from django.core.mail import send_mail
 from django.db import transaction
 from django.db.models import Q
@@ -180,34 +181,6 @@ def rechazar_solicitud_permuta(permuta_id, motivo, campos_extra=None, notificar=
 
     return True, permuta, estado_correo['ok']
 
-
-def rechazar_solicitud_permuta(permuta_id, motivo, campos_extra=None):
-    estado_correo = {'ok': False}
-
-    with transaction.atomic():
-        permuta = SolicitudPermuta.objects.select_for_update().get(pk=permuta_id)
-        if permuta.estado != 'pendiente':
-            return False, permuta, False
-
-        if campos_extra:
-            for campo, valor in campos_extra.items():
-                setattr(permuta, campo, valor)
-
-        permuta.estado = 'rechazada'
-        permuta.motivo_rechazo = motivo
-        permuta.full_clean()
-        permuta.save()
-
-        def _post_rechazo():
-            estado_correo['ok'] = _enviar_correo_seguro(
-                subject="Tu solicitud de permuta fue rechazada",
-                message=f"Hola {permuta.solicitante.first_name}, tu solicitud fue rechazada por el siguiente motivo:\n\n{motivo}\n\nPuedes ingresar una nueva solicitud corrigiendo los antecedentes.",
-                recipient_list=[permuta.solicitante.email],
-            )
-
-        transaction.on_commit(_post_rechazo)
-
-    return True, permuta, estado_correo['ok']
 
 # MAR05 y MAR06: Revisión administrativa (Aprobar o Rechazar con motivo) (RF29)
 @login_required

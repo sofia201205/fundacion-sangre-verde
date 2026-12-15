@@ -1,4 +1,5 @@
 {% extends "base_sangre_verde.html" %}
+{% load reserva_tags %}
 
 {% block title %}Mis solicitudes | Fundación Sangre Verde{% endblock %}
 
@@ -73,6 +74,15 @@
         padding: 40px;
         color: var(--texto-suave);
     }
+
+    /* Columna "Hora de atención" (reserva de horas) */
+    .reserva-celda { display: inline-flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .reserva-chip { display: inline-block; padding: 6px 12px; border-radius: 999px; font-size: 0.92rem; font-weight: 700; white-space: nowrap; }
+    .reserva-espera { background: #f0f1ee; color: #6b7369; }
+    .reserva-hora { background: #e6f0e3; color: var(--verde-principal); }
+    .reserva-btn { display: inline-block; padding: 7px 14px; border-radius: 8px; font-size: 0.92rem; font-weight: 700; text-decoration: none; white-space: nowrap; background: var(--verde-principal); color: #fff; }
+    .reserva-btn:hover { background: var(--verde-oscuro); color: #fff; }
+    .reserva-link { font-size: 0.9rem; font-weight: 700; color: var(--verde-principal); }
 </style>
 {% endblock %}
 
@@ -107,6 +117,7 @@
                 <th>Beneficiario</th>
                 <th>Fecha</th>
                 <th>Estado</th>
+                <th>Hora de atención</th>
             </tr>
         </thead>
 
@@ -125,12 +136,32 @@
                         {{ solicitud.get_estado_display }}
                     </span>
                 </td>
+
+                <td>
+                    {% estado_reserva solicitud as reserva %}
+                    {% if reserva.estado == "reservar" %}
+                        <a href="{% url 'solicitudes:reservar_hora' solicitud.pk %}" class="reserva-btn">Reservar hora</a>
+                    {% elif reserva.estado == "reservada" %}
+                        <span class="reserva-celda">
+                            <span class="reserva-chip reserva-hora">{{ reserva.atencion.fecha_atencion|date:"D"|capfirst }} {{ reserva.atencion.fecha_atencion|date:"j" }} {{ reserva.atencion.fecha_atencion|date:"M"|lower }} · {{ reserva.atencion.hora_atencion|time:"H:i" }}</span>
+                            <a href="{% url 'solicitudes:reservar_hora' solicitud.pk %}" class="reserva-link">Cambiar</a>
+                        </span>
+                    {% elif reserva.estado == "por_confirmar" %}
+                        <span class="reserva-chip reserva-espera">Por confirmar</span>
+                    {% elif reserva.estado == "realizada" %}
+                        <span class="reserva-chip reserva-hora">Realizada</span>
+                    {% elif solicitud.estado == "rechazada" %}
+                        <span class="reserva-chip reserva-espera">No aplica</span>
+                    {% else %}
+                        <span class="reserva-chip reserva-espera">Esperando asignación</span>
+                    {% endif %}
+                </td>
             </tr>
 
             {% empty %}
 
             <tr>
-                <td colspan="5" class="sin-solicitudes">
+                <td colspan="6" class="sin-solicitudes">
                     Aún no tienes solicitudes registradas.
                     Puedes crear una nueva solicitud de atención.
                 </td>

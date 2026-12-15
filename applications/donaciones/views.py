@@ -124,26 +124,33 @@ def ejecutar_envio_recordatorios_mensuales(dominio_base=None):
                 estado='Pendiente',
             )
 
-        try:
-            cantidad = send_mail(
-                subject="Recordatorio de aporte mensual - Fundación Sangre Verde",
-                message=cuerpo,
-                from_email=settings.DEFAULT_FROM_EMAIL,
-                recipient_list=[aportante.correo],
-                fail_silently=False,
-            )
-            if cantidad > 0:
-                registro.estado = 'Enviado'
-                registro.save(update_fields=['estado'])
-                enviados += 1
-            else:
-                registro.estado = 'Fallido'
-                registro.save(update_fields=['estado'])
-        except Exception:
-            registro.estado = 'Fallido'
-            registro.save(update_fields=['estado'])
+            try:
+                cantidad = send_mail(
+                    subject="Recordatorio de aporte mensual - Fundación Sangre Verde",
+                    message=cuerpo,
+                    from_email=settings.DEFAULT_FROM_EMAIL,
+                    recipient_list=[aportante.correo],
+                    fail_silently=False,
+                )
+                    
+                if cantidad > 0:
+                    actualizados = RecordatorioAporte.objects.filter(
+                        pk=registro.pk,
+                        estado='Pendiente',
+                    ).update(estado='Enviado')
+                    if actualizados:
+                        enviados += 1
+                else:
+                    RecordatorioAporte.objects.filter(
+                        pk=registro.pk,
+                        estado='Pendiente',
+                    ).update(estado='Fallido')
+            except Exception:
+                RecordatorioAporte.objects.filter(
+                    pk=registro.pk,
+                    estado='Pendiente',
+                ).update(estado='Fallido')
 
     return enviados
-
 
 

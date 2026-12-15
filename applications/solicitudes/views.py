@@ -1,3 +1,4 @@
+from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
 from django.db import IntegrityError, transaction
@@ -134,26 +135,112 @@ def _ya_ocurrio(atencion):
     return momento <= timezone.now()
 
 
+def _duracion_cita(profesional, fecha, hora):
+    """Minutos que dura una cita: la duración del horario del profesional que incluye esa hora.
+    Si la hora está fuera de sus horarios, se considera 1 hora."""
+    from .models import DisponibilidadProfesional
+
+    for disponibilidad in DisponibilidadProfesional.objects.filter(
+        profesional=profesional, activa=True, dia_semana=fecha.weekday()
+    ):
+        if disponibilidad.hora_inicio <= hora < disponibilidad.hora_fin:
+            return disponibilidad.duracion_minutos
+    return 60
+
+
 def _hora_ocupada(form, profesional, excluir_id=None):
-    """Evita que un profesional tenga dos atenciones activas el mismo día a la misma hora."""
+    """Evita que un profesional tenga dos atenciones activas que se superpongan el mismo día."""
+    from datetime import datetime, timedelta
+
     fecha = form.cleaned_data.get("fecha_atencion")
     hora = form.cleaned_data.get("hora_atencion")
     if not fecha or not hora:
         return False
-    choque = Atencion.objects.filter(
-        profesional=profesional, activa=True, fecha_atencion=fecha, hora_atencion=hora
-    )
+
+    inicio = datetime.combine(fecha, hora)
+    fin = inicio + timedelta(minutes=_duracion_cita(profesional, fecha, hora))
+    otras = Atencion.objects.filter(profesional=profesional, activa=True, fecha_atencion=fecha)
     if excluir_id is not None:
-        choque = choque.exclude(id_atencion=excluir_id)
-    choque = choque.first()
-    if choque is None:
+        otras = otras.exclude(id_atencion=excluir_id)
+
+    for otra in otras.order_by("hora_atencion"):
+        otra_inicio = datetime.combine(fecha, otra.hora_atencion)
+        otra_fin = otra_inicio + timedelta(minutes=_duracion_cita(profesional, fecha, otra.hora_atencion))
+        if inicio < otra_fin and otra_inicio < fin:
+            form.add_error(
+                "hora_atencion",
+                f"Se cruza con tu atención del {fecha.strftime('%d/%m/%Y')} de "
+                f"{otra_inicio.strftime('%H:%M')} a {otra_fin.strftime('%H:%M')} "
+                f"(solicitud #{otra.solicitud_id}). Elige otra hora.",
+            )
+            return True
+    return False
+
+
+def _estado_cita(cita):
+    """Un solo nombre para el estado de la atención en todas las páginas del profesional."""
+    if cita is None:
+        return "Esperando reserva"
+    if cita.realizada:
+        return "Realizada"
+    if _ya_ocurrio(cita):
+        return "Por confirmar"
+    return "Agendada"
+
+
+def bloquear_agenda(profesional):
+    """Bloquea la agenda del profesional hasta el fin de la transacción.
+
+    Lo usan el profesional (agendar o cambiar una atención) y el solicitante (reservar),
+    para que dos personas no tomen la misma hora al mismo tiempo."""
+    from applications.usuarios.models import Usuario
+
+    Usuario.objects.select_for_update().filter(pk=profesional.pk).first()
+
+
+def _fuera_de_horario(form, profesional):
+    """La hora elegida debe estar dentro de los horarios configurados en "Mi disponibilidad"."""
+    from .models import DisponibilidadProfesional
+
+    fecha = form.cleaned_data.get("fecha_atencion")
+    hora = form.cleaned_data.get("hora_atencion")
+    if not fecha or not hora:
+        return False
+    horarios = DisponibilidadProfesional.objects.filter(profesional=profesional, activa=True)
+    if not horarios.exists():
+        form.add_error(None, "Configura tus horarios en Mi disponibilidad antes de agendar atenciones.")
+        return True
+    hora = hora.replace(second=0, microsecond=0)
+    if any(hora in h.bloques() for h in horarios if h.dia_semana == fecha.weekday()):
         return False
     form.add_error(
         "hora_atencion",
-        f"Ya tienes una atención el {fecha.strftime('%d/%m/%Y')} a las {hora.strftime('%H:%M')} "
-        f"(solicitud #{choque.solicitud_id}). Elige otra hora.",
+        "Esa hora está fuera de tus horarios de atención. Elige una de tus horas libres.",
     )
     return True
+
+
+def _selector_de_horas(request, profesional, excluir_id=None):
+    """Días con horas libres (próximas dos semanas) y el día elegido con ?dia=AAAA-MM-DD."""
+    from datetime import date
+
+    from .views_reserva import horas_libres
+
+    dias = horas_libres(profesional, excluir_id=excluir_id)
+    try:
+        elegido = date.fromisoformat(request.GET.get("dia", ""))
+    except ValueError:
+        elegido = None
+    dia_actual = next((d for d in dias if d["fecha"] == elegido), dias[0] if dias else None)
+    return {"dias_libres": dias, "dia_actual": dia_actual}
+
+
+class _HoraNoDisponible(Exception):
+    """La hora elegida ya no se puede usar (fuera de horario o se cruza con otra)."""
+
+
+def _errores_de(form):
+    return " ".join(str(e) for errores in form.errors.values() for e in errores)
 
 
 @login_required
@@ -176,12 +263,26 @@ def solicitudes_asignadas(request):
     pendientes, agendadas, atendidas = [], [], []
     for a in asignaciones:
         a.cita = a.solicitud.atenciones_activas[0] if a.solicitud.atenciones_activas else None
+        a.estado = _estado_cita(a.cita)
         if a.cita is None:
             pendientes.append(a)
-        elif _ya_ocurrio(a.cita):
+        elif a.cita.realizada:
             atendidas.append(a)
         else:
+            a.cita.por_confirmar = a.estado == "Por confirmar"
             agendadas.append(a)
+    # Orden por urgencia: por confirmar (ya pasaron), agendadas (la más próxima primero)
+    # y esperando reserva (la que lleva más tiempo esperando primero).
+    agendadas.sort(key=lambda a: (a.cita.fecha_atencion, a.cita.hora_atencion))
+    pendientes.sort(key=lambda a: a.solicitud.fecha_hora_recepcion)
+    por_confirmar = [a for a in agendadas if a.cita.por_confirmar]
+    solo_agendadas = [a for a in agendadas if not a.cita.por_confirmar]
+    from django.utils import timezone
+
+    hoy = timezone.localdate()
+    for a in solo_agendadas:
+        dias = (a.cita.fecha_atencion - hoy).days
+        a.cita.cuando = "Hoy" if dias == 0 else "Mañana" if dias == 1 else ""
 
     return render(
         request,
@@ -192,6 +293,8 @@ def solicitudes_asignadas(request):
             "agendadas": agendadas,
             "atendidas": atendidas,
             "por_atender": len(pendientes) + len(agendadas),
+            "por_confirmar": por_confirmar,
+            "solo_agendadas": solo_agendadas,
         },
     )
 
@@ -218,23 +321,7 @@ def detalle_solicitud(request, solicitud_id):
     atencion_activa = Atencion.objects.filter(solicitud=solicitud, activa=True).first()
     asignacion_vigente = asignacion.estado_asignacion.lower() == "asignada"
 
-    # Registro rápido: fecha de hoy y horas libres de hoy según la disponibilidad del profesional.
-    from django.utils import timezone
-
-    from .models import DisponibilidadProfesional
-
-    hoy = timezone.localdate()
-    horas_sugeridas = []
-    for disponibilidad in DisponibilidadProfesional.objects.filter(
-        profesional=usuario_actual, activa=True, dia_semana=hoy.weekday()
-    ):
-        horas_sugeridas.extend(disponibilidad.bloques())
-    ocupadas = set(
-        Atencion.objects.filter(
-            profesional=usuario_actual, activa=True, fecha_atencion=hoy
-        ).values_list("hora_atencion", flat=True)
-    )
-    horas_sugeridas = [h for h in sorted(horas_sugeridas) if h not in ocupadas]
+    contexto_horas = _selector_de_horas(request, usuario_actual) if atencion_activa is None else {}
 
     return render(
         request,
@@ -243,9 +330,15 @@ def detalle_solicitud(request, solicitud_id):
             "solicitud": solicitud,
             "atenciones": atenciones,
             "atencion_activa": atencion_activa,
-            "cita_agendada": atencion_activa is not None and not _ya_ocurrio(atencion_activa),
-            "hoy": hoy,
-            "horas_sugeridas": horas_sugeridas,
+            "cita_agendada": atencion_activa is not None and not atencion_activa.realizada,
+            "por_confirmar": (
+                atencion_activa is not None
+                and not atencion_activa.realizada
+                and _ya_ocurrio(atencion_activa)
+            ),
+            "estado": _estado_cita(atencion_activa),
+            **contexto_horas,
+            "abrir_agendar": "dia" in request.GET,
             "tipo_sugerido": "Sesión de seguimiento" if atenciones else "Entrevista inicial",
             "tipos_atencion": [
                 "Entrevista inicial",
@@ -281,11 +374,17 @@ def registrar_atencion(request, solicitud_id):
     if atencion_activa is not None:
         return redirect("solicitudes:editar_atencion", atencion_id=atencion_activa.id_atencion)
 
+    if request.method != "POST":
+        return redirect("solicitudes:detalle_solicitud", solicitud_id=solicitud.id_solicitud)
+
     if request.method == "POST":
         form = AtencionForm(request.POST, solicitud=solicitud)
-        if form.is_valid() and not _hora_ocupada(form, usuario_actual):
+        if form.is_valid():
             try:
                 with transaction.atomic():
+                    bloquear_agenda(usuario_actual)
+                    if _fuera_de_horario(form, usuario_actual) or _hora_ocupada(form, usuario_actual):
+                        raise _HoraNoDisponible
                     existente = (
                         Atencion.objects.select_for_update()
                         .filter(solicitud=solicitud, activa=True)
@@ -301,6 +400,8 @@ def registrar_atencion(request, solicitud_id):
                     atencion.beneficiario = solicitud.beneficiario
                     atencion.activa = True
                     atencion.save()
+            except _HoraNoDisponible:
+                pass
             except IntegrityError:
                 existente = Atencion.objects.filter(solicitud=solicitud, activa=True).first()
                 if existente is not None:
@@ -308,15 +409,14 @@ def registrar_atencion(request, solicitud_id):
                         "solicitudes:editar_atencion", atencion_id=existente.id_atencion
                     )
                 raise
-            return redirect("solicitudes:detalle_solicitud", solicitud_id=solicitud.id_solicitud)
-    else:
-        form = AtencionForm(solicitud=solicitud)
+            else:
+                messages.success(request, "La atención quedó agendada.")
+                return redirect("solicitudes:detalle_solicitud", solicitud_id=solicitud.id_solicitud)
 
-    return render(
-        request,
-        "solicitudes/registrar_atencion.html",
-        {"form": form, "solicitud": solicitud},
-    )
+    messages.error(request, _errores_de(form) or "Revisa los datos de la atención.")
+    url = reverse("solicitudes:detalle_solicitud", args=[solicitud.id_solicitud])
+    dia = request.POST.get("fecha_atencion", "")
+    return redirect(f"{url}?dia={dia}" if dia else url)
 
 
 def _asignacion_vigente(solicitud, profesional):
@@ -349,22 +449,62 @@ def editar_atencion(request, atencion_id):
     usuario_actual, atencion = _obtener_atencion_editable(request, atencion_id)
     solicitud = atencion.solicitud
 
+    if atencion.realizada:
+        # Corregir una atención realizada: misma página de siempre, con fecha y hora en el pasado.
+        from .forms_atencion import AtencionRealizadaForm
+
+        if request.method == "POST":
+            form = AtencionRealizadaForm(request.POST, instance=atencion, solicitud=solicitud)
+            if form.is_valid():
+                with transaction.atomic():
+                    bloquear_agenda(usuario_actual)
+                    libre = not _hora_ocupada(form, usuario_actual, excluir_id=atencion.id_atencion)
+                    if libre:
+                        atencion_editada = form.save(commit=False)
+                        atencion_editada.solicitud = solicitud
+                        atencion_editada.profesional = usuario_actual
+                        atencion_editada.beneficiario = solicitud.beneficiario
+                        atencion_editada.save()
+                if libre:
+                    messages.success(request, "La atención quedó actualizada.")
+                    return redirect("solicitudes:historial_atenciones")
+        else:
+            form = AtencionRealizadaForm(instance=atencion, solicitud=solicitud)
+        return render(
+            request,
+            "solicitudes/editar_atencion.html",
+            {"form": form, "solicitud": solicitud, "atencion": atencion, "realizada": True},
+        )
+
     if request.method == "POST":
         form = AtencionForm(request.POST, instance=atencion, solicitud=solicitud)
-        if form.is_valid() and not _hora_ocupada(form, usuario_actual, excluir_id=atencion.id_atencion):
-            atencion_editada = form.save(commit=False)
-            atencion_editada.solicitud = solicitud
-            atencion_editada.profesional = usuario_actual
-            atencion_editada.beneficiario = solicitud.beneficiario
-            atencion_editada.save()
-            return redirect("solicitudes:historial_atenciones")
+        if form.is_valid():
+            with transaction.atomic():
+                bloquear_agenda(usuario_actual)
+                libre = not _fuera_de_horario(form, usuario_actual) and not _hora_ocupada(
+                    form, usuario_actual, excluir_id=atencion.id_atencion
+                )
+                if libre:
+                    atencion_editada = form.save(commit=False)
+                    atencion_editada.solicitud = solicitud
+                    atencion_editada.profesional = usuario_actual
+                    atencion_editada.beneficiario = solicitud.beneficiario
+                    atencion_editada.save()
+            if libre:
+                messages.success(request, "La fecha y hora de la atención quedaron actualizadas.")
+                return redirect("solicitudes:detalle_solicitud", solicitud_id=solicitud.id_solicitud)
     else:
         form = AtencionForm(instance=atencion, solicitud=solicitud)
 
     return render(
         request,
         "solicitudes/editar_atencion.html",
-        {"form": form, "solicitud": solicitud, "atencion": atencion},
+        {
+            "form": form,
+            "solicitud": solicitud,
+            "atencion": atencion,
+            **_selector_de_horas(request, usuario_actual, excluir_id=atencion.id_atencion),
+        },
     )
 
 
@@ -376,7 +516,54 @@ def eliminar_atencion(request, atencion_id):
     usuario_actual, atencion = _obtener_atencion_editable(request, atencion_id)
     atencion.activa = False
     atencion.save(update_fields=["activa"])
-    return redirect("solicitudes:historial_atenciones")
+    messages.success(request, "La atención quedó anulada. Puedes agendar una nueva.")
+    return redirect("solicitudes:detalle_solicitud", solicitud_id=atencion.solicitud_id)
+
+
+@login_required
+def confirmar_atencion(request, atencion_id):
+    """El profesional confirma que la atención se realizó (solo cuando ya pasó su fecha y hora)."""
+    from django.contrib import messages
+    from django.utils import timezone
+
+    if request.method != "POST":
+        raise PermissionDenied
+
+    usuario_actual, atencion = _obtener_atencion_editable(request, atencion_id)
+    if not atencion.realizada:
+        if not _ya_ocurrio(atencion):
+            messages.error(request, "Solo puedes confirmar una atención después de su fecha y hora.")
+        else:
+            atencion.realizada = True
+            atencion.fecha_confirmacion = timezone.now()
+            atencion.save(update_fields=["realizada", "fecha_confirmacion"])
+            messages.success(request, "La atención quedó confirmada como realizada.")
+    if request.POST.get("volver") == "lista":
+        return redirect("solicitudes:solicitudes_asignadas")
+    return redirect("solicitudes:detalle_solicitud", solicitud_id=atencion.solicitud_id)
+
+
+@login_required
+def atencion_no_realizada(request, atencion_id):
+    """La fecha pasó y la atención no se hizo (por ejemplo, la persona no llegó).
+    Se anula y la persona puede reservar una nueva hora."""
+    if request.method != "POST":
+        raise PermissionDenied
+
+    usuario_actual, atencion = _obtener_atencion_editable(request, atencion_id)
+    if atencion.realizada:
+        messages.error(request, "Esta atención ya está confirmada como realizada.")
+    elif not _ya_ocurrio(atencion):
+        messages.error(request, "Solo puedes marcarla como no realizada después de su fecha y hora.")
+    else:
+        atencion.activa = False
+        atencion.no_realizada = True
+        atencion.save(update_fields=["activa", "no_realizada"])
+        messages.success(
+            request,
+            "La atención quedó registrada como no realizada. La persona puede reservar una nueva hora.",
+        )
+    return redirect("solicitudes:detalle_solicitud", solicitud_id=atencion.solicitud_id)
 
 
 @login_required
@@ -404,19 +591,31 @@ def historial_atenciones(request):
         ).values_list("solicitud_id", flat=True)
     )
     for a in atenciones:
-        a.puede_editar = a.activa and a.solicitud_id in asignaciones_vigentes
         a.puede_ver_detalle = a.solicitud_id in solicitudes_con_detalle
+        a.puede_editar = a.activa and a.solicitud_id in asignaciones_vigentes
+
+    realizadas = [a for a in atenciones if a.activa and a.realizada]
+    meses = []
+    for a in realizadas:
+        clave = a.fecha_atencion.strftime("%Y-%m")
+        if clave not in [m["clave"] for m in meses]:
+            meses.append({"clave": clave, "fecha": a.fecha_atencion.replace(day=1)})
+    mes = request.GET.get("mes", "")
+    if mes in [m["clave"] for m in meses]:
+        realizadas_mostradas = [a for a in realizadas if a.fecha_atencion.strftime("%Y-%m") == mes]
+    else:
+        mes = ""
+        realizadas_mostradas = realizadas
 
     return render(
         request,
         "solicitudes/historial_atenciones.html",
         {
-            "atenciones": atenciones,
-            "activas": [a for a in atenciones if a.activa and _ya_ocurrio(a)],
-            "proximas": sorted(
-                (a for a in atenciones if a.activa and not _ya_ocurrio(a)),
-                key=lambda a: (a.fecha_atencion, a.hora_atencion),
-            ),
+            "realizadas": realizadas_mostradas,
+            "total_realizadas": len(realizadas),
+            "meses": meses,
+            "mes": mes,
+            "n_por_confirmar": sum(1 for a in atenciones if a.activa and not a.realizada and _ya_ocurrio(a)),
             "anuladas": [a for a in atenciones if not a.activa],
         },
     )

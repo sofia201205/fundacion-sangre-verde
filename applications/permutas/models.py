@@ -1,6 +1,7 @@
 from django.db import models
 from django.conf import settings
 from pathlib import Path
+from .validators import validar_credencial_ticar
 from django.core.exceptions import ValidationError
 from django.core.files.storage import FileSystemStorage
 
@@ -68,6 +69,7 @@ class DocumentoPermuta(models.Model):
     archivo = models.FileField(
         upload_to='permutas/credenciales_privadas/',
         storage=private_storage,
+        validators=[validar_credencial_ticar],
     )
     fecha_subida = models.DateTimeField(auto_now_add=True)
 

@@ -1,10 +1,99 @@
+from datetime import timedelta
 from unittest.mock import patch
-from django.test import TestCase, override_settings
-from django.urls import reverse
 from django.core import mail
-from .models import AportanteMensual, RecordatorioAporte, ConfiguracionAportes
-from .views import ejecutar_envio_recordatorios_mensuales
+from django.test import TestCase, override_settings
+from django.utils import timezone
+from django.urls import reverse
+from applications.donaciones.models import (
+    AportanteMensual,
+    ConfiguracionAportes,
+    RecordatorioAporte,
+)
+from applications.donaciones.views import ejecutar_envio_recordatorios_mensuales
 
+
+class RecordatorioRecuperacionTests(TestCase):
+    def setUp(self):
+        self.config = ConfiguracionAportes.objects.create(
+            titular="Fundación Familias Verdes Unidas",
+            rut="65.235.791-1",
+            banco="Banco Estado",
+            tipo_cuenta="Chequera Electrónica",
+            numero_cuenta="37771102426",
+            correo_contacto="sangreverdecl@gmail.com",
+        )
+
+        self.aportante = AportanteMensual.objects.create(
+            nombres="Juan Pérez",
+            correo="juan@example.com",
+            estado=True,
+        )
+
+    def test_recupera_recordatorio_pendiente_mayor_a_10_minutos(self):
+        ahora = timezone.now()
+        antiguo = RecordatorioAporte.objects.create(
+            aportante=self.aportante,
+            mensaje="Mensaje colgado",
+            estado="Pendiente",
+        )
+        # Simular que quedó colgado hace 11 minutos
+        RecordatorioAporte.objects.filter(pk=antiguo.pk).update(
+            fecha_envio=ahora - timedelta(minutes=11)
+        )
+
+        enviados = ejecutar_envio_recordatorios_mensuales()
+
+        antiguo.refresh_from_db()
+        self.assertEqual(antiguo.estado, "Fallido")
+        self.assertEqual(enviados, 1)
+        self.assertEqual(len(mail.outbox), 1)
+        self.assertEqual(
+            RecordatorioAporte.objects.filter(
+                aportante=self.aportante, estado="Enviado"
+            ).count(),
+            1,
+        )
+
+    def test_no_duplica_si_pendiente_tiene_menos_de_10_minutos(self):
+        ahora = timezone.now()
+        en_curso = RecordatorioAporte.objects.create(
+            aportante=self.aportante,
+            mensaje="Mensaje en curso",
+            estado="Pendiente",
+        )
+        # Simular que lleva 5 minutos en curso (aún dentro de la ventana de 10 min)
+        RecordatorioAporte.objects.filter(pk=en_curso.pk).update(
+            fecha_envio=ahora - timedelta(minutes=5)
+        )
+
+        enviados = ejecutar_envio_recordatorios_mensuales()
+
+        en_curso.refresh_from_db()
+        self.assertEqual(en_curso.estado, "Pendiente")
+        self.assertEqual(enviados, 0)
+        self.assertEqual(len(mail.outbox), 0)
+
+    def test_worker_lento_no_marca_como_enviado_si_ya_expiro_el_limite(self):
+        def simular_envio_lento(*args, **kwargs):
+            # Mientras este envío ocurre, otro proceso detecta >10 min y lo marca Fallido
+            RecordatorioAporte.objects.filter(
+                aportante=self.aportante, estado="Pendiente"
+            ).update(estado="Fallido")
+            return 1
+
+        with patch(
+            "applications.donaciones.views.send_mail",
+            side_effect=simular_envio_lento,
+        ):
+            enviados = ejecutar_envio_recordatorios_mensuales()
+
+        self.assertEqual(enviados, 0)
+        self.assertEqual(
+            RecordatorioAporte.objects.filter(
+                aportante=self.aportante, estado="Enviado"
+            ).count(),
+            0,
+        )
 
 class AportesYRecordatoriosTests(TestCase):
     def setUp(self):
