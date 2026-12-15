@@ -743,13 +743,14 @@ identificados durante el proceso.
 Las 180 pruebas automatizadas ejecutadas finalizaron
 satisfactoriamente en el entorno local de integración.
 
-Se mantienen como aspectos pendientes:
+Los aspectos pendientes identificados durante esta etapa
+fueron abordados mediante las validaciones posteriores
+documentadas en las secciones siguientes.
 
-- Coordinar la disponibilidad de las cuatro áreas oficiales.
-- Completar la validación manual de una reserva con
-  disponibilidad horaria.
-- Actualizar el Pull Request #121 para su revisión
-  por la responsable de integración.
+La disponibilidad de las cuatro áreas oficiales permanece
+sujeta a confirmación con el cliente.
+
+## 20. Validación de permisos automáticos del coordinador – 14/12/2026
 
   ## 20. Validación de permisos automáticos del coordinador - 14/12/2026
 
@@ -1050,3 +1051,179 @@ adicionales al código.
   validado para las áreas sin profesionales.
 - Verificar la disponibilidad de las cuatro áreas oficiales
   una vez configuradas.
+
+## 23. Implementación de notificaciones por correo electrónico
+
+### 23.1. Objetivo
+
+Completar el requerimiento funcional RF14, correspondiente
+a la HU05 y a la tarea PAU05 de la Issue #48.
+
+### 23.2. Funcionalidades implementadas
+
+- Generación automática de correos ante cambios de estado.
+- Notificación de aprobación y rechazo de solicitudes.
+- Prevención de correos duplicados ante estados sin cambios.
+- Conservación de las notificaciones internas.
+- Protección de información confidencial.
+- Manejo de fallos del servicio de correo.
+- Utilización de la configuración general de Django.
+
+La implementación se realizó sin incorporar credenciales
+ni modificar la configuración SMTP general del proyecto.
+
+### 23.3. Pruebas automatizadas
+
+| Prueba | Resultado |
+|---|---|
+| Pruebas individuales de correo | 9/9 aprobadas |
+| Pruebas adicionales de integración | 5/5 aprobadas |
+| Simulación de fallo del correo | 1/1 aprobada |
+| Total de nuevas pruebas | 15/15 aprobadas |
+
+Las pruebas utilizaron el sistema de correo en memoria
+de Django. La recepción efectiva mediante SMTP permanece
+pendiente de validación en el entorno configurado.
+
+### 23.4. Evidencias
+
+- [91. Pruebas automatizadas de correo](91_pruebas_automatizadas_correo_hu05.png)
+- [92. Integración de notificaciones](92_integracion_notificaciones_correo_hu05.png)
+- [93. Validación de las 15 pruebas](93_pruebas_notificaciones_hu05_15_aprobadas.png)
+- [94. Pruebas generales del proyecto](94_pruebas_generales_195_aprobadas.png)
+
+[Consultar documentación completa de la HU05](historias_usuario/HU05/README.md)
+
+## 24. Consolidación de resultados del módulo de solicitudes
+
+### 24.1. Funcionalidades comprobadas
+
+| Funcionalidad | Resultado |
+|---|---|
+| Registro de solicitudes para titulares | Aprobado |
+| Registro de solicitudes para familiares | Aprobado |
+| Validación del RUT | Aprobado |
+| Reutilización de beneficiarios por titular | Aprobado |
+| Validación de documentos adjuntos | Aprobado |
+| Generación de comprobantes | Aprobado |
+| Impresión y almacenamiento en PDF | Aprobado |
+| Privacidad de comprobantes | Aprobado |
+| Consulta administrativa | Aprobado |
+| Permisos automáticos del coordinador | Aprobado |
+| Restricción de acceso por área | Aprobado |
+| Protección de documentos adjuntos | Aprobado |
+| Conservación del estado durante la consulta | Aprobado |
+| Aprobación y rechazo de solicitudes | Aprobado |
+| Notificaciones internas | Aprobado |
+| Generación de correos en entorno de pruebas | Aprobado |
+| Asignación de profesionales | Aprobado |
+| Visualización desde el perfil profesional | Aprobado |
+| Integración con reserva de horas | Aprobado |
+| Solicitudes en áreas sin profesionales | Aprobado |
+
+### 24.2. Resultados generales de integración
+
+| Indicador | Resultado |
+|---|---:|
+| Pruebas automatizadas ejecutadas | 195 |
+| Pruebas aprobadas | 195 |
+| Fallos | 0 |
+| Errores | 0 |
+| Porcentaje de aprobación | 100 % |
+| Tiempo de ejecución | 128,067 segundos |
+
+Los resultados corresponden a la ejecución de la suite
+automatizada completa en el entorno local de integración.
+
+### 24.3. Trazabilidad de los cambios
+
+| Commit | Descripción |
+|---|---|
+| 0eb87ea | Integración de comprobantes y reserva de horas |
+| f23bfea | Migración de unión y validación de 180 pruebas |
+| 6d8b33d | Validación de permisos automáticos |
+| 9a47eee | Actualización de evidencias HU04 |
+| c0b4536 | Validación de asignación profesional HU06 |
+| af694f4 | Validación integral de reserva de horas |
+| 033fba4 | Solicitudes en áreas sin profesionales |
+| 61ed6f9 | Validación de notificaciones internas HU05 |
+| 103d5aa | Implementación de RF14 y notificaciones por correo |
+
+### 24.4. Documentación de historias de usuario
+
+Se consolidaron las evidencias correspondientes a las
+18 historias de usuario evaluadas durante el proyecto.
+
+Se conservaron los resultados históricos y las validaciones
+posteriores para mantener la trazabilidad de las incidencias
+y sus respectivas comprobaciones.
+
+[Consultar índice de historias de usuario](historias_usuario/README.md)
+
+## 25. Observaciones y pendientes de coordinación
+
+### 25.1. Disponibilidad de áreas
+
+Se comprobó que el sistema permite registrar solicitudes
+en áreas activas sin profesionales disponibles, manteniendo
+la solicitud en estado Recibida y esperando asignación.
+
+Queda pendiente confirmar las cuatro áreas oficiales
+y verificar su disponibilidad en el sistema.
+
+### 25.2. Beneficiarios familiares
+
+Se mantiene la reutilización de beneficiarios registrados
+por un mismo titular.
+
+Como limitación conocida, un mismo familiar puede contar
+con registros independientes asociados a distintos titulares,
+conforme al alcance adoptado para esta entrega.
+
+### 25.3. Identificación de solicitudes
+
+Se verificó la vinculación entre los modelos Solicitud
+y SolicitudAtencion.
+
+Se recomienda unificar la numeración presentada a los
+distintos perfiles para facilitar la trazabilidad visual.
+
+### 25.4. Notificaciones por correo electrónico
+
+Se encuentra implementada y comprobada mediante pruebas
+automatizadas la generación de correos ante cambios de estado.
+
+Queda pendiente verificar su recepción efectiva mediante
+la configuración SMTP general.
+
+### 25.5. Coordinación de responsabilidades
+
+La implementación de la HU02 corresponde a otra integrante
+del equipo, de acuerdo con la distribución de responsabilidades.
+
+La revisión independiente y aprobación del PR #121
+corresponden a la responsable de integración.
+
+## 26. Conclusión general
+
+Se implementaron y validaron las principales funcionalidades
+del módulo de solicitudes de atención de la Fundación
+Sangre Verde.
+
+El trabajo comprendió el registro de solicitudes, la gestión
+de beneficiarios, la protección de documentos, la revisión
+administrativa, la asignación de profesionales, la generación
+de comprobantes y la comunicación de cambios de estado.
+
+Asimismo, se comprobó la compatibilidad con el módulo
+profesional de disponibilidad y reserva de horas.
+
+La última ejecución local finalizó con 195 pruebas
+automatizadas aprobadas de un total de 195 ejecutadas.
+
+Se mantienen identificadas las validaciones que requieren
+confirmación del cliente, configuración del entorno
+o coordinación con otros integrantes del equipo.
+
+Pull Request asociado:
+[PR #121 – Implementación y validación final del módulo de solicitudes](https://github.com/sofia201205/fundacion-sangre-verde/pull/121)
