@@ -925,4 +925,128 @@ de disponibilidad profesional.
 Se comprobó la integración del módulo de solicitudes
 con las funcionalidades incorporadas mediante el PR #120,
 verificando la correspondencia de la información entre
-los tres perfiles evaluados en el entorno local.
+los tres perfiles evaluados en el entorno local.git status --short
+
+## 22. Validación de solicitudes en áreas sin profesionales – 14/12/2026
+
+### 22.1. Objetivo
+
+Comprobar que los solicitantes puedan registrar solicitudes
+de atención en áreas activas que todavía no cuentan con
+profesionales disponibles, manteniendo la solicitud pendiente
+de gestión e impidiendo la reserva de horas hasta contar
+con un profesional asignado.
+
+### 22.2. Verificación de áreas disponibles
+
+Se realizó una consulta de lectura en la base de datos local
+para identificar las áreas existentes y la cantidad de
+profesionales activos asociados.
+
+| Área | Estado | Profesionales activos |
+|---|---|---|
+| Psicología | Activa | 1 |
+| Área de prueba | Activa | 0 |
+
+Se utilizó el Área de prueba para simular el escenario
+de un área sin profesionales disponibles.
+
+![Verificación de áreas](80_verificacion_areas_sin_profesionales.png)
+
+### 22.3. Selección de un área sin profesionales
+
+Se inició sesión con una cuenta de solicitante y se accedió
+al formulario de solicitud de atención.
+
+Se comprobó que el sistema permite seleccionar un área activa
+aunque no tenga profesionales asociados.
+
+Resultado: Aprobado.
+
+![Selección del área](81_seleccion_area_sin_profesionales.png)
+
+### 22.4. Registro de la solicitud
+
+Se completó el formulario y se envió la solicitud correspondiente
+al área sin profesionales activos.
+
+El sistema registró correctamente la solicitud N.º 8 y generó
+su comprobante de recepción.
+
+Resultado: Aprobado.
+
+![Comprobante](82_comprobante_solicitud_area_sin_profesionales.png)
+
+### 22.5. Verificación del estado de la solicitud
+
+Se accedió al módulo Mis solicitudes y se comprobó
+el comportamiento del registro creado.
+
+| Campo | Resultado |
+|---|---|
+| Solicitud | N.º 8 |
+| Área | Área de prueba |
+| Estado | Recibida |
+| Hora de atención | Esperando asignación |
+| Botón Reservar hora | No disponible |
+
+La solicitud permanece registrada y pendiente de gestión
+hasta que se realice la revisión y asignación correspondiente.
+
+Resultado: Aprobado.
+
+![Esperando asignación](83_solicitud_sin_profesional_esperando_asignacion.png)
+
+### 22.6. Restricción de reserva mediante acceso directo
+
+Se intentó acceder directamente a la dirección de reserva
+de horas correspondiente a la solicitud N.º 8.
+
+El sistema mostró el siguiente mensaje:
+
+> Aún no puedes reservar.
+>
+> Cuando la Fundación revise tu solicitud y te asigne
+> un profesional, podrás elegir aquí el día y la hora
+> de tu atención.
+
+Se comprobó que la interfaz no permite seleccionar horarios
+ni confirmar una reserva sin profesional asignado.
+
+Resultado: Aprobado.
+
+![Restricción de reserva](84_bloqueo_reserva_sin_profesional_asignado.png)
+
+### 22.7. Resultados finales
+
+| Validación | Resultado |
+|---|---|
+| Selección de área sin profesionales | Aprobada |
+| Registro de solicitud | Aprobada |
+| Generación de comprobante | Aprobada |
+| Conservación del estado Recibida | Aprobada |
+| Visualización de Esperando asignación | Aprobada |
+| Restricción del botón de reserva | Aprobada |
+| Restricción de reserva mediante acceso directo | Aprobada |
+
+Total: 7 de 7 validaciones aprobadas.
+
+### 22.8. Conclusión
+
+Se comprobó satisfactoriamente que el sistema permite
+registrar solicitudes en áreas activas sin profesionales
+disponibles, manteniendo la solicitud pendiente de gestión
+e impidiendo la reserva mientras no exista una asignación.
+
+El comportamiento fue verificado sobre la versión integrada
+del sistema en el entorno local, sin requerir modificaciones
+adicionales al código.
+
+### 22.9. Pendientes de coordinación
+
+- Confirmar con el cliente las cuatro áreas oficiales
+  de atención de la Fundación.
+- Confirmar la conformidad del cliente con el comportamiento
+  validado para las áreas sin profesionales.
+- Verificar la disponibilidad de las cuatro áreas oficiales
+  una vez configuradas.
