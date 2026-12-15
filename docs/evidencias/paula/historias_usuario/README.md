@@ -71,21 +71,39 @@ comprobaciones adicionales.
 - Asignación y visualización de solicitudes por profesionales.
 - Integración del módulo de reserva de horas.
 - Registro de solicitudes en áreas sin profesionales disponibles.
+- Prevención de beneficiarios duplicados por titular y RUT.
+- Registro del mismo beneficiario por distintos titulares.
+- Validación de solicitudes simultáneas.
+- Verificación de registros existentes antes de aplicar la migración 0016.
 
 ## 5. Resultados de pruebas automatizadas
 
 | Indicador | Resultado |
 |---|---:|
 | Pruebas generales anteriores | 180 |
-| Nuevas pruebas de notificaciones | 15 |
-| Total de pruebas ejecutadas | 195 |
-| Pruebas aprobadas | 195 |
+| Pruebas de notificaciones | 15 |
+| Pruebas de unicidad y concurrencia de beneficiarios | 6 |
+| Total de pruebas ejecutadas | 201 |
+| Pruebas aprobadas | 201 |
 | Fallos | 0 |
 | Errores | 0 |
 | Porcentaje de aprobación | 100 % |
 
 Los resultados corresponden a la ejecución local de la
 suite automatizada del proyecto mediante Docker.
+
+La última ejecución se realizó después de incorporar
+la migración 0016 y la restricción de unicidad de
+beneficiarios por titular y RUT.
+
+Se verificó que las solicitudes simultáneas no generen
+beneficiarios duplicados y que distintos titulares puedan
+registrar al mismo familiar.
+
+Tiempo de ejecución general: 127,542 segundos.
+
+Las evidencias de esta validación se encuentran en el
+apartado 27 de la [documentación general](../README.md).
 
 ## 6. Verificación documental
 

@@ -90,8 +90,17 @@ class Beneficiario(models.Model):
         on_delete=models.CASCADE,
         null=True,
         blank=True,
-        related_name="beneficiarios_titulares",
+                related_name="beneficiarios_titulares",
     )
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["funcionario_titular", "rut"],
+                condition=Q(funcionario_titular__isnull=False),
+                name="uniq_beneficiario_titular_rut",
+            ),
+        ]
 
     def __str__(self):
         return f"{self.nombres} {self.apellidos}"

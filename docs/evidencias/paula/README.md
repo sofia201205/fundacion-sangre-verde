@@ -1227,3 +1227,119 @@ o coordinación con otros integrantes del equipo.
 
 Pull Request asociado:
 [PR #121 – Implementación y validación final del módulo de solicitudes](https://github.com/sofia201205/fundacion-sangre-verde/pull/121)
+
+## 27. Prevención de beneficiarios duplicados – 14/12/2026
+
+### 27.1. Objetivo
+
+Prevenir la creación de beneficiarios familiares duplicados
+ante solicitudes simultáneas realizadas por un mismo titular,
+permitiendo que distintos titulares puedan registrar al
+mismo hijo.
+
+### 27.2. Verificación de registros existentes
+
+Antes de incorporar la restricción de unicidad se realizó
+una consulta de lectura sobre la base de datos local.
+
+| Indicador | Resultado |
+|---|---:|
+| Beneficiarios registrados | 3 |
+| Familiares | 2 |
+| Funcionarios | 1 |
+| Registros sin titular asociado | 1 |
+| Grupos duplicados por titular y RUT normalizado | 0 |
+| Registros excedentes | 0 |
+
+![Verificación de beneficiarios](95_verificacion_beneficiarios_antes_restriccion.png)
+
+### 27.3. Implementación de la restricción
+
+Se incorporó una restricción UniqueConstraint en el modelo
+Beneficiario, utilizando conjuntamente los campos
+funcionario_titular y rut.
+
+La restricción se aplica a los registros que cuentan con
+un funcionario titular asociado.
+
+Se mantiene la normalización del RUT realizada por el
+formulario y la reutilización de beneficiarios mediante
+get_or_create.
+
+La implementación permite que distintos titulares registren
+al mismo hijo, conservando sus respectivos vínculos.
+
+![Simulación de migración](96_simulacion_migracion_unicidad_beneficiario.png)
+
+### 27.4. Migración y protección de registros existentes
+
+Se incorporó la siguiente migración:
+
+0016_beneficiario_uniq_beneficiario_titular_rut.py
+
+Antes de crear la restricción, la migración comprueba
+los registros existentes asociados a un titular para
+detectar duplicados y formatos inconsistentes de RUT.
+
+Si existen incompatibilidades, la migración se detiene
+para permitir su revisión, sin eliminar automáticamente
+beneficiarios ni solicitudes relacionadas.
+
+En el entorno local la migración se aplicó correctamente.
+
+![Plan de migración](97_verificacion_plan_migracion_unicidad.png)
+
+![Migración aplicada](98_migracion_unicidad_beneficiario_aplicada.png)
+
+### 27.5. Pruebas automatizadas de unicidad y concurrencia
+
+Se incorporaron seis pruebas automatizadas específicas.
+
+| Validación | Resultado |
+|---|---|
+| Bloqueo de duplicados del mismo titular y RUT | Aprobada |
+| Registro del mismo hijo por distintos titulares | Aprobada |
+| Registro de distintos hijos por un mismo titular | Aprobada |
+| Reutilización de beneficiarios existentes | Aprobada |
+| Conservación de los datos originales | Aprobada |
+| Prevención de duplicados ante solicitudes simultáneas | Aprobada |
+
+La prueba de concurrencia utilizó dos conexiones independientes
+a PostgreSQL para simular operaciones simultáneas.
+
+Se comprobó la creación de dos solicitudes vinculadas
+a un único registro de beneficiario.
+
+Resultado: 6 de 6 pruebas aprobadas.
+
+![Pruebas de unicidad](99_pruebas_unicidad_concurrencia_beneficiarios.png)
+
+### 27.6. Pruebas generales posteriores a la corrección
+
+| Indicador | Resultado |
+|---|---:|
+| Pruebas anteriores | 195 |
+| Nuevas pruebas | 6 |
+| Total ejecutadas | 201 |
+| Pruebas aprobadas | 201 |
+| Fallos | 0 |
+| Errores | 0 |
+| Porcentaje de aprobación | 100 % |
+| Tiempo de ejecución | 127,542 segundos |
+
+![Pruebas generales](100_pruebas_generales_201_aprobadas.png)
+
+### 27.7. Conclusión
+
+Se implementó la prevención de duplicados por titular y RUT
+almacenado en la base de datos, manteniendo la posibilidad
+de registrar un mismo familiar bajo distintos titulares.
+
+La migración se aplicó satisfactoriamente en el entorno local
+y las 201 pruebas automatizadas finalizaron sin fallos.
+
+Estos resultados actualizan los resultados generales
+documentados en las secciones anteriores.
+
+Queda pendiente la revisión independiente de la corrección
+en el entorno de integración.
