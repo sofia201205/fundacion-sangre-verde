@@ -35,6 +35,42 @@ class AportesYRecordatoriosTests(TestCase):
         self.assertEqual(len(mail.outbox), 0)
         self.assertEqual(RecordatorioAporte.objects.count(), 0)
 
+    def test_no_envia_recordatorios_ni_muestra_datos_si_configuracion_esta_incompleta(self):
+        ConfiguracionAportes.objects.create(
+            titular="Fundación Sangre Verde",
+            rut="   ",
+            banco="BancoEstado",
+            tipo_cuenta="Cuenta Corriente",
+            numero_cuenta="",
+            correo_contacto="aportes@sangreverde.cl",
+        )
+        mail.outbox.clear()
+
+        enviados = ejecutar_envio_recordatorios_mensuales()
+        self.assertEqual(enviados, 0)
+        self.assertEqual(len(mail.outbox), 0)
+        self.assertIsNone(ConfiguracionAportes.obtener_vigente_valida())
+
+    def test_evita_duplicados_si_hay_envio_pendiente_en_curso(self):
+        ConfiguracionAportes.objects.create(
+            titular="Fundación Sangre Verde",
+            rut="65.123.456-7",
+            banco="BancoEstado",
+            tipo_cuenta="Cuenta Corriente",
+            numero_cuenta="987654321",
+            correo_contacto="aportes@sangreverde.cl",
+        )
+        RecordatorioAporte.objects.create(
+            aportante=self.aportante,
+            mensaje="En proceso",
+            estado="Pendiente",
+        )
+        mail.outbox.clear()
+
+        enviados = ejecutar_envio_recordatorios_mensuales()
+        self.assertEqual(enviados, 0)
+        self.assertEqual(len(mail.outbox), 0)
+
     @override_settings(SITE_URL="https://sangreverde.cl")
     def test_envia_recordatorio_con_dominio_configurado_y_evita_duplicado_mensual(self):
         ConfiguracionAportes.objects.create(
@@ -75,3 +111,4 @@ class AportesYRecordatoriosTests(TestCase):
         self.assertEqual(enviados, 0)
         registro = RecordatorioAporte.objects.get(aportante=self.aportante)
         self.assertEqual(registro.estado, "Fallido")
+

@@ -7,6 +7,7 @@ from django.conf import settings
 from django.urls import reverse
 from django.utils import timezone
 from .models import AportanteMensual, RecordatorioAporte, ConfiguracionAportes
+from django.db import transaction
 
 # MAR01: Registrar aportante mensual (RF25)
 def registrar_aportante_mensual(request):
@@ -61,9 +62,8 @@ def cancelar_recordatorio(request, token):
 
 # MAR02: Enviar recordatorios mensuales leyendo ConfiguracionAportes (RF26)
 def ejecutar_envio_recordatorios_mensuales(dominio_base=None):
-    config = ConfiguracionAportes.objects.order_by('-fecha_actualizacion', '-id').first()
+    config = ConfiguracionAportes.obtener_vigente_valida()
     if not config:
-        # No enviar recordatorios con datos provisionales si aún no hay configuración oficial
         return 0
 
     if not dominio_base:
@@ -71,37 +71,50 @@ def ejecutar_envio_recordatorios_mensuales(dominio_base=None):
     dominio_base = dominio_base.rstrip('/')
 
     bloque_banco = (
-        f"Titular: {config.titular}\n"
-        f"RUT: {config.rut}\n"
-        f"Banco: {config.banco}\n"
-        f"Tipo de Cuenta: {config.tipo_cuenta}\n"
-        f"Número de Cuenta: {config.numero_cuenta}\n"
-        f"Correo: {config.correo_contacto}"
+        f"Titular: {config.titular.strip()}\n"
+        f"RUT: {config.rut.strip()}\n"
+        f"Banco: {config.banco.strip()}\n"
+        f"Tipo de Cuenta: {config.tipo_cuenta.strip()}\n"
+        f"Número de Cuenta: {config.numero_cuenta.strip()}\n"
+        f"Correo: {config.correo_contacto.strip()}"
     )
 
     ahora = timezone.now()
-    aportantes_activos = AportanteMensual.objects.filter(estado=True)
+    aportantes_ids = list(
+        AportanteMensual.objects.filter(estado=True).values_list('id', flat=True)
+    )
     enviados = 0
 
-    for aportante in aportantes_activos:
-        # Evitar enviar más de un recordatorio exitoso en el mismo mes y año
-        ya_enviado_este_mes = RecordatorioAporte.objects.filter(
-            aportante=aportante,
-            estado='Enviado',
-            fecha_envio__year=ahora.year,
-            fecha_envio__month=ahora.month,
-        ).exists()
-        if ya_enviado_este_mes:
-            continue
+    for aportante_id in aportantes_ids:
+        with transaction.atomic():
+            aportante = AportanteMensual.objects.select_for_update().filter(pk=aportante_id, estado=True).first()
+            if not aportante:
+                continue
 
-        enlace_baja = f"{dominio_base}{reverse('cancelar_recordatorio', args=[aportante.token_cancelacion])}"
-        cuerpo = (
-            f"Hola {aportante.nombres},\n\n"
-            "Muchas gracias por apoyar la labor de la Fundación Sangre Verde.\n"
-            "Te compartimos nuestros datos bancarios oficiales para realizar tu aporte mensual:\n\n"
-            f"{bloque_banco}\n\n"
-            f"Si deseas dejar de recibir estos recordatorios, haz clic aquí: {enlace_baja}"
-        )
+            # Bloquea duplicados incluso en ejecuciones simultáneas (considerando Enviado o Pendiente en curso)
+            ya_procesado_este_mes = RecordatorioAporte.objects.filter(
+                aportante=aportante,
+                estado__in=['Enviado', 'Pendiente'],
+                fecha_envio__year=ahora.year,
+                fecha_envio__month=ahora.month,
+            ).exists()
+            if ya_procesado_este_mes:
+                continue
+
+            enlace_baja = f"{dominio_base}{reverse('cancelar_recordatorio', args=[aportante.token_cancelacion])}"
+            cuerpo = (
+                f"Hola {aportante.nombres},\n\n"
+                "Muchas gracias por apoyar la labor de la Fundación Sangre Verde.\n"
+                "Te compartimos nuestros datos bancarios oficiales para realizar tu aporte mensual:\n\n"
+                f"{bloque_banco}\n\n"
+                f"Si deseas dejar de recibir estos recordatorios, haz clic aquí: {enlace_baja}"
+            )
+
+            registro = RecordatorioAporte.objects.create(
+                aportante=aportante,
+                mensaje=cuerpo,
+                estado='Pendiente',
+            )
 
         try:
             cantidad = send_mail(
@@ -112,13 +125,17 @@ def ejecutar_envio_recordatorios_mensuales(dominio_base=None):
                 fail_silently=False,
             )
             if cantidad > 0:
-                RecordatorioAporte.objects.create(aportante=aportante, mensaje=cuerpo, estado='Enviado')
+                registro.estado = 'Enviado'
+                registro.save(update_fields=['estado'])
                 enviados += 1
             else:
-                RecordatorioAporte.objects.create(aportante=aportante, mensaje=cuerpo, estado='Fallido')
+                registro.estado = 'Fallido'
+                registro.save(update_fields=['estado'])
         except Exception:
-            RecordatorioAporte.objects.create(aportante=aportante, mensaje=cuerpo, estado='Fallido')
+            registro.estado = 'Fallido'
+            registro.save(update_fields=['estado'])
 
     return enviados
+
 
 

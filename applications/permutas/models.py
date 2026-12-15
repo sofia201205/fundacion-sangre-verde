@@ -31,10 +31,10 @@ class SolicitudPermuta(models.Model):
     def __str__(self):
         return f"{self.solicitante} ({self.ciudad_origen} -> {self.ciudad_destino})"
 
-        class Meta:
-            permissions = [
-                ("revisar_permuta", "Puede aprobar o rechazar solicitudes de permuta"),
-            ]
+    class Meta:
+        permissions = [
+            ("revisar_permuta", "Puede aprobar o rechazar solicitudes de permuta"),
+        ]
 
 class DocumentoPermuta(models.Model):
     permuta = models.ForeignKey(SolicitudPermuta, on_delete=models.CASCADE, related_name='documentos')
@@ -53,5 +53,8 @@ class CoincidenciaPermuta(models.Model):
     permuta_2 = models.ForeignKey(SolicitudPermuta, on_delete=models.CASCADE, related_name='coincidencias_como_2')
     fecha = models.DateTimeField(auto_now_add=True)
     estado = models.CharField(max_length=30, default='Notificada')
+
+    class Meta:
+        unique_together = ('permuta_1', 'permuta_2')
 
 
