@@ -1343,3 +1343,404 @@ documentados en las secciones anteriores.
 
 Queda pendiente la revisión independiente de la corrección
 en el entorno de integración.
+
+## 28. Unicidad de beneficiarios titulares y normalización del RUT – 15/12/2026
+
+### 28.1. Objetivo
+
+Atender las observaciones realizadas durante la revisión
+independiente del Pull Request #121, relacionadas con la
+prevención de beneficiarios titulares duplicados y la
+normalización del RUT desde el administrador de Django.
+
+La revisión independiente anterior confirmó la aprobación
+de las 201 pruebas automatizadas y tres comprobaciones
+adicionales de privacidad del comprobante de solicitud HU03.
+
+### 28.2. Diagnóstico previo de registros existentes
+
+Antes de incorporar una nueva restricción se realizó una
+consulta de los beneficiarios existentes en el entorno
+local aislado de pruebas.
+
+| Indicador | Resultado |
+|---|---:|
+| Beneficiarios registrados | 3 |
+| Beneficiarios titulares | 1 |
+| Beneficiarios familiares | 2 |
+| Registros sin vinculación | 0 |
+| Grupos duplicados de titulares | 0 |
+| Grupos duplicados de familiares | 0 |
+| RUT con formato diferente | 0 |
+| RUT vacíos | 0 |
+
+No se detectaron duplicados ni inconsistencias de formato
+en los registros consultados.
+
+![Diagnóstico de beneficiarios](102_diagnostico_beneficiarios_titulares_rut.png)
+
+### 28.3. Implementación de la restricción de unicidad
+
+Se incorporó una restricción de unicidad condicional
+sobre los campos usuario y RUT del modelo Beneficiario.
+
+La restricción se aplica a los registros que poseen
+un usuario asociado.
+
+Se conservó la restricción anterior correspondiente
+a los beneficiarios familiares, permitiendo que distintos
+titulares puedan registrar al mismo familiar.
+
+La implementación mantiene la reutilización de registros
+existentes mediante get_or_create y refuerza la protección
+frente a solicitudes simultáneas.
+
+### 28.4. Normalización y validación del RUT
+
+Se incorporó el archivo validadores.py para centralizar
+la normalización del RUT de los beneficiarios.
+
+La función compartida se utiliza en el formulario de
+solicitudes y en el administrador de beneficiarios
+de Django.
+
+Se incorporaron las siguientes validaciones:
+
+- Eliminación de puntos, espacios y guiones.
+- Conversión del dígito verificador K a mayúscula.
+- Validación de la longitud del RUT.
+- Validación de caracteres permitidos.
+- Comprobación del dígito verificador mediante módulo 11.
+- Almacenamiento en formato normalizado con guion.
+- Prevención de duplicados por diferencias de formato
+  desde los formularios indicados.
+
+### 28.5. Migración y protección de registros existentes
+
+Se incorporó la migración:
+
+0017_beneficiario_uniq_beneficiario_usuario_rut.py
+
+La migración realiza una comprobación preventiva de
+duplicados y formatos inconsistentes antes de crear
+la nueva restricción.
+
+En caso de encontrar incompatibilidades, la operación
+se detiene para permitir su revisión manual.
+
+La migración no elimina ni modifica automáticamente
+los registros existentes.
+
+Durante la comprobación en PostgreSQL se utiliza un
+bloqueo de tabla para evitar escrituras concurrentes.
+
+Se conservaron las migraciones anteriores, incluyendo
+la 0008, 0015 y 0016.
+
+![Simulación de migración](103_simulacion_migracion_unicidad_titulares.png)
+
+![Verificación del plan de migración](104_verificacion_plan_migracion_titulares.png)
+
+![Migración 0017 aplicada](105_migracion_unicidad_titulares_aplicada.png)
+
+### 28.6. Pruebas automatizadas de titulares y RUT
+
+Se incorporaron 16 pruebas automatizadas adicionales.
+
+| Validación | Cantidad | Resultado |
+|---|---:|---|
+| Unicidad y conservación de titulares | 3 | Aprobadas |
+| Normalización y validación del RUT | 7 | Aprobadas |
+| Administrador de Django | 4 | Aprobadas |
+| Protección de registros ante conflictos | 1 | Aprobada |
+| Concurrencia de titulares | 1 | Aprobada |
+| **Total** | **16** | **Aprobadas** |
+
+La prueba de concurrencia utilizó dos conexiones
+independientes a PostgreSQL y verificó la creación
+de dos solicitudes asociadas a un único beneficiario.
+
+![Pruebas de titulares y RUT](106_pruebas_titulares_normalizacion_rut_16_aprobadas.png)
+
+### 28.7. Resultado general posterior a la corrección
+
+| Indicador | Resultado |
+|---|---:|
+| Pruebas anteriores | 201 |
+| Pruebas nuevas | 16 |
+| Total ejecutadas | 217 |
+| Pruebas aprobadas | 217 |
+| Fallos | 0 |
+| Errores | 0 |
+| Porcentaje de aprobación | 100 % |
+| Tiempo de ejecución | 128,040 segundos |
+
+![217 pruebas aprobadas](107_pruebas_generales_217_aprobadas.png)
+
+
+## 29. Validación de requerimientos con el cliente – 15/12/2026
+
+### 29.1. Confirmación de las áreas oficiales
+
+Mediante la coordinación realizada por Belén con el
+representante de Fundación Sangre Verde se confirmaron
+las cuatro áreas oficiales de atención.
+
+- Psicología.
+- Jurídica.
+- Psicopedagogía.
+- Social.
+
+### 29.2. Confirmación del funcionamiento de áreas congeladas
+
+El representante de la Fundación confirmó los siguientes
+requerimientos:
+
+- El administrador debe poder activar y desactivar
+  manualmente las áreas de atención.
+- Las áreas desactivadas no deben aparecer disponibles
+  para ingresar nuevas solicitudes.
+- Las solicitudes registradas anteriormente deben
+  conservarse.
+- Las horas previamente agendadas deben mantenerse.
+- Los registros anteriores deben poder gestionarse
+  normalmente durante la desactivación.
+- Las áreas deben poder reactivarse cuando vuelvan
+  a estar operativas.
+
+Esta confirmación actualiza el criterio funcional
+documentado anteriormente para las áreas sin
+profesionales disponibles.
+
+![Confirmación de requerimientos del cliente](101_confirmacion_cliente_areas_atencion.png)
+
+
+## 30. Implementación de la gestión de áreas de atención – 15/12/2026
+
+### 30.1. Diagnóstico inicial
+
+Se revisó el modelo AreaAtencion, su configuración en
+el administrador de Django y los filtros utilizados
+en los formularios y vistas de solicitudes.
+
+Se identificó la existencia del campo estado_area,
+que permite representar el estado activo o inactivo
+de cada área.
+
+El diagnóstico inicial del entorno local presentó
+los siguientes resultados:
+
+| Área | Estado | Profesionales activos | Solicitudes |
+|---|---|---:|---:|
+| Psicología | Activa | 1 | 6 |
+| Área de prueba | Activa | 0 | 2 |
+| **Total** | | **1** | **8** |
+
+![Diagnóstico de áreas](108_diagnostico_areas_atencion_existentes.png)
+
+![Solicitudes existentes](109_verificacion_solicitudes_areas_existentes.png)
+
+![Diagnóstico de profesionales](111_diagnostico_profesionales_areas.png)
+
+### 30.2. Administración manual de áreas
+
+Se configuró el administrador de Django para facilitar
+la gestión de las áreas de atención.
+
+Las funcionalidades incorporadas permiten:
+
+- Visualizar el nombre y estado de cada área.
+- Modificar el estado desde el listado administrativo.
+- Filtrar áreas activas e inactivas.
+- Buscar áreas por nombre.
+- Ordenar las áreas alfabéticamente.
+
+Se reutilizó el campo estado_area existente, sin
+incorporar modificaciones adicionales a la estructura
+del modelo.
+
+La activación y desactivación se realiza manualmente
+por personal con permisos administrativos suficientes.
+
+![Validación del administrador](110_validacion_administracion_areas.png)
+
+### 30.3. Configuración de áreas oficiales
+
+Se implementó el comando de administración:
+
+configurar_areas_oficiales
+
+Este comando permite:
+
+- Simular los cambios antes de aplicarlos.
+- Crear las áreas oficiales faltantes.
+- Conservar la configuración de las áreas existentes.
+- Reconocer diferencias de mayúsculas y tildes.
+- Detectar posibles áreas duplicadas.
+- Crear nuevas áreas inicialmente inactivas.
+- Desactivar opcionalmente el área de prueba.
+- Conservar los registros y relaciones existentes.
+
+La creación inicial de áreas inactivas corresponde
+a una decisión preventiva de configuración mientras
+se habilitan los profesionales correspondientes.
+
+![Simulación de configuración](112_simulacion_configuracion_areas_oficiales.png)
+
+### 30.4. Resultado de la configuración local
+
+| Área | Estado | Solicitudes conservadas |
+|---|---|---:|
+| Psicología | Activa | 6 |
+| Jurídica | Inactiva | 0 |
+| Psicopedagogía | Inactiva | 0 |
+| Social | Inactiva | 0 |
+| Área de prueba | Inactiva | 2 |
+| **Total** | | **8** |
+
+Se conservaron las ocho solicitudes existentes.
+
+El área de prueba fue desactivada, manteniendo sus
+dos solicitudes anteriores.
+
+Se realizó una segunda simulación para comprobar que
+las áreas configuradas fueran reconocidas sin proponer
+la creación de nuevos duplicados.
+
+![Configuración de áreas oficiales](113_configuracion_areas_oficiales_conservacion_solicitudes.png)
+
+### 30.5. Conservación de solicitudes y atenciones anteriores
+
+Se ajustaron los filtros utilizados en la asignación
+de profesionales para permitir la gestión de solicitudes
+aprobadas anteriormente al congelamiento de un área.
+
+Se mantuvieron los controles correspondientes a:
+
+- Profesional activo.
+- Cuenta de usuario habilitada.
+- Profesional perteneciente al área de la solicitud.
+- Solicitud aprobada.
+- Permisos de acceso del coordinador.
+
+Se conservó el filtro de áreas activas para el ingreso
+de nuevas solicitudes.
+
+### 30.6. Pruebas automatizadas de configuración de áreas
+
+Se incorporaron 16 pruebas automatizadas para comprobar
+la configuración, activación, desactivación, reactivación,
+selección y conservación de registros.
+
+Resultado: 16 de 16 pruebas aprobadas.
+
+![Pruebas de áreas de atención](114_pruebas_areas_atencion_16_aprobadas.png)
+
+### 30.7. Pruebas de gestión de áreas congeladas
+
+Se incorporaron 10 pruebas automatizadas adicionales.
+
+| Validación | Resultado |
+|---|---|
+| Conservación del vínculo con la solicitud anterior | Aprobada |
+| Conservación de horas agendadas | Aprobada |
+| Reserva de solicitudes anteriores asignadas | Aprobada |
+| Bloqueo de reservas sin asignación | Aprobada |
+| Reactivación sin pérdida de citas | Aprobada |
+| Visualización de citas por coordinador | Aprobada |
+| Acceso al detalle anterior | Aprobada |
+| Restricción entre coordinadores de distintas áreas | Aprobada |
+| Confirmación de atenciones anteriores | Aprobada |
+| Bloqueo de confirmaciones futuras | Aprobada |
+
+Resultado: 10 de 10 pruebas aprobadas.
+
+![Pruebas de áreas congeladas](115_pruebas_gestion_areas_congeladas_10_aprobadas.png)
+
+### 30.8. Pruebas de asignación profesional
+
+Se incorporaron cuatro pruebas automatizadas para
+comprobar la asignación de profesionales después de
+desactivar un área.
+
+| Validación | Resultado |
+|---|---|
+| Asignación a una solicitud anterior | Aprobada |
+| Rechazo de profesional inactivo | Aprobada |
+| Rechazo de profesional de otra área | Aprobada |
+| Rechazo de profesional con cuenta inactiva | Aprobada |
+
+Resultado: 4 de 4 pruebas aprobadas.
+
+![Pruebas de asignación profesional](116_pruebas_asignacion_area_congelada_4_aprobadas.png)
+
+
+## 31. Consolidación final de pruebas automatizadas – 15/12/2026
+
+### 31.1. Entorno de ejecución
+
+Las pruebas se ejecutaron mediante Docker Compose
+en el entorno local aislado pruebas-paula, utilizando
+Django y PostgreSQL.
+
+Se utilizó el siguiente comando:
+
+    docker compose -p pruebas-paula run --rm --no-deps maintenance python manage.py test
+
+### 31.2. Resultados consolidados
+
+| Conjunto de pruebas | Cantidad |
+|---|---:|
+| Pruebas anteriores | 201 |
+| Unicidad de titulares y normalización del RUT | 16 |
+| Configuración de áreas oficiales | 16 |
+| Gestión de áreas congeladas | 10 |
+| Asignación profesional en áreas congeladas | 4 |
+| **Total** | **247** |
+
+| Indicador | Resultado |
+|---|---:|
+| Pruebas incorporadas durante la jornada | 46 |
+| Pruebas ejecutadas | 247 |
+| Pruebas aprobadas | 247 |
+| Fallos | 0 |
+| Errores | 0 |
+| Porcentaje de aprobación | 100 % |
+| Tiempo de ejecución | 141,535 segundos |
+
+![247 pruebas generales aprobadas](117_pruebas_generales_247_aprobadas.png)
+
+### 31.3. Conclusión
+
+Se completaron las correcciones relacionadas con la
+unicidad de beneficiarios titulares, la normalización
+del RUT y la protección de registros existentes.
+
+También se implementó la administración manual de las
+áreas de atención conforme a los requerimientos
+confirmados por el cliente.
+
+Se comprobó la conservación de las solicitudes anteriores,
+la gestión de atenciones previamente registradas y el
+mantenimiento de las restricciones de acceso evaluadas.
+
+La suite automatizada del proyecto finalizó con
+247 pruebas aprobadas en el entorno local.
+
+Estos resultados actualizan los resultados generales
+documentados en las secciones anteriores.
+
+### 31.4. Consideraciones para la integración
+
+- Aplicar la migración 0017 después de revisar los
+  registros existentes en el entorno correspondiente.
+- Ejecutar inicialmente el comando de configuración
+  de áreas oficiales en modo simulación.
+- Revisar las áreas y sus estados antes de aplicar cambios.
+- Habilitar manualmente las áreas cuando se encuentren
+  operativas.
+- Conservar las solicitudes y atenciones anteriores.
+- Realizar una revisión independiente de los cambios
+  incorporados al Pull Request #121.
+- Ejecutar nuevamente las pruebas después de la integración
+  con la rama principal.

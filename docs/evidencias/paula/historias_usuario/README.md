@@ -75,35 +75,55 @@ comprobaciones adicionales.
 - Registro del mismo beneficiario por distintos titulares.
 - Validación de solicitudes simultáneas.
 - Verificación de registros existentes antes de aplicar la migración 0016.
+- Prevención de beneficiarios titulares duplicados.
+- Normalización del RUT desde el administrador de Django.
+- Protección de registros existentes mediante la migración 0017.
+- Confirmación de las cuatro áreas oficiales con el cliente.
+- Activación y desactivación manual de áreas de atención.
+- Restricción de nuevas solicitudes en áreas congeladas.
+- Conservación de solicitudes y atenciones anteriores.
+- Gestión de reservas y asignaciones en áreas congeladas.
+- Validación de permisos y privacidad entre áreas.
 
 ## 5. Resultados de pruebas automatizadas
 
+Actualización del 15/12/2026.
+
+| Conjunto de pruebas | Cantidad |
+|---|---:|
+| Pruebas generales iniciales | 180 |
+| Notificaciones por correo electrónico | 15 |
+| Unicidad y concurrencia de familiares | 6 |
+| Unicidad de titulares y normalización del RUT | 16 |
+| Configuración de áreas oficiales | 16 |
+| Gestión de áreas congeladas | 10 |
+| Asignación profesional en áreas congeladas | 4 |
+| **Total** | **247** |
+
 | Indicador | Resultado |
 |---|---:|
-| Pruebas generales anteriores | 180 |
-| Pruebas de notificaciones | 15 |
-| Pruebas de unicidad y concurrencia de beneficiarios | 6 |
-| Total de pruebas ejecutadas | 201 |
-| Pruebas aprobadas | 201 |
+| Pruebas ejecutadas | 247 |
+| Pruebas aprobadas | 247 |
 | Fallos | 0 |
 | Errores | 0 |
 | Porcentaje de aprobación | 100 % |
+| Tiempo de ejecución | 141,535 segundos |
 
 Los resultados corresponden a la ejecución local de la
-suite automatizada del proyecto mediante Docker.
+suite automatizada del proyecto mediante Docker Compose
+y PostgreSQL en el entorno aislado pruebas-paula.
 
-La última ejecución se realizó después de incorporar
-la migración 0016 y la restricción de unicidad de
-beneficiarios por titular y RUT.
+Se incorporaron 46 pruebas adicionales respecto de la
+ejecución anterior de 201 pruebas.
 
-Se verificó que las solicitudes simultáneas no generen
-beneficiarios duplicados y que distintos titulares puedan
-registrar al mismo familiar.
+Se verificó la prevención de beneficiarios duplicados,
+la normalización del RUT, la conservación de registros
+existentes y la gestión de áreas de atención conforme
+a los requerimientos confirmados por el cliente.
 
-Tiempo de ejecución general: 127,542 segundos.
-
-Las evidencias de esta validación se encuentran en el
-apartado 27 de la [documentación general](../README.md).
+Las evidencias correspondientes se encuentran en los
+apartados 28, 29, 30 y 31 de la
+[documentación general](../README.md).
 
 ## 6. Verificación documental
 
@@ -116,17 +136,33 @@ referencias comprobadas.
 
 ## 7. Pendientes de coordinación y validación
 
-- Confirmar las cuatro áreas oficiales de atención con
-  el cliente y comprobar su disponibilidad en el sistema.
-- Validar la recepción efectiva de correos electrónicos
-  mediante la configuración SMTP general.
-- Coordinar con los responsables de cada módulo las
-  validaciones funcionales pendientes.
-- Completar la revisión independiente del PR #121.
+### Validaciones completadas
 
-La implementación de la HU02 corresponde a otra integrante
-del equipo, según la distribución de responsabilidades
-confirmada por la coordinación del proyecto.
+- Confirmación de las cuatro áreas oficiales de atención.
+- Confirmación de la lógica de congelamiento con el cliente.
+- Configuración de áreas oficiales en el entorno local.
+- Validación de la conservación de solicitudes anteriores.
+- Corrección de concurrencia de beneficiarios familiares
+  y titulares.
+- Normalización del RUT en el administrador de Django.
+- Aplicación local de las migraciones 0016 y 0017.
+- Ejecución satisfactoria de 247 pruebas automatizadas.
+
+### Pendientes de integración
+
+- Revisión independiente de las últimas modificaciones incorporadas al Pull Request número 121.
+- Integración de los cambios aprobados a la rama principal.
+- Configuración de las áreas oficiales en el entorno
+  de integración.
+- Validación de la recepción efectiva de correos mediante
+  la configuración SMTP institucional.
+- Ejecución de pruebas generales posteriores a la
+  integración de los módulos.
+
+La implementación de la HU02 corresponde a otra
+integrante del equipo, según la distribución de
+responsabilidades confirmada por la coordinación
+del proyecto.
 
 ## 8. Documentación complementaria
 

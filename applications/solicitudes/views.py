@@ -880,7 +880,6 @@ class AsignarProfesionalView(SolicitudDetalleView):
                         area_id=self.object.area_id,
                         activo=True,
                         usuario__estado_cuenta=True,
-                        area__estado_area=True,
                     )
                     .first()
                 )

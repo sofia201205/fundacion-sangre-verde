@@ -1,9 +1,10 @@
 from django import forms
 
+
 from applications.voluntarios.models import Profesional
 
 from .models import AsignacionSolicitud, Atencion, Beneficiario, RevisionSolicitud, Solicitud
-
+from .validadores import normalizar_rut_beneficiario
 from datetime import datetime
 from django.utils import timezone
 
@@ -99,7 +100,6 @@ class AsignacionSolicitudForm(forms.ModelForm):
                 area_id=solicitud.area_id,
                 activo=True,
                 usuario__estado_cuenta=True,
-                area__estado_area=True,
             )
             .select_related("usuario", "area")
             .order_by("usuario__nombres", "usuario__apellidos")
@@ -292,44 +292,11 @@ class NuevaSolicitudForm(forms.ModelForm):
         if not rut:
             return rut
 
-        rut_limpio = (
-            rut.replace(".", "")
-            .replace("-", "")
-            .replace(" ", "")
-            .upper()
-        )
-
-        if len(rut_limpio) < 8 or len(rut_limpio) > 9:
-            raise forms.ValidationError("Ingresa un RUT válido.")
-
-        cuerpo = rut_limpio[:-1]
-        dv_ingresado = rut_limpio[-1]
-
-        if not cuerpo.isascii() or not cuerpo.isdigit():
-            raise forms.ValidationError("Ingresa un RUT válido.")
-
-        suma = 0
-        multiplicador = 2
-
-        for numero in reversed(cuerpo):
-            suma += int(numero) * multiplicador
-            multiplicador += 1
-
-            if multiplicador == 8:
-                multiplicador = 2
-
-        resto = 11 - (suma % 11)
-
-        if resto == 11:
-            dv_calculado = "0"
-        elif resto == 10:
-            dv_calculado = "K"
-        else:
-            dv_calculado = str(resto)
-
-        if dv_ingresado != dv_calculado:
-            raise forms.ValidationError(
-                "El RUT del familiar no es válido."
-            )
-
-        return f"{cuerpo}-{dv_ingresado}"
+        try:
+            return normalizar_rut_beneficiario(rut)
+        except forms.ValidationError as error:
+            if error.code == "dv_invalido":
+                raise forms.ValidationError(
+                    "El RUT del familiar no es válido."
+                ) from error
+            raise

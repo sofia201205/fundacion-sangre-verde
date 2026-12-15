@@ -100,6 +100,11 @@ class Beneficiario(models.Model):
                 condition=Q(funcionario_titular__isnull=False),
                 name="uniq_beneficiario_titular_rut",
             ),
+            models.UniqueConstraint(
+                fields=["usuario", "rut"],
+                condition=Q(usuario__isnull=False),
+                name="uniq_beneficiario_usuario_rut",
+            ),
         ]
 
     def __str__(self):
