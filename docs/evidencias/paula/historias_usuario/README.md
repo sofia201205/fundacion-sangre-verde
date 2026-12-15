@@ -98,22 +98,23 @@ Actualización del 15/12/2026.
 | Configuración de áreas oficiales | 16 |
 | Gestión de áreas congeladas | 10 |
 | Asignación profesional en áreas congeladas | 4 |
-| **Total** | **247** |
+| Integración y reutilización de titulares por RUT | 5 |
+| **Total** | **252** |
 
 | Indicador | Resultado |
 |---|---:|
-| Pruebas ejecutadas | 247 |
-| Pruebas aprobadas | 247 |
+| Pruebas ejecutadas | 252 |
+| Pruebas aprobadas | 252 |
 | Fallos | 0 |
 | Errores | 0 |
 | Porcentaje de aprobación | 100 % |
-| Tiempo de ejecución | 141,535 segundos |
+| Tiempo de ejecución | 143,572 segundos |
 
 Los resultados corresponden a la ejecución local de la
-suite automatizada del proyecto mediante Docker Compose
-y PostgreSQL en el entorno aislado pruebas-paula.
+suite automatizada del proyecto mediante Docker Compose,
+Django y PostgreSQL en el entorno aislado `pruebas-paula`.
 
-Se incorporaron 46 pruebas adicionales respecto de la
+Se incorporaron 51 pruebas adicionales respecto de la
 ejecución anterior de 201 pruebas.
 
 Se verificó la prevención de beneficiarios duplicados,
@@ -121,8 +122,17 @@ la normalización del RUT, la conservación de registros
 existentes y la gestión de áreas de atención conforme
 a los requerimientos confirmados por el cliente.
 
+Posteriormente, a partir de una observación de la revisión
+independiente, se corrigió la reutilización de beneficiarios
+titulares que presentaban diferencias en el formato del RUT.
+
+Se incorporaron cinco pruebas de integración para comprobar
+la creación de solicitudes y la asignación profesional,
+considerando beneficiarios existentes, registros históricos
+y la separación de información entre distintos usuarios.
+
 Las evidencias correspondientes se encuentran en los
-apartados 28, 29, 30 y 31 de la
+apartados 28, 29, 30, 31 y 32 de la
 [documentación general](../README.md).
 
 ## 6. Verificación documental
@@ -131,8 +141,8 @@ Se realizó una comprobación de las referencias locales de
 imágenes incorporadas en los documentos README mediante
 Markdown.
 
-La revisión no detectó imágenes faltantes entre las
-referencias comprobadas.
+La revisión anterior no detectó imágenes faltantes entre
+las referencias comprobadas.
 
 ## 7. Pendientes de coordinación y validación
 
@@ -146,11 +156,19 @@ referencias comprobadas.
   y titulares.
 - Normalización del RUT en el administrador de Django.
 - Aplicación local de las migraciones 0016 y 0017.
-- Ejecución satisfactoria de 247 pruebas automatizadas.
+- Corrección de la duplicidad de titulares por diferencias
+  en el formato del RUT.
+- Reutilización de beneficiarios históricos en la creación
+  de solicitudes y asignación profesional.
+- Incorporación y aprobación de cinco pruebas adicionales
+  de integración relacionadas con el RUT.
+- Ejecución satisfactoria de 252 pruebas automatizadas locales.
 
 ### Pendientes de integración
 
-- Revisión independiente de las últimas modificaciones incorporadas al Pull Request número 121.
+- Nueva revisión independiente de las últimas correcciones
+  incorporadas al Pull Request número 121, una vez publicadas.
+- Validación conjunta con las pruebas de privacidad.
 - Integración de los cambios aprobados a la rama principal.
 - Configuración de las áreas oficiales en el entorno
   de integración.
@@ -158,11 +176,14 @@ referencias comprobadas.
   la configuración SMTP institucional.
 - Ejecución de pruebas generales posteriores a la
   integración de los módulos.
+- Cierre de las tareas completamente validadas conforme
+  a las indicaciones de la coordinación del proyecto.
 
 La implementación de la HU02 corresponde a otra
 integrante del equipo, según la distribución de
 responsabilidades confirmada por la coordinación
 del proyecto.
+
 
 ## 8. Documentación complementaria
 

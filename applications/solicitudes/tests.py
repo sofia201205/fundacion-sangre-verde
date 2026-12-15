@@ -468,7 +468,7 @@ class NuevaSolicitudFormularioTests(TestCase):
 
         beneficiarios = Beneficiario.objects.filter(
             usuario=self.solicitante,
-            rut=self.solicitante.rut,
+            rut="11111111-1",
         )
 
         self.assertEqual(beneficiarios.count(), 1)

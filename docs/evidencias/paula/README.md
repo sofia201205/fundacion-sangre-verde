@@ -1744,3 +1744,141 @@ documentados en las secciones anteriores.
   incorporados al Pull Request #121.
 - Ejecutar nuevamente las pruebas después de la integración
   con la rama principal.
+
+## 32. Corrección de duplicidad de titulares por formato de RUT – 15/12/2026
+
+### 32.1. Observación de la revisión independiente
+
+Durante la revisión independiente del commit c9df103,
+se comprobó que la migración 0017 y las 250 pruebas
+ejecutadas por la revisora finalizaron correctamente.
+
+Sin embargo, una prueba adicional de integración
+permitió detectar la generación de beneficiarios
+titulares duplicados cuando el RUT del usuario
+contenía puntos y el beneficiario existente tenía
+el RUT normalizado.
+
+La diferencia de formato provocaba que ambos valores
+fueran considerados distintos durante la búsqueda
+del beneficiario.
+
+### 32.2. Corrección implementada
+
+Se modificó el archivo `applications/solicitudes/views.py`
+incorporando la función compartida `_obtener_titular()`.
+
+La corrección se aplicó en los siguientes procesos:
+
+- Creación de nuevas solicitudes de atención.
+- Asignación de solicitudes aprobadas a profesionales.
+
+La implementación permite:
+
+- Normalizar y validar el RUT del solicitante.
+- Buscar beneficiarios existentes del mismo usuario.
+- Reconocer formatos históricos equivalentes del RUT.
+- Reutilizar el beneficiario existente.
+- Conservar los datos originales del beneficiario.
+- Evitar la reutilización de beneficiarios de otros usuarios.
+- Crear nuevos titulares con el RUT normalizado cuando corresponda.
+
+Se mantuvieron las restricciones de unicidad existentes
+y la utilización de `get_or_create`.
+
+La corrección no requirió modificar la migración 0017
+ni eliminar registros históricos.
+
+### 32.3. Pruebas automatizadas de integración
+
+Se incorporó el archivo:
+
+`applications/solicitudes/tests_integracion_rut.py`
+
+También se actualizó una prueba existente en
+`applications/solicitudes/tests.py` para comprobar
+el almacenamiento del RUT normalizado.
+
+Se ejecutaron cinco nuevas pruebas de integración.
+
+| Validación | Resultado |
+|---|---|
+| Asignación reutiliza titular histórico con puntos | Aprobada |
+| Asignación reutiliza titular normalizado | Aprobada |
+| Creación impide reutilizar el titular de otro usuario | Aprobada |
+| Creación reutiliza titular histórico con puntos | Aprobada |
+| Creación reutiliza titular normalizado | Aprobada |
+
+Las pruebas comprobaron la reutilización del identificador
+original del beneficiario y la conservación de sus datos
+en los escenarios evaluados.
+
+| Indicador | Resultado |
+|---|---|
+| Pruebas ejecutadas | 5 |
+| Pruebas aprobadas | 5 |
+| Fallos | 0 |
+| Errores | 0 |
+| Porcentaje de aprobación | 100 % |
+| Tiempo de ejecución | 3,775 segundos |
+
+![Pruebas de integración del RUT de titulares](118_pruebas_integracion_rut_titulares_5_aprobadas.png)
+
+### 32.4. Ejecución de pruebas generales
+
+Posteriormente se ejecutó la suite automatizada completa
+disponible en la rama local `fix/solicitudes-finales`,
+mediante Docker Compose, Django y PostgreSQL.
+
+Se utilizó el entorno aislado `pruebas-paula`.
+
+    docker compose -p pruebas-paula run --rm --no-deps maintenance python manage.py test
+
+| Conjunto de pruebas | Cantidad |
+|---|---:|
+| Pruebas anteriores | 201 |
+| Unicidad de titulares y normalización del RUT | 16 |
+| Configuración de áreas oficiales | 16 |
+| Gestión de áreas congeladas | 10 |
+| Asignación profesional en áreas congeladas | 4 |
+| Integración y reutilización de titulares por RUT | 5 |
+| **Total** | **252** |
+
+| Indicador | Resultado |
+|---|---:|
+| Pruebas adicionales respecto de las 201 anteriores | 51 |
+| Pruebas ejecutadas | 252 |
+| Pruebas aprobadas | 252 |
+| Fallos | 0 |
+| Errores | 0 |
+| Porcentaje de aprobación | 100 % |
+| Tiempo de ejecución | 143,572 segundos |
+
+![252 pruebas generales aprobadas](119_pruebas_generales_252_aprobadas.png)
+
+### 32.5. Conclusión
+
+Se corrigió la duplicidad de beneficiarios titulares
+originada por diferencias en el formato del RUT,
+tanto en la creación de solicitudes como en la
+asignación profesional.
+
+Se comprobó la reutilización de beneficiarios existentes,
+la conservación de registros históricos y la separación
+de beneficiarios pertenecientes a distintos usuarios.
+
+Las cinco nuevas pruebas de integración y las 252
+pruebas generales finalizaron satisfactoriamente
+en el entorno local.
+
+Estos resultados actualizan los resultados generales
+documentados en las secciones anteriores.
+
+### 32.6. Pendientes de integración
+
+- Nueva revisión independiente de la corrección.
+- Validación conjunta con las pruebas de privacidad.
+- Integración de los cambios aprobados mediante el PR #121.
+- Ejecución de pruebas generales posteriores a la integración.
+- Cierre de las tareas completamente validadas conforme
+  a las indicaciones de la coordinación del proyecto.

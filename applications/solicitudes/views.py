@@ -1,6 +1,6 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
-from django.core.exceptions import PermissionDenied
+from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import IntegrityError, transaction
 from django.db.models import Prefetch
 from django.shortcuts import get_object_or_404, redirect, render
@@ -16,6 +16,7 @@ from applications.voluntarios.models import Profesional
 from applications.usuarios.models import Usuario
 
 from .forms import AtencionForm, AsignacionSolicitudForm, EstadoSolicitudForm, RevisionSolicitudForm
+from .validadores import normalizar_rut_beneficiario
 from .notificaciones import enviar_correo_cambio_estado
 from .models import (
     AsignacionProfesional,
@@ -28,6 +29,36 @@ from .models import (
     Solicitud,
     RevisionSolicitud,
 )
+
+
+def _obtener_titular(solicitante):
+    """Reutiliza el titular del mismo usuario sin reescribir datos históricos."""
+    rut = normalizar_rut_beneficiario(solicitante.rut)
+    titulares = Beneficiario.objects.filter(usuario=solicitante)
+    actual = titulares.filter(rut=rut).first()
+    if actual is not None:
+        return actual
+
+    # Los registros anteriores pueden conservar puntos, espacios o una k.
+    for anterior in titulares.order_by("pk"):
+        try:
+            rut_anterior = normalizar_rut_beneficiario(anterior.rut)
+        except ValidationError:
+            continue
+        if rut_anterior == rut:
+            return anterior
+
+    titular, _ = Beneficiario.objects.get_or_create(
+        usuario=solicitante,
+        rut=rut,
+        defaults={
+            "nombres": solicitante.nombres,
+            "apellidos": solicitante.apellidos,
+            "tipo_beneficiario": solicitante.tipo_solicitante,
+            "vinculo_funcionario": "Titular",
+        },
+    )
+    return titular
 
 
 def _obtener_profesional(request):
@@ -915,16 +946,13 @@ class AsignarProfesionalView(SolicitudDetalleView):
                             beneficiario = self.object.beneficiario_registrado
 
                             if beneficiario is None:
-                                beneficiario, _ = Beneficiario.objects.get_or_create(
-                                    usuario=solicitante,
-                                    rut=solicitante.rut,
-                                    defaults={
-                                        "nombres": solicitante.nombres,
-                                        "apellidos": solicitante.apellidos,
-                                        "tipo_beneficiario": solicitante.tipo_solicitante,
-                                        "vinculo_funcionario": "Titular",
-                                    },
-                                )
+                                try:
+                                    beneficiario = _obtener_titular(solicitante)
+                                except ValidationError as error:
+                                    formulario.add_error(None, error)
+                                    return self.render_to_response(
+                                        self.get_context_data(form=formulario)
+                                    )
                             solicitud_atencion, _ = SolicitudAtencion.objects.get_or_create(
                                 solicitud_origen=self.object,
                                 defaults={
@@ -1087,16 +1115,15 @@ def nueva_solicitud(request):
                         },
                     )
                 else:
-                    beneficiario, _ = Beneficiario.objects.get_or_create(
-                        usuario=solicitante,
-                        rut=solicitante.rut,
-                        defaults={
-                            "nombres": solicitante.nombres,
-                            "apellidos": solicitante.apellidos,
-                            "tipo_beneficiario": solicitante.tipo_solicitante,
-                            "vinculo_funcionario": "Titular",
-                        },
-                    )
+                    try:
+                        beneficiario = _obtener_titular(solicitante)
+                    except ValidationError as error:
+                        form.add_error(None, error)
+                        return render(
+                            request,
+                            "solicitudes/nueva_solicitud.html",
+                            {"form": form},
+                        )
 
                 solicitud.beneficiario = str(beneficiario)
                 solicitud.beneficiario_registrado = beneficiario
