@@ -166,3 +166,32 @@ Estos archivos se incluyen como evidencia individual y no modifican las aplicaci
 Para reproducir las pruebas, deben copiarse al directorio de la aplicacion correspondiente dentro de una copia aislada del commit revisado: applications/solicitudes para el PR #121 y applications/permutas para el PR #118.
 
 Las pruebas utilizan datos ficticios y no requieren intervenir la base de datos original.
+
+## 10. Revision final e integracion del PR #121
+
+Fecha: 15/12/2026.
+
+Commit corregido: 13113df.
+
+- Revision de la normalizacion del RUT en los flujos de creacion y asignacion de solicitudes.
+- Reutilizacion de beneficiarios existentes sin modificar registros historicos.
+- Seis pruebas especificas de integracion aprobadas en 5,242 segundos.
+- 256 pruebas generales aprobadas en 176,713 segundos.
+- Se verifico la correccion del defecto reproducido durante la revision independiente anterior.
+- Aprobacion formal del PR #121 mediante GitHub.
+- Integracion en main mediante el commit 64d1814.
+
+### Regresion posterior a la integracion
+
+- Construccion exitosa de Docker en entorno aislado.
+- 256/256 pruebas aprobadas en 175,019 segundos.
+- Cero fallos y errores.
+- Django system check sin problemas.
+- Entorno aislado detenido al finalizar.
+- Base de datos original sin modificaciones.
+
+Las pruebas generales incluyen las 252 pruebas de la rama revisada y cuatro pruebas independientes propias. Las ejecuciones sucesivas no representan pruebas unicas adicionales.
+
+Permanece pendiente la verificacion preventiva de los registros existentes antes de migrar la base original y la recepcion efectiva de correos mediante SMTP institucional.
+
+Estado: PR aprobado, integrado y validado mediante pruebas de regresion.
