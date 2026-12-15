@@ -41,7 +41,7 @@ Usuarios de prueba: `prueba.profesional1` (profesional), `demo.solicitante` (sol
 | 13 | Otro profesional abre la solicitud por la dirección | Página no encontrada (404) | Aprobada | `13_otro_profesional_sin_acceso.png` |
 | 14 | Panel del coordinador (issue #113) | La solicitud muestra la fecha y hora de atención y dice *agendada* | Aprobada | `14_coordinador_ve_la_cita.png` |
 | 15 | Abrir la reserva después de la fecha, sin confirmación del profesional | Dice que la profesional está confirmando si se realizó, no *Realizada*, y no permite cambiar la hora | Aprobada | `15_solicitante_reserva_por_confirmar.png` |
-| 16 | Pruebas automáticas del proyecto en Docker, con la rama actualizada con main (`docker compose run --rm maintenance python manage.py test applications`) | Todas pasan | 171 pruebas OK | — |
+| 16 | Pruebas automáticas del proyecto en Docker, con la rama actualizada con main (`docker compose run --rm maintenance python manage.py test applications`) | Todas pasan | 171 pruebas OK (commit `e106152`) | — |
 
 También se revisó, sin captura aparte porque las pantallas son las mismas: confirmar *Se realizó* desde la lista, la vista Semana de la agenda, la hora reservada en «Mis solicitudes» (con *Cambiar*), el detalle del coordinador y la etiqueta *Por confirmar* en «Mis solicitudes» y en el panel del coordinador.
 
@@ -60,7 +60,7 @@ También se revisó, sin captura aparte porque las pantallas son las mismas: con
 |---|---|
 | Validación del PR #114 (seguridad y Docker) con una instalación desde cero | Observaciones enviadas; Sofía las corrigió en el PR #117 |
 | Revisión del PR #117 | Aprobado después de probar la instalación y las pruebas |
-| Revisión del PR #124 (configuración de correo SMTP) | Aprobado: se probaron los modos consola, STARTTLS y SSL, el rechazo de configuraciones incompletas y la recuperación de contraseña; se dejaron 3 observaciones menores |
+| Revisión del PR #124 (configuración de correo SMTP) | Aprobado. Se comprobó la configuración en modo consola, STARTTLS y SSL con datos ficticios, el rechazo de configuraciones incompletas y el envío del correo de recuperación de contraseña en modo consola. No se envió ni se recibió ningún correo real: la entrega a casillas institucionales queda pendiente de las credenciales de la Fundación. Se dejaron 3 observaciones menores. |
 | EP03 (issue #7), compartida con Paula | Participación individual documentada en el issue |
 | Issue #113: citas que no aparecían en el panel del coordinador | Corregido en el PR #120, coordinado con Paula |
 | Evidencias de las HU07 y HU08 | Textos y capturas actualizadas entregadas a Paula |
