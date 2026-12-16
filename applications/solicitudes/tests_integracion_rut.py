@@ -7,7 +7,10 @@ from .models import Beneficiario, Solicitud, SolicitudAtencion
 from .tests_reserva import ReservaBase
 
 
-class IntegracionRutTitularTests(ReservaBase):
+from .tests_documentos_solicitud import DocumentosDePrueba
+
+
+class IntegracionRutTitularTests(DocumentosDePrueba, ReservaBase):
     def preparar_ruts(self, usuario, historico):
         self.solicitante.rut = usuario
         self.solicitante.save(update_fields=["rut"])
@@ -24,6 +27,7 @@ class IntegracionRutTitularTests(ReservaBase):
             reverse("solicitudes:nueva_solicitud"),
             {
                 "area": self.area.pk,
+                **self.documentos(),
                 "motivo": "Solicitud de apoyo profesional",
                 "antecedentes": "Antecedentes de prueba",
                 "tipo_beneficiario": "titular",
