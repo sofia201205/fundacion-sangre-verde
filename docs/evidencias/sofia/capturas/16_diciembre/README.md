@@ -40,3 +40,29 @@ Todas las verificaciones se realizaron en entornos aislados de Docker con datos 
 
 - Seguimiento del contenido institucional solicitado a la Fundación (gestión de la PO). Se propuso registrarlo en un issue y repartir su incorporación entre integrantes distintas de la PO.
 - Orientación a la PO para documentar su contribución individual en EP02 (issue #6) con commits, PR o evidencias verificables.
+
+## 6. Revisión funcional completa de la plataforma (tarde)
+
+Recorrido por todos los roles (visitante, solicitante, profesional, coordinador y administrador), en escritorio y en vista móvil, en un entorno aislado con datos ficticios. Hallazgos registrados como issues y asignados a sus responsables:
+
+- Issue #136 (Mariana): el formulario de inscripción al aporte mensual aparece en el menú del administrador y no en la página pública; los datos bancarios siguen como provisionales.
+- Issue #137 (Paula y Stefania): falta indicar qué fotografías y documentos adjuntar en la solicitud de atención.
+- Issue #138 (Belén): confirmar con la Fundación si el registro debe pedir un documento de acreditación. El cliente respondió que se debe pedir la TICAR y la cédula de identidad; queda pendiente acordar el plazo de implementación.
+
+Se verificó que la edición de usuarios por el administrador sincroniza la contraseña de la cuenta de inicio de sesión y del perfil (funcionamiento esperado).
+
+## 7. Páginas de error en español (PR #139 — propio, código)
+
+- La dirección inexistente mostraba la página técnica por defecto, en inglés.
+- Se agregaron `templates/404.html`, con el diseño del sitio, y `templates/500.html`, independiente de la plantilla base (commit `455b650`).
+- 2 pruebas nuevas; 13 pruebas de `applications.core`: **OK**. Verificación visual de la página 404.
+- Revisora solicitada: Stefania.
+
+## 8. Corrección de seguridad en información institucional y publicaciones (PR #140 — propio, código)
+
+- Barrido de todas las vistas del proyecto para detectar vistas sin control de acceso.
+- Se encontraron 6 vistas en `applications/core/views.py` sin sesión ni permisos: `editar_informacion_institucional`, `gestionar_publicaciones`, `crear_publicacion`, `editar_publicacion`, `archivar_publicacion` y `eliminar_publicacion`. Cualquier visitante podía modificar la información institucional o crear, editar y eliminar publicaciones.
+- Se agregó `@staff_member_required` a las 6 (commits `8d83861` y `64eb655`).
+- 9 pruebas nuevas de permisos; 22 pruebas de `applications.core`: **OK**.
+- Las vistas de solicitudes, usuarios, permutas y voluntariado se revisaron y ya estaban protegidas.
+- Revisora solicitada: Mariana.
