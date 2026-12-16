@@ -66,3 +66,34 @@ Se verificó que la edición de usuarios por el administrador sincroniza la cont
 - 9 pruebas nuevas de permisos; 22 pruebas de `applications.core`: **OK**.
 - Las vistas de solicitudes, usuarios, permutas y voluntariado se revisaron y ya estaban protegidas.
 - Revisora solicitada: Mariana.
+
+## 9. Integración del PR #134
+
+- Tras la aprobación de Javiera y la corrección de sus observaciones (commit `54d93c1`), se integró a `main` (merge `630ebff`).
+
+## 10. Revisión de la limpieza de respaldos en la rama de Mariana (PR #118)
+
+- Mariana informó que eliminó los respaldos y las imágenes de prueba de su rama. La rama fue reescrita (`079f4bf` → `078b142`).
+- Se verificó que la diferencia entre ambos commits solo elimina archivos de `backups/` y archivos de prueba de `credenciales_privadas`, y agrega `backups/` a `.gitignore`. Ningún commit de la rama contiene la carpeta `backups/`.
+- Se detectó que, al reescribir el historial, la rama quedó sin base común con `main` (`no merge base`). Integrarla tal como está eliminaría de `main` evidencias de Paula, el manual de uso y las migraciones 0012 a 0017 de solicitudes.
+- Se comprobó que el commit `064edbd` de su rama es idéntico a `main` en el merge del PR #127 (`550717b`), lo que permitió aislar su trabajo real: 22 archivos. Se revisaron los archivos fuera de su módulo (`core/views.py`, `config/settings/base.py`, `docker-compose.yml`): los cambios son intencionales. Tres archivos que solo eliminaban líneas en blanco se excluyeron.
+- Se enviaron a Mariana los pasos para trasladar su trabajo a una rama nueva basada en `main`, con sus propios commits, ejecutar las pruebas y cerrar el PR #118 con la explicación.
+
+## 11. Documentos de acreditación en el registro público (PR #141 — propio, código)
+
+- Según la respuesta del cliente registrada en el issue #138, al crear una cuenta se debe adjuntar la TICAR y la cédula de identidad, y el administrador debe revisarlas antes de habilitar la cuenta.
+- Campos `documento_ticar` y `documento_cedula` en el perfil `Usuario`, almacenados en `documentos_privados/registro/` (no públicos). La migración 0007 solo agrega campos opcionales en la base de datos, por lo que no afecta a las cuentas existentes.
+- Ambos documentos son obligatorios en el formulario de registro. Se aceptan PDF, JPG o PNG de hasta 5 MB y se valida que el contenido corresponda al formato.
+- Enlaces «Ver TICAR» y «Ver cédula» en la lista de usuarios. La descarga solo está permitida al administrador general (sin sesión se redirige; otros usuarios reciben 403).
+- 6 pruebas nuevas: **OK**. Suite completa: 264 pruebas **OK**. `makemigrations --check`: sin cambios pendientes (commit `c9b3164`).
+- Revisora solicitada: Paula.
+
+## 12. Apoyo a Stefania con su entorno local
+
+- Su entorno no tenía aplicadas las migraciones 0012 a 0014 de solicitudes (ya integradas en `main`), por lo que fallaban «Mi disponibilidad», «Solicitudes asignadas» e «Historial de atenciones».
+- Se le indicó actualizar `main`, revisar el plan de migraciones y respaldar su base local antes de migrar (respaldo verificado, no vacío). Las migraciones se aplicaron correctamente y las tres secciones volvieron a funcionar.
+
+## 13. Coordinación con el cliente (a través de la PO)
+
+- Se preparó un único mensaje con las consultas pendientes, que la PO envió a la Fundación.
+- Respuestas: la TICAR y la cédula sirven para activos, en retiro y familiares (valida el PR #141); al solicitar atención también se deben adjuntar la TICAR y el carnet de identidad (informado a Paula para el issue #137); la visión se solicitará a la secretaria de la Fundación (gestión de la PO); el manual y las instrucciones de respaldo se enviarán al correo del cliente.
