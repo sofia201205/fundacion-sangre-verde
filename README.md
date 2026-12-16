@@ -325,3 +325,5 @@ No eliminar el volumen de PostgreSQL durante este procedimiento.
 ## 15. Manual de usuario
 
 Consulta el [manual de usuario](docs/manual/README.md) para conocer los pasos de uso de la plataforma.
+
+Consulta también el [manual de administración y coordinación](docs/manual/administracion-y-coordinacion.md).
