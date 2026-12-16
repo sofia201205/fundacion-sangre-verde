@@ -401,3 +401,13 @@ La aprobacion se limita al criterio efectivamente comprobado.
 
 Las restantes pruebas corresponden a una revalidacion de casos previos.
 No se contabilizan como pruebas unicas adicionales a la regresion anterior.
+
+## 19. Cierre de EP02 y revisiones formales complementarias
+
+- Issue #6 (EP02): cerrado como completado tras verificar sus seis criterios originales. Estado del tablero: Done.
+- PR #126: solicitud formal de cambios sobre el commit 05a94c1.
+- PR #130: solicitud formal de cambios sobre el commit c799c16.
+- PR #131: solicitud formal de cambios sobre el commit 357ae64.
+- PR #128: evidencias actualizadas, sin conflictos y pendientes de revision externa.
+
+Los PR con observaciones permanecen abiertos hasta que sus responsables incorporen y demuestren las correcciones.
