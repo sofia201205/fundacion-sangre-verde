@@ -275,3 +275,26 @@ Commit evaluado: 827ec71.
 La ejecucion incluye 255 pruebas incorporadas al proyecto y cuatro pruebas independientes propias. Los resultados de ejecuciones anteriores no se contabilizan como pruebas unicas adicionales.
 
 Estado: regresion integrada exitosa.
+
+## 15. Revision independiente y cierre de EP03
+
+Fecha: 15/12/2026.
+Issue: #7.
+Commit evaluado: 827ec71.
+
+- Revision de los seis criterios originales de la epica.
+- Verificacion de las contribuciones individuales de Paula y Javiera.
+- Elaboracion de cuatro pruebas independientes de interfaz inicial, archivos estaticos y acceso administrativo.
+- Resultado: 4/4 pruebas aprobadas en 0,417 segundos.
+- Revision visual de pagina inicial, identidad institucional, navegacion y pie de pagina.
+- Comprobacion visual del formulario de autenticacion administrativa.
+- Entorno aislado de Docker utilizado mediante el puerto 8001.
+- Cierre formal del issue con comentario de validacion.
+- Estado del proyecto actualizado a Done.
+- Contenedores detenidos al finalizar.
+
+Archivo de pruebas: [Revision independiente EP03](pruebas_independientes/tests_ep03_revision.py).
+
+Las cuatro pruebas se ejecutaron por separado de la regresion anterior de 259 pruebas. No se modifico la base de datos original.
+
+Estado: EP03 finalizada.
