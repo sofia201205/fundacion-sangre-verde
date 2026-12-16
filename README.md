@@ -321,3 +321,7 @@ docker compose exec web python manage.py check
 Abrir http://localhost:8000/ y verificar las funcionalidades.
 
 No eliminar el volumen de PostgreSQL durante este procedimiento.
+
+## 15. Manual de usuario
+
+Consulta el [manual de usuario](docs/manual/README.md) para conocer los pasos de uso de la plataforma.
