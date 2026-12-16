@@ -1,3 +1,7 @@
+from django.http import FileResponse, Http404
+from django.shortcuts import get_object_or_404
+
+from .models import Usuario
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth import get_user_model
@@ -278,7 +282,7 @@ def deshabilitar_usuario(request, usuario_id):
 
 def registrar_cuenta(request):
     if request.method == "POST":
-        form = RegistroPublicoForm(request.POST)
+        form = RegistroPublicoForm(request.POST, request.FILES)
 
         if form.is_valid():
             User = get_user_model()
@@ -372,3 +376,38 @@ def habilitar_usuario(request, usuario_id):
         usuario.save(update_fields=["estado_cuenta"])
 
     return redirect("usuarios:lista_usuarios")
+
+@login_required
+def descargar_documento_registro(request, usuario_id, tipo):
+    if not _es_administrador_general(request.user):
+        return HttpResponseForbidden(
+            "No tienes permisos para ver los documentos de registro."
+        )
+
+    campos = {
+        "ticar": "documento_ticar",
+        "cedula": "documento_cedula",
+    }
+
+    if tipo not in campos:
+        raise Http404("Documento no encontrado.")
+
+    usuario = get_object_or_404(Usuario, pk=usuario_id)
+    documento = getattr(usuario, campos[tipo])
+
+    if not documento:
+        raise Http404("El usuario no adjuntó este documento.")
+
+    try:
+        archivo = documento.open("rb")
+    except (OSError, ValueError):
+        raise Http404("El archivo no está disponible.")
+
+    respuesta = FileResponse(
+        archivo,
+        as_attachment=True,
+        filename=documento.name.rsplit("/", 1)[-1],
+        content_type="application/octet-stream",
+    )
+    respuesta["Cache-Control"] = "private, no-store"
+    return respuesta
