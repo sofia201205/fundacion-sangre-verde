@@ -19,12 +19,13 @@ fi
 
 DUMP_NAME=$(basename "${DUMP_FILE}")
 WEB_DETENIDO=false
+MANTENER_WEB_DETENIDO=false
 TMP_DIR=$(mktemp -d)
 
 cleanup() {
   rm -rf "${TMP_DIR}"
   docker compose exec -T db rm -f "/tmp/${DUMP_NAME}" >/dev/null 2>&1 || true
-  if [ "${WEB_DETENIDO}" = true ]; then
+  if [ "${WEB_DETENIDO}" = true ] && [ "${MANTENER_WEB_DETENIDO}" = false ]; then
     docker compose start web >/dev/null 2>&1 || true
   fi
 }
@@ -53,7 +54,6 @@ if [ -n "${MEDIA_FILE}" ]; then
   tar -tzf "${MEDIA_FILE}" > /dev/null
   tar -xzf "${MEDIA_FILE}" -C "${TMP_DIR}"
 
-  # Punto 6: Validar estructura de carpetas esperada, no solo conteo de archivos
   if [ ! -d "${TMP_DIR}/media" ] && [ ! -d "${TMP_DIR}/documentos_privados" ]; then
     echo "Error: Estructura inválida en ${MEDIA_FILE}. Faltan directorios 'media' o 'documentos_privados'." >&2
     exit 1
@@ -77,7 +77,6 @@ find media documentos_privados -type f 2>/dev/null | sort
 
 # 4. RESTAURACIÓN (AISLADA EN BD ALTERNATIVA vs ENTORNO PRINCIPAL)
 if [ -n "${BD_ALTERNATIVA}" ]; then
-  # Punto 4: Validar nombre seguro y que la BD alternativa sea distinta de la principal
   if [[ ! "${BD_ALTERNATIVA}" =~ ^[a-zA-Z0-9_]+$ ]]; then
     echo "Error: Nombre de base alternativa inválido. Use solo letras, números y guiones bajos." >&2
     exit 1
@@ -89,7 +88,6 @@ if [ -n "${BD_ALTERNATIVA}" ]; then
     exit 1
   fi
 
-  # Punto 4: Evitar eliminar bases existentes sin autorización explícita
   DB_EXISTE=$(docker compose exec -T db sh -c "psql -U \"\$POSTGRES_USER\" -d postgres -tAc \"SELECT 1 FROM pg_database WHERE datname='${BD_ALTERNATIVA}'\"" | tr -d '[:space:]')
   if [ "${DB_EXISTE}" = "1" ]; then
     echo "ADVERTENCIA: La base de datos alternativa '${BD_ALTERNATIVA}' ya existe y será eliminada."
@@ -103,7 +101,6 @@ if [ -n "${BD_ALTERNATIVA}" ]; then
 
   echo "[4/5] Ejecutando restauración aislada en BD alternativa: ${BD_ALTERNATIVA}..."
   docker compose exec -T db sh -c "psql -U \"\$POSTGRES_USER\" -d postgres -c 'CREATE DATABASE \"${BD_ALTERNATIVA}\";'"
-  # Punto 3: Recuperar --exit-on-error y --single-transaction
   docker compose exec -T db sh -c "pg_restore -U \"\$POSTGRES_USER\" -d \"${BD_ALTERNATIVA}\" --exit-on-error --single-transaction --no-owner \"/tmp/${DUMP_NAME}\""
 
   CARPETA_PRUEBA="backups/prueba_aislada_$(date +%Y%m%d_%H%M%S)"
@@ -116,9 +113,7 @@ if [ -n "${BD_ALTERNATIVA}" ]; then
   echo " -> Archivos recuperados en ${CARPETA_PRUEBA}: ${CONTEO_AISLADO}"
   find "${CARPETA_PRUEBA}" -type f | sort
   echo "Restauración en BD alternativa completada sin alterar el entorno principal."
-
 else
-  # Punto 1: Advertencia y confirmación explícita antes de sobrescribir el entorno principal
   echo "=================================================================="
   echo "ADVERTENCIA CRÍTICA: Está a punto de sobrescribir la base de datos"
   echo "principal y los documentos actuales de Fundación Sangre Verde."
@@ -129,12 +124,10 @@ else
     exit 1
   fi
 
-  # Punto 2: Detener el servicio web antes de intervenir el entorno principal
   echo "[4/5] Deteniendo servicio web antes de intervenir el entorno principal..."
   docker compose stop web
   WEB_DETENIDO=true
 
-  # Punto 6: Generar y verificar integridad + estructura del respaldo preventivo
   echo "Generando y verificando respaldo preventivo obligatorio..."
   FECHA_PREV=$(date +%Y%m%d_%H%M%S)
   CARPETA_PREV="backups/preventivo_pre_restore_${FECHA_PREV}"
@@ -168,7 +161,6 @@ else
     done
   fi
 
-  # Punto 5: Recuperación ante fallos (rollback) para BD y documentos
   ROLLBACK_DOCS="${TMP_DIR}/rollback_docs"
   mkdir -p "${ROLLBACK_DOCS}"
   BD_MODIFICADA=false
@@ -176,53 +168,80 @@ else
 
   rollback_principal() {
     echo "ERROR DETECTADO: Ejecutando recuperación ante fallos (rollback)..." >&2
+    local rollback_ok=true
+
     if [ "${DOCS_MODIFICADOS}" = true ]; then
-      rm -rf media documentos_privados
-      [ -d "${ROLLBACK_DOCS}/media" ] && mv "${ROLLBACK_DOCS}/media" ./
-      [ -d "${ROLLBACK_DOCS}/documentos_privados" ] && mv "${ROLLBACK_DOCS}/documentos_privados" ./
+      if [ -d "${TMP_DIR}/media" ]; then
+        rm -rf media
+        [ -d "${ROLLBACK_DOCS}/media" ] && mv "${ROLLBACK_DOCS}/media" ./
+      fi
+      if [ -d "${TMP_DIR}/documentos_privados" ]; then
+        rm -rf documentos_privados
+        [ -d "${ROLLBACK_DOCS}/documentos_privados" ] && mv "${ROLLBACK_DOCS}/documentos_privados" ./
+      fi
       echo " -> Documentos restaurados a su estado previo." >&2
     fi
+
     if [ "${BD_MODIFICADA}" = true ]; then
-      docker compose cp "${CARPETA_PREV}/${PREV_DUMP_NAME}" "db:/tmp/${PREV_DUMP_NAME}" >/dev/null 2>&1 || true
-      docker compose exec -T db sh -c "pg_restore -U \"\$POSTGRES_USER\" -d \"\$POSTGRES_DB\" --exit-on-error --single-transaction --clean --if-exists --no-owner \"/tmp/${PREV_DUMP_NAME}\"" >/dev/null 2>&1 || true
-      docker compose exec -T db rm -f "/tmp/${PREV_DUMP_NAME}" >/dev/null 2>&1 || true
-      echo " -> Base de datos revertida usando el respaldo preventivo." >&2
+      if docker compose cp "${CARPETA_PREV}/${PREV_DUMP_NAME}" "db:/tmp/${PREV_DUMP_NAME}" && \
+         docker compose exec -T db sh -c "pg_restore -U \"\$POSTGRES_USER\" -d \"\$POSTGRES_DB\" --exit-on-error --single-transaction --clean --if-exists --no-owner \"/tmp/${PREV_DUMP_NAME}\"" && \
+         docker compose exec -T db sh -c "psql -U \"\$POSTGRES_USER\" -d \"\$POSTGRES_DB\" -c 'SELECT 1;' > /dev/null"; then
+        docker compose exec -T db rm -f "/tmp/${PREV_DUMP_NAME}" >/dev/null 2>&1 || true
+        echo " -> Base de datos revertida y verificada con éxito usando el respaldo preventivo." >&2
+      else
+        docker compose exec -T db rm -f "/tmp/${PREV_DUMP_NAME}" >/dev/null 2>&1 || true
+        echo " [CRÍTICO] Falló el rollback de la base de datos." >&2
+        rollback_ok=false
+      fi
     fi
-    if [ "${WEB_DETENIDO}" = true ]; then
-      docker compose start web >/dev/null 2>&1 || true
-      WEB_DETENIDO=false
+
+    if [ "${rollback_ok}" = true ]; then
+      if [ "${WEB_DETENIDO}" = true ]; then
+        docker compose start web >/dev/null 2>&1 || true
+        WEB_DETENIDO=false
+      fi
+    else
+      MANTENER_WEB_DETENIDO=true
+      echo "==================================================================" >&2
+      echo "[EMERGENCIA] La recuperación falló. El servicio web permanece DETENIDO." >&2
+      echo "Respaldos conservados para recuperación manual:" >&2
+      echo "  - Respaldo preventivo: ${CARPETA_PREV}" >&2
+      echo "  - Respaldo seleccionado: ${CARPETA_RESPALDO}" >&2
+      echo "==================================================================" >&2
     fi
   }
   trap rollback_principal ERR
 
-  # Punto 3 y 5: Restaurar PostgreSQL PRIMERO con --exit-on-error y --single-transaction
   echo "Restaurando base de datos principal..."
   BD_MODIFICADA=true
   docker compose exec -T db sh -c "pg_restore -U \"\$POSTGRES_USER\" -d \"\$POSTGRES_DB\" --exit-on-error --single-transaction --clean --if-exists --no-owner \"/tmp/${DUMP_NAME}\""
 
-  # Punto 5: Reemplazar documentos SOLO después de confirmar éxito en PostgreSQL
   if [ -n "${MEDIA_FILE}" ]; then
-    echo "Base de datos restaurada con éxito. Reemplazando documentos..."
-    [ -d "media" ] && cp -a "media" "${ROLLBACK_DOCS}/"
-    [ -d "documentos_privados" ] && cp -a "documentos_privados" "${ROLLBACK_DOCS}/"
-
-    DOCS_MODIFICADOS=true
-    [ -d "media" ] && rm -rf media/*
-    [ -d "documentos_privados" ] && rm -rf documentos_privados/*
-
+    echo "Base de datos restaurada con éxito. Reemplazando documentos incluidos en el respaldo..."
+    
     if [ -d "${TMP_DIR}/media" ]; then
+      [ -d "media" ] && cp -a "media" "${ROLLBACK_DOCS}/"
+      DOCS_MODIFICADOS=true
+      rm -rf media
       mkdir -p media
       cp -r "${TMP_DIR}/media/." media/
+    else
+      echo " -> Carpeta 'media/' no incluida en el respaldo; se conserva intacta."
     fi
+
     if [ -d "${TMP_DIR}/documentos_privados" ]; then
+      [ -d "documentos_privados" ] && cp -a "documentos_privados" "${ROLLBACK_DOCS}/"
+      DOCS_MODIFICADOS=true
+      rm -rf documentos_privados
       mkdir -p documentos_privados
       cp -r "${TMP_DIR}/documentos_privados/." documentos_privados/
+    else
+      echo " -> Carpeta 'documentos_privados/' no incluida en el respaldo; se conserva intacta."
     fi
   fi
 
   trap - ERR
 
-  # 5. EVIDENCIA DESPUÉS E INICIO DEL SERVICIO WEB
   echo "[5/5] Registrando evidencia DESPUÉS de la restauración..."
   CONTEO_DESPUES=$(find media documentos_privados -type f 2>/dev/null | wc -l | tr -d ' ')
   echo " -> Archivos recuperados en entorno principal: ${CONTEO_DESPUES}"

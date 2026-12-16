@@ -5,16 +5,20 @@ FECHA=$(date +%Y%m%d_%H%M%S)
 CARPETA="backups/respaldo_fsv_${FECHA}"
 ARCHIVO_DB="respaldo_fsv_${FECHA}.dump"
 ARCHIVO_MEDIA="archivos_fsv_${FECHA}.tar.gz"
+RESPALDO_OK=false
 
 mkdir -p "${CARPETA}"
 
-# Limpieza automática ante fallos para evitar carpetas de respaldo incompletas o corruptas
-cleanup_on_error() {
-  echo "Error detectado durante el respaldo. Eliminando carpeta incompleta ${CARPETA}..." >&2
+# Punto 4: Limpieza automática ante cualquier fallo o interrupción
+cleanup_on_exit() {
+  local exit_code=$?
   docker compose exec -T db rm -f "/tmp/${ARCHIVO_DB}" >/dev/null 2>&1 || true
-  rm -rf "${CARPETA}"
+  if [ $exit_code -ne 0 ] || [ "${RESPALDO_OK}" != true ]; then
+    echo "Error o interrupción detectada durante el respaldo. Eliminando carpeta incompleta ${CARPETA}..." >&2
+    rm -rf "${CARPETA}"
+  fi
 }
-trap cleanup_on_error ERR
+trap cleanup_on_exit EXIT
 
 echo "[1/3] Generando y validando respaldo de PostgreSQL..."
 docker compose exec -T db sh -c "pg_dump -U \"\$POSTGRES_USER\" -d \"\$POSTGRES_DB\" -F c -f \"/tmp/${ARCHIVO_DB}\""
@@ -38,7 +42,6 @@ CARPETAS=()
 if [ ${#CARPETAS[@]} -gt 0 ]; then
   tar -czf "${CARPETA}/${ARCHIVO_MEDIA}" "${CARPETAS[@]}"
   
-  # Punto 6: Verificar integridad y estructura de carpetas esperada dentro del comprimido
   LISTA_ARCHIVOS=$(tar -tzf "${CARPETA}/${ARCHIVO_MEDIA}")
   for dir in "${CARPETAS[@]}"; do
     if ! echo "${LISTA_ARCHIVOS}" | grep -q "^${dir}/"; then
@@ -64,7 +67,5 @@ echo "[3/3] Generando y comprobando sumas de verificación SHA-256..."
   fi
 )
 
-trap - ERR
+RESPALDO_OK=true
 echo "Respaldo completo y verificado creado exitosamente en ./${CARPETA}"
-
-

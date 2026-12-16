@@ -6,6 +6,7 @@ $Carpeta = "backups\respaldo_fsv_$Fecha"
 $ArchivoDb = "respaldo_fsv_$Fecha.dump"
 $RutaDbLocal = "$Carpeta\$ArchivoDb"
 $ArchivoZip = "$Carpeta\archivos_fsv_$Fecha.zip"
+$RespaldoOk = $false
 
 New-Item -ItemType Directory -Force -Path $Carpeta | Out-Null
 
@@ -36,7 +37,7 @@ try {
     if ($Rutas.Count -gt 0) {
         Compress-Archive -Path $Rutas -DestinationPath $ArchivoZip -Force
 
-        # Punto 6: Verificar integridad y estructura de carpetas esperada dentro del .zip
+        # Verificar integridad y estructura de carpetas esperada dentro del .zip
         $ZipVerificacion = [System.IO.Compression.ZipFile]::OpenRead((Resolve-Path $ArchivoZip))
         try {
             $Entradas = $ZipVerificacion.Entries | ForEach-Object { $_.FullName -replace '\\', '/' }
@@ -55,7 +56,6 @@ try {
     } else {
         Write-Warning "No se encontraron carpetas media/ ni documentos_privados/ en el directorio local."
     }
-
     Write-Host "[3/3] Generando y comprobando sumas de verificación SHA-256 (integridad)..." -ForegroundColor Yellow
     $HashDb = (Get-FileHash $RutaDbLocal -Algorithm SHA256).Hash
     $HashDb | Out-File "$RutaDbLocal.sha256" -Encoding ascii
@@ -71,14 +71,20 @@ try {
         }
     }
 
+    $RespaldoOk = $true
     Write-Host "Respaldo completo y verificado creado exitosamente en .\$Carpeta" -ForegroundColor Green
 }
 catch {
     Write-Error "Error detectado durante el respaldo: $_"
-    docker compose exec -T db rm -f "/tmp/$ArchivoDb" 2>$null | Out-Null
-    if (Test-Path $Carpeta) {
-        Remove-Item -Recurse -Force $Carpeta
-        Write-Warning "Se eliminó la carpeta incompleta .\$Carpeta para evitar respaldos corruptos."
-    }
     exit 1
+}
+finally {
+    # Punto 4: Garantiza limpieza ante error o interrupción (Ctrl+C)
+    if (-not $RespaldoOk) {
+        docker compose exec -T db rm -f "/tmp/$ArchivoDb" 2>$null | Out-Null
+        if (Test-Path $Carpeta) {
+            Remove-Item -Recurse -Force $Carpeta
+            Write-Warning "Se eliminó la carpeta incompleta .\$Carpeta para evitar respaldos corruptos."
+        }
+    }
 }
