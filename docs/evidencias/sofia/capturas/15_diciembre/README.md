@@ -298,3 +298,37 @@ Archivo de pruebas: [Revision independiente EP03](pruebas_independientes/tests_e
 Las cuatro pruebas se ejecutaron por separado de la regresion anterior de 259 pruebas. No se modifico la base de datos original.
 
 Estado: EP03 finalizada.
+
+## 16. Revision nocturna de voluntariado y HU02
+
+Fecha: 15/12/2026.
+
+### Voluntariado - Krishna
+
+Commit revisado: c799c16.
+
+- Revision de 22 pruebas automatizadas incorporadas a su rama.
+- Identificacion de duplicidad en la migracion de Profesional.
+- Identificacion de riesgos de duplicidad por formatos historicos de RUT y correo.
+- Elaboracion de tres pruebas independientes de autorizacion.
+- Ejecucion sobre main, commit 827ec71.
+- Resultado: 3/3 pruebas aprobadas en 1,921 segundos.
+- Confirmacion de proteccion existente mediante la funcion _exigir_admin_voluntariado.
+- Necesidad de conservar dicha proteccion al integrar la rama de voluntariado.
+
+Archivo: [Pruebas independientes de permisos](pruebas_independientes/tests_permisos_revision_independiente.py).
+
+Estado: pendiente de correcciones de migraciones, normalizacion historica y validacion de la rama integrada.
+
+### PR #131 - HU02 de Belen
+
+Commit revisado: 357ae64.
+
+- Revision estatica de formularios, vistas, rutas y plantillas.
+- Verificacion de la lista de campos editables y proteccion CSRF.
+- Identificacion de ajustes pendientes de permisos, validaciones, navegacion y coherencia visual.
+- Solicitud de pruebas automatizadas de edicion y sincronizacion de correo.
+
+Estado: pendiente de correcciones y validacion independiente.
+
+No se modifico la base de datos original.
