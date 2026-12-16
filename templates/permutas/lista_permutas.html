@@ -23,13 +23,31 @@
     </p>
     {% for comp in permutas_compatibles %}
         <div style="background: #FFFFFF; border: 1px solid var(--borde-suave); padding: 1rem 1.2rem; border-radius: 8px; margin-bottom: 0.8rem;">
-            <strong style="color: var(--verde-principal); font-size: 1.05rem;">{{ comp.solicitante.get_full_name }}</strong> ({{ comp.grado }})<br>
+            <strong style="color: var(--verde-principal); font-size: 1.05rem;">{{ comp.solicitante.get_full_name|default:comp.solicitante.email }}</strong> ({{ comp.grado }})<br>
             <span style="font-size: 0.92rem;"><strong>Ruta recíproca:</strong> {{ comp.ciudad_origen }} ⇄ {{ comp.ciudad_destino }}</span><br>
             <span style="font-size: 0.92rem; color: var(--verde-oliva);"><strong>Correo:</strong> {{ comp.solicitante.email }}</span>
         </div>
     {% endfor %}
 </div>
 {% endif %}
+
+{% if mis_solicitudes %}
+<div class="tarjeta">
+  <h2 style="color: var(--verde-principal); margin-bottom: 0.8rem;">Mis Solicitudes de Permuta</h2>
+  {% for s in mis_solicitudes %}
+    <div style="border: 1px solid var(--borde-suave); border-radius: 8px; padding: 0.9rem 1.1rem; margin-bottom: 0.7rem;">
+      <strong>{{ s.ciudad_origen }} → {{ s.ciudad_destino }}</strong> ({{ s.grado }}) —
+      <span>Estado: <strong>{{ s.get_estado_display }}</strong></span>
+      {% if s.estado == 'rechazada' and s.motivo_rechazo %}
+        <p style="color: #842029; background: #f8d7da; padding: 0.5rem 0.75rem; border-radius: 6px; margin-top: 0.5rem; margin-bottom: 0; font-size: 0.9rem;">
+          <strong>Motivo del rechazo:</strong> {{ s.motivo_rechazo }}
+        </p>
+      {% endif %}
+    </div>
+  {% endfor %}
+</div>
+{% endif %}
+
 
 <div class="tarjeta">
     <h2 style="color: var(--verde-principal); margin-bottom: 0.5rem;">Solicitudes de Permuta Disponibles</h2>
