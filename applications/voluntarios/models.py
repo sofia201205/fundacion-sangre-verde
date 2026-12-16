@@ -35,6 +35,37 @@ class PostulacionVoluntario(models.Model):
 
     fecha_postulacion = models.DateTimeField(auto_now_add=True)
 
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["rut"],
+                condition=models.Q(
+                    estado__in=["pendiente", "aprobada"]
+                ),
+                name="uniq_vol_post_activa_rut",
+            ),
+            models.UniqueConstraint(
+                fields=["correo"],
+                condition=models.Q(
+                    estado__in=["pendiente", "aprobada"]
+                ),
+                name="uniq_vol_post_activa_correo",
+            ),
+        ]
+
+    def save(self, *args, **kwargs):
+        if self.rut:
+            self.rut = (
+                self.rut.replace(".", "")
+                .replace(" ", "")
+                .upper()
+            )
+
+        if self.correo:
+            self.correo = self.correo.strip().lower()
+
+        super().save(*args, **kwargs)
+
     def __str__(self):
         return f"{self.nombres} {self.apellidos} - {self.estado}"
 

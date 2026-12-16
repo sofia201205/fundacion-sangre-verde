@@ -1,6 +1,6 @@
 
 from django.shortcuts import render, redirect, get_object_or_404
-from django.db import transaction
+from django.db import transaction, IntegrityError
 from django.contrib.auth.decorators import login_required
 from django.http import FileResponse
 from django.core.exceptions import PermissionDenied
@@ -21,6 +21,7 @@ from .models import (
 # 1. PRESENTAR POSTULACIÓN DE VOLUNTARIADO
 # ==========================================
 
+
 def presentar_postulacion(request):
 
     if request.method == "POST":
@@ -30,33 +31,41 @@ def presentar_postulacion(request):
         )
 
         if form.is_valid():
-            with transaction.atomic():
+            try:
+                with transaction.atomic():
 
-                postulacion = form.save()
+                    postulacion = form.save()
 
-                documentos = [
-                    (
-                        "certificado_antecedentes",
-                        DocumentoPostulacion.TipoDocumento.ANTECEDENTES
-                    ),
-                    (
-                        "certificado_titulo",
-                        DocumentoPostulacion.TipoDocumento.TITULO
-                    ),
-                    (
-                        "curriculum_vitae",
-                        DocumentoPostulacion.TipoDocumento.CV
-                    ),
-                ]
+                    documentos = [
+                        (
+                            "certificado_antecedentes",
+                            DocumentoPostulacion.TipoDocumento.ANTECEDENTES
+                        ),
+                        (
+                            "certificado_titulo",
+                            DocumentoPostulacion.TipoDocumento.TITULO
+                        ),
+                        (
+                            "curriculum_vitae",
+                            DocumentoPostulacion.TipoDocumento.CV
+                        ),
+                    ]
 
-                for campo, tipo in documentos:
-                    DocumentoPostulacion.objects.create(
-                        postulacion=postulacion,
-                        tipo_documento=tipo,
-                        archivo=form.cleaned_data[campo]
-                    )
+                    for campo, tipo in documentos:
+                        DocumentoPostulacion.objects.create(
+                            postulacion=postulacion,
+                            tipo_documento=tipo,
+                            archivo=form.cleaned_data[campo]
+                        )
 
-            return redirect("postulacion_exitosa")
+            except IntegrityError:
+                form.add_error(
+                    None,
+                    "Ya existe una postulación activa con este RUT o correo electrónico. "
+                    "Verifica tus datos."
+                )
+            else:
+                return redirect("postulacion_exitosa")
 
     else:
         form = PostulacionVoluntarioForm()
@@ -105,6 +114,8 @@ def consultar_postulaciones(request):
 # ==========================================
 
 @login_required
+
+
 def evaluar_postulacion(request, id_postulacion):
 
     postulacion = get_object_or_404(
@@ -118,19 +129,26 @@ def evaluar_postulacion(request, id_postulacion):
         if form.is_valid():
 
             evaluacion = form.save(commit=False)
-
             evaluacion.postulacion = postulacion
             evaluacion.evaluador = request.user
 
-            with transaction.atomic():
-                evaluacion.save()
+            try:
+                with transaction.atomic():
+                    evaluacion.save()
 
-                postulacion.estado = evaluacion.resultado
-                postulacion.save(
-                    update_fields=["estado"]
+                    postulacion.estado = evaluacion.resultado
+                    postulacion.save(
+                        update_fields=["estado"]
+                    )
+
+            except IntegrityError:
+                form.add_error(
+                    None,
+                    "No se puede aprobar esta postulación porque ya existe "
+                    "otra postulación activa con el mismo RUT o correo."
                 )
-
-            return redirect("consultar_postulaciones")
+            else:
+                return redirect("consultar_postulaciones")
 
     else:
         form = EvaluacionPostulacionForm()

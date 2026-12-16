@@ -1,4 +1,6 @@
 ﻿
+import re
+
 from django import forms
 
 from applications.voluntarios.models import (
@@ -11,9 +13,9 @@ from applications.usuarios.models import AreaAtencion
 
 class PostulacionVoluntarioForm(forms.ModelForm):
 
-    # Prefijo telef├│nico: un d├¡gito despu├®s de +56
+    # Prefijo telefónico
     prefijo_telefono = forms.CharField(
-        label="Prefijo telef├│nico",
+        label="Prefijo telefónico",
         max_length=1,
         required=True,
         widget=forms.TextInput(attrs={
@@ -27,9 +29,9 @@ class PostulacionVoluntarioForm(forms.ModelForm):
         })
     )
 
-    # N├║mero telef├│nico: ocho d├¡gitos
+    # Número telefónico
     numero_telefono = forms.CharField(
-        label="N├║mero de tel├®fono",
+        label="Número de teléfono",
         max_length=8,
         required=True,
         widget=forms.TextInput(attrs={
@@ -54,7 +56,7 @@ class PostulacionVoluntarioForm(forms.ModelForm):
     )
 
     certificado_titulo = forms.FileField(
-        label="Certificado de t├¡tulo profesional",
+        label="Certificado de título profesional",
         required=True,
         widget=forms.FileInput(attrs={
             "class": "campo-archivo",
@@ -63,7 +65,7 @@ class PostulacionVoluntarioForm(forms.ModelForm):
     )
 
     curriculum_vitae = forms.FileField(
-        label="Curr├¡culum vitae",
+        label="Currículum vitae",
         required=True,
         widget=forms.FileInput(attrs={
             "class": "campo-archivo",
@@ -99,7 +101,7 @@ class PostulacionVoluntarioForm(forms.ModelForm):
 
             "rut": forms.TextInput(attrs={
                 "class": "form-control",
-                "placeholder": "Ejemplo: 12345678-9",
+                "placeholder": "Ejemplo: 12.345.678-5",
             }),
 
             "correo": forms.EmailInput(attrs={
@@ -125,8 +127,8 @@ class PostulacionVoluntarioForm(forms.ModelForm):
                 "class": "form-control",
                 "rows": 4,
                 "placeholder": (
-                    "Cu├®ntenos por qu├® desea formar parte "
-                    "de Fundaci├│n Sangre Verde..."
+                    "Cuéntenos por qué desea formar parte "
+                    "de Fundación Sangre Verde..."
                 ),
             }),
         }
@@ -138,31 +140,122 @@ class PostulacionVoluntarioForm(forms.ModelForm):
             AreaAtencion.objects.filter(estado_area=True)
         )
 
-        self.fields["area_interes"].empty_label = "Seleccionar Opci├│n"
+        self.fields["area_interes"].label = "Área de interés"
+        self.fields["area_interes"].empty_label = "Seleccionar opción"
 
-    # Validar el d├¡gito del prefijo telef├│nico
+    # Normalizar y validar RUT chileno mediante módulo 11
+    def clean_rut(self):
+        rut = self.cleaned_data["rut"]
+
+        rut = re.sub(r"[\s.]", "", rut).upper()
+
+        patron = r"^(\d{7,8})-([\dK])$"
+
+        coincidencia = re.fullmatch(patron, rut)
+
+        if not coincidencia:
+            raise forms.ValidationError(
+                "Ingrese un RUT válido. Ejemplo: 12.345.678-5"
+            )
+
+        numero = coincidencia.group(1)
+        digito_ingresado = coincidencia.group(2)
+
+        suma = 0
+        multiplicador = 2
+
+        for digito in reversed(numero):
+            suma += int(digito) * multiplicador
+
+            multiplicador = (
+                2 if multiplicador == 7 else multiplicador + 1
+            )
+
+        resto = suma % 11
+        resultado = 11 - resto
+
+        if resultado == 11:
+            digito_calculado = "0"
+        elif resultado == 10:
+            digito_calculado = "K"
+        else:
+            digito_calculado = str(resultado)
+
+        if digito_ingresado != digito_calculado:
+            raise forms.ValidationError(
+                "El dígito verificador del RUT es incorrecto."
+            )
+
+        # Guardar siempre sin puntos y con K mayúscula
+        return f"{numero}-{digito_calculado}"
+
+    # Normalizar correo electrónico
+    def clean_correo(self):
+        correo = self.cleaned_data["correo"]
+
+        return correo.strip().lower()
+
+    # Comprobar que no existan postulaciones activas duplicadas
+    def clean(self):
+        cleaned_data = super().clean()
+
+        rut = cleaned_data.get("rut")
+        correo = cleaned_data.get("correo")
+
+        estados_activos = [
+            PostulacionVoluntario.Estado.PENDIENTE,
+            PostulacionVoluntario.Estado.APROBADA,
+        ]
+
+        postulaciones_activas = PostulacionVoluntario.objects.filter(
+            estado__in=estados_activos
+        )
+
+        # Excluir la propia postulación si se está editando
+        if self.instance and self.instance.pk:
+            postulaciones_activas = postulaciones_activas.exclude(
+                pk=self.instance.pk
+            )
+
+        if rut and postulaciones_activas.filter(rut=rut).exists():
+            self.add_error(
+                "rut",
+                "Ya existe una postulación pendiente o aprobada "
+                "registrada con este RUT."
+            )
+
+        if correo and postulaciones_activas.filter(correo=correo).exists():
+            self.add_error(
+                "correo",
+                "Ya existe una postulación pendiente o aprobada "
+                "registrada con este correo electrónico."
+            )
+
+        return cleaned_data
+
+    # Validar prefijo telefónico
     def clean_prefijo_telefono(self):
         prefijo = self.cleaned_data["prefijo_telefono"]
 
         if not prefijo.isdigit() or len(prefijo) != 1:
             raise forms.ValidationError(
-                "Ingrese un solo d├¡gito para el prefijo telef├│nico."
+                "Ingrese un solo dígito para el prefijo telefónico."
             )
 
         return prefijo
 
-    # Validar los ocho d├¡gitos del tel├®fono
+    # Validar número telefónico
     def clean_numero_telefono(self):
         numero = self.cleaned_data["numero_telefono"]
 
         if not numero.isdigit() or len(numero) != 8:
             raise forms.ValidationError(
-                "El n├║mero telef├│nico debe contener exactamente 8 d├¡gitos."
+                "El número telefónico debe contener exactamente 8 dígitos."
             )
 
         return numero
 
-    # Validar formato y tama├▒o de cada documento
+    # Validar formato y tamaño de documentos
     def validar_documento(self, archivo):
         extensiones_permitidas = [
             ".pdf",
@@ -199,7 +292,7 @@ class PostulacionVoluntarioForm(forms.ModelForm):
         archivo = self.cleaned_data["curriculum_vitae"]
         return self.validar_documento(archivo)
 
-    # Guardar el tel├®fono completo en el modelo
+    # Guardar teléfono completo
     def save(self, commit=True):
         postulacion = super().save(commit=False)
 
@@ -215,7 +308,7 @@ class PostulacionVoluntarioForm(forms.ModelForm):
         return postulacion
 
 
-# Formulario de evaluaci├│n de postulaciones
+# Formulario de evaluación de postulaciones
 class EvaluacionPostulacionForm(forms.ModelForm):
 
     class Meta:
