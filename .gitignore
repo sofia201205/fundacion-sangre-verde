@@ -8,3 +8,4 @@ staticfiles/
 /documentos_privados/
 # Archivos subidos por usuarios
 /media/
+"backups/" 
