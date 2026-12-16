@@ -17,15 +17,16 @@
         {% csrf_token %}
         <div class="grupo-form">
             <label>Ciudad de trabajo actual *</label>
-            <input type="text" name="ciudad_origen" placeholder="Ej: Coquimbo" required>
+            <input type="text" name="ciudad_origen" value="{{ ciudad_origen|default:'' }}" placeholder="Ej: Coquimbo" required>
+
         </div>
         <div class="grupo-form">
             <label>Ciudad de destino deseada *</label>
-            <input type="text" name="ciudad_destino" placeholder="Ej: Valparaíso" required>
+            <input type="text" name="ciudad_destino" value="{{ ciudad_destino|default:'' }}" placeholder="Ej: Valparaíso" required>
         </div>
         <div class="grupo-form">
             <label>Grado institucional *</label>
-            <input type="text" name="grado" placeholder="Ej: Cabo 1°" required>
+            <input type="text" name="grado" value="{{ grado|default:'' }}" placeholder="Ej: Cabo 1°" required>
         </div>
         <div class="grupo-form">
             <label>Credencial Institucional (TICAR) *</label>
