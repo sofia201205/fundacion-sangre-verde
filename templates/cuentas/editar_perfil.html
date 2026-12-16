@@ -1,0 +1,23 @@
+{% extends "cuentas/base_cuentas.html" %}
+
+{% block titulo %}Editar perfil{% endblock %}
+
+{% block contenido %}
+<div class="tarjeta">
+    <h2>Editar mis datos</h2>
+
+    <form method="post" action="{% url 'usuarios:editar_perfil_usuario' %}">
+        {% csrf_token %}
+
+        {{ form.as_p }}
+
+        <button type="submit" class="boton">
+            Guardar cambios
+        </button>
+
+        <a class="enlace" href="{% url 'usuarios:perfil_usuario' %}">
+            Cancelar
+        </a>
+    </form>
+</div>
+{% endblock %}
