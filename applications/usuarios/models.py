@@ -1,6 +1,15 @@
 from django.db import models
 
 
+def almacenamiento_documentos_registro():
+    from django.conf import settings
+    from django.core.files.storage import FileSystemStorage
+
+    return FileSystemStorage(
+        location=settings.BASE_DIR / "documentos_privados"
+    )
+
+
 class AreaAtencion(models.Model):
     id_area = models.AutoField(primary_key=True)
     nombre_area = models.CharField(max_length=100)
@@ -34,6 +43,22 @@ class Usuario(models.Model):
         null=True,
         blank=True,
         related_name="coordinadores",
+    )
+    documento_ticar = models.FileField(
+        "TICAR",
+        storage=almacenamiento_documentos_registro,
+        upload_to="registro/%Y/%m/",
+        max_length=255,
+        null=True,
+        blank=True,
+    )
+    documento_cedula = models.FileField(
+        "Cédula de identidad",
+        storage=almacenamiento_documentos_registro,
+        upload_to="registro/%Y/%m/",
+        max_length=255,
+        null=True,
+        blank=True,
     )
 
     def __str__(self):
