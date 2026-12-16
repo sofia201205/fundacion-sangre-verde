@@ -17,6 +17,7 @@ def informacion_institucional(request):
     )
 
 
+@staff_member_required
 def editar_informacion_institucional(request):
     informacion = InformacionInstitucional.objects.first()
 
