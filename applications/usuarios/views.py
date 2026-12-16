@@ -374,12 +374,14 @@ def habilitar_usuario(request, usuario_id):
     return redirect("usuarios:lista_usuarios")
 
 
-@login_required
+@login_required(login_url="/solicitudes/ingresar/")
 def perfil_usuario(request):
     usuario = get_object_or_404(
-        Usuario,
-        correo__iexact=request.user.email,
-    )
+    Usuario,
+    correo__iexact=request.user.email,
+    estado_cuenta=True,
+    rol__nombre_rol__iexact="Solicitante",
+)
 
     return render(
         request,
@@ -388,12 +390,14 @@ def perfil_usuario(request):
     )
 
 
-@login_required
+@login_required(login_url="/solicitudes/ingresar/")
 def editar_perfil_usuario(request):
     usuario = get_object_or_404(
-        Usuario,
-        correo__iexact=request.user.email,
-    )
+    Usuario,
+    correo__iexact=request.user.email,
+    estado_cuenta=True,
+    rol__nombre_rol__iexact="Solicitante",
+)
 
     if request.method == "POST":
         form = PerfilUsuarioForm(
@@ -418,7 +422,13 @@ def editar_perfil_usuario(request):
                 pk=request.user.pk
             ).exists()
 
-            if correo_en_uso or usuario_en_uso:
+            perfil_en_uso = Usuario.objects.filter(
+            correo__iexact=nuevo_correo
+            ).exclude(
+             pk=usuario.pk
+            ).exists()
+
+            if correo_en_uso or usuario_en_uso or perfil_en_uso:
                 form.add_error(
                     "correo",
                     "Ya existe una cuenta con este correo.",

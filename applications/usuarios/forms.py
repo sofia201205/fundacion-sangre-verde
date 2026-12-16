@@ -335,7 +335,7 @@ class GestionUsuarioForm(UsuarioForm):
 
         return datos
 
-class PerfilUsuarioForm(forms.ModelForm):
+class PerfilUsuarioForm(UsuarioForm):
     class Meta:
         model = Usuario
         fields = [
@@ -353,3 +353,6 @@ class PerfilUsuarioForm(forms.ModelForm):
             "correo": "Correo electrónico",
             "telefono": "Número de teléfono",
         }
+          
+    def clean_telefono(self):
+        return UsuarioForm.clean_telefono(self)  

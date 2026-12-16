@@ -1,8 +1,8 @@
-{% extends "cuentas/base_cuentas.html" %}
+{% extends "base_sangre_verde.html" %}
 
-{% block titulo %}Editar perfil{% endblock %}
+{% block title %}Editar perfil | Fundación Sangre Verde{% endblock %}
 
-{% block contenido %}
+{% block content %}
 <div class="tarjeta">
     <h2>Editar mis datos</h2>
 
@@ -11,13 +11,9 @@
 
         {{ form.as_p }}
 
-        <button type="submit" class="boton">
-            Guardar cambios
-        </button>
-
-        <a class="enlace" href="{% url 'usuarios:perfil_usuario' %}">
-            Cancelar
-        </a>
+        <button type="submit" class="btn-olivo">Guardar cambios</button>
+        <a class="btn-secundario" href="{% url 'usuarios:perfil_usuario' %}">Cancelar</a>
     </form>
 </div>
 {% endblock %}
+

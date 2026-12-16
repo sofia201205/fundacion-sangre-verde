@@ -1,23 +1,17 @@
-{% extends "cuentas/base_cuentas.html" %}
+{% extends "base_sangre_verde.html" %}
 
-{% block titulo %}Mi perfil{% endblock %}
+{% block title %}Mi perfil | Fundación Sangre Verde{% endblock %}
 
-{% block contenido %}
+{% block content %}
 <div class="tarjeta">
     <h2>Mi perfil</h2>
 
-    <p><strong>Nombre:</strong>
-        {{ usuario.nombres }} {{ usuario.apellidos }}
-    </p>
-
+    <p><strong>Nombre:</strong> {{ usuario.nombres }} {{ usuario.apellidos }}</p>
     <p><strong>RUT:</strong> {{ usuario.rut }}</p>
     <p><strong>Correo:</strong> {{ usuario.correo }}</p>
     <p><strong>Teléfono:</strong> {{ usuario.telefono }}</p>
     <p><strong>Ciudad:</strong> {{ usuario.ciudad_residencia }}</p>
 
-    <a class="boton"
-       href="{% url 'usuarios:editar_perfil_usuario' %}">
-        Editar datos
-    </a>
+    <a class="btn-olivo" href="{% url 'usuarios:editar_perfil_usuario' %}">Editar datos</a>
 </div>
 {% endblock %}
