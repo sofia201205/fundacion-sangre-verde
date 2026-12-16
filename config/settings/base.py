@@ -131,11 +131,59 @@ STATIC_URL = 'static/'
 # Email
 # https://docs.djangoproject.com/en/6.1/topics/email/#topic-email-configuration
 
-MAILERS = {
-    'default': {
-        'BACKEND': 'django.core.mail.backends.console.EmailBackend',
-    },
-}
+DEFAULT_FROM_EMAIL = os.getenv(
+    "DEFAULT_FROM_EMAIL", "noreply@example.com"
+)
+
+SERVER_EMAIL = DEFAULT_FROM_EMAIL
+
+EMAIL_MODE = os.getenv("EMAIL_MODE", "console").strip().lower()
+
+if EMAIL_MODE == "smtp":
+    for variable in ("SMTP_HOST", "SMTP_USERNAME", "SMTP_PASSWORD"):
+        if not os.getenv(variable, "").strip():
+            raise ValueError(f"Falta configurar {variable}")
+
+    SMTP_SECURITY = os.getenv("SMTP_SECURITY", "starttls").lower()
+
+    if SMTP_SECURITY not in ("starttls", "ssl"):
+        raise ValueError("SMTP_SECURITY debe ser starttls o ssl")
+
+    puerto_default = 465 if SMTP_SECURITY == "ssl" else 587
+    puerto_configurado = os.getenv("SMTP_PORT", "").strip()
+
+    try:
+        SMTP_PORT = int(puerto_configurado or puerto_default)
+    except ValueError:
+        raise ValueError("SMTP_PORT debe ser un numero entero") from None
+
+    if not 1 <= SMTP_PORT <= 65535:
+        raise ValueError("SMTP_PORT debe estar entre 1 y 65535")
+
+    MAILERS = {
+        "default": {
+            "BACKEND": "django.core.mail.backends.smtp.EmailBackend",
+            "OPTIONS": {
+                "host": os.environ["SMTP_HOST"],
+                "port": SMTP_PORT,
+                "username": os.environ["SMTP_USERNAME"],
+                "password": os.environ["SMTP_PASSWORD"],
+                "use_tls": SMTP_SECURITY == "starttls",
+                "use_ssl": SMTP_SECURITY == "ssl",
+                "timeout": 15,
+            },
+        },
+    }
+
+elif EMAIL_MODE == "console":
+    MAILERS = {
+        "default": {
+            "BACKEND": "django.core.mail.backends.console.EmailBackend",
+        },
+    }
+
+else:
+    raise ValueError("EMAIL_MODE debe ser console o smtp")
 
 JAZZMIN_SETTINGS = {
     "site_title": "Fundación Sangre Verde",

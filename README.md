@@ -323,9 +323,16 @@ Abrir http://localhost:8000/ y verificar las funcionalidades.
 No eliminar el volumen de PostgreSQL durante este procedimiento.
 
 
-## 15. Respaldo y Recuperación de la Base de Datos
+## 15. Manual de usuario
+
+Consulta el [manual de usuario](docs/manual/README.md) para conocer los pasos de uso de la plataforma.
+
+Consulta también el [manual de administración y coordinación](docs/manual/administracion-y-coordinacion.md).
+
+## 16. Respaldo y Recuperación de la Base de Datos
 
 Las instrucciones paso a paso para el administrador del sistema, junto con la política de retención y las evidencias de recuperación ante fallos, se encuentran documentadas en:
 
-* **Guía y política completa:** [Política y Procedimiento de Respaldo](docs/respaldo/politica_y_procedimiento_respaldo.md)
+* **Guía y política completa:** [Política y Procedimiento de Respaldo](docs/respaldo/politica_y_respaldo.md)
 * **Scripts automatizados:** `scripts/backup_db.sh` (generar respaldo) y `scripts/restore_db.sh` (restaurar base de datos)
+
