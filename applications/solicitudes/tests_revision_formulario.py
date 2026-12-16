@@ -16,7 +16,8 @@ class RevisionSolicitudFormTextoTests(TestCase):
         form = RevisionSolicitudForm()
         valores = [valor for valor, _ in form.fields["resultado"].choices]
         self.assertEqual(valores.count(""), 1)
-        self.assertGreaterEqual(len(valores), 3)
+        self.assertIn("aprobada", valores)
+        self.assertIn("rechazada", valores)
 
     def test_resultado_vacio_es_obligatorio(self):
         form = RevisionSolicitudForm(data={"resultado": "", "observaciones": ""})
