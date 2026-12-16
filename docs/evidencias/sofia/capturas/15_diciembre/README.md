@@ -367,3 +367,37 @@ No se detectaron incompatibilidades en los registros evaluados respecto de los c
 - Sin aplicacion de migraciones ni modificaciones de registros.
 
 Permanece pendiente generar y verificar el respaldo preventivo antes de migrar la base original. Los controles deberan repetirse inmediatamente antes de la migracion.
+
+## 18. Revision independiente complementaria EP02 y revalidacion final
+
+Fecha: 15/12/2026.
+Commit evaluado: 827ec71.
+Entorno aislado: fsv-revision-121-1512.
+
+| Comprobacion | Resultado |
+|---|---|
+| EP02: creacion y visualizacion desde Django Admin | 1/1 aprobada |
+| EP03: interfaz inicial y acceso administrativo | 4/4 aprobadas |
+| Privacidad de comprobantes | 3/3 aprobadas |
+| Reutilizacion de titular con distinto formato de RUT | 1/1 aprobada |
+| Permisos de voluntariado | 3/3 aprobadas |
+| Total de esta revalidacion | 12/12 aprobadas |
+
+- EP02: 0,840 segundos.
+- EP03: 0,406 segundos.
+- Privacidad, RUT y voluntariado: 4,083 segundos.
+- Cero fallos y errores.
+- Django system check sin problemas.
+- Migraciones de la base de prueba ejecutadas correctamente.
+- Base temporal test_fsv_revision_121 eliminada al finalizar cada ejecucion.
+- Entorno Docker aislado detenido al finalizar.
+- Sin intervencion sobre la base de datos original.
+
+Archivo nuevo: [Prueba independiente EP02](pruebas_independientes/tests_ep02_revision.py).
+
+La prueba EP02 verifica la creacion y visualizacion de una solicitud
+desde Django Admin con datos ficticios y sus relaciones correspondientes.
+La aprobacion se limita al criterio efectivamente comprobado.
+
+Las restantes pruebas corresponden a una revalidacion de casos previos.
+No se contabilizan como pruebas unicas adicionales a la regresion anterior.
