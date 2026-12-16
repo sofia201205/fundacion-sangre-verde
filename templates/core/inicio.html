@@ -1,4 +1,5 @@
 {% extends "base_sangre_verde.html" %}
+{% load static %}
 
 {% block title %}Inicio | Fundación Sangre Verde{% endblock %}
 
@@ -59,10 +60,545 @@
             grid-template-columns: 1fr;
         }
     }
+
+    /* =========================================
+       INICIO PARA VISITANTES (prefijo pv-)
+       Solo afecta al contenido de esta página.
+    ========================================= */
+
+    .pv {
+        --pv-verde-claro: #EEF4EA;
+        --pv-ancho: min(1202px, calc(100vw - 48px));
+        color: var(--texto);
+        font-size: 1.1rem;
+        width: var(--pv-ancho);
+        margin: -35px 0 -35px calc((100% - var(--pv-ancho)) / 2);
+    }
+
+    .pv h1, .pv h2, .pv h3 {
+        color: var(--verde-oscuro);
+        margin: 0;
+    }
+
+    .pv p {
+        margin: 0;
+    }
+
+    /* Franja de color de lado a lado sin mover el contenido */
+    .pv-banda {
+        background: var(--pv-fondo, var(--blanco));
+        box-shadow: 0 0 0 100vmax var(--pv-fondo, var(--blanco));
+        clip-path: inset(0 -100vmax);
+        padding: 64px 0;
+    }
+
+    .pv-banda--clara { --pv-fondo: var(--pv-verde-claro); }
+    .pv-banda--verde { --pv-fondo: var(--verde-principal); }
+
+    .pv-titulo {
+        font-size: 1.9rem;
+        line-height: 1.2;
+        margin-bottom: 20px !important;
+    }
+
+    .pv-boton {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 50px;
+        padding: 0 26px;
+        border-radius: 10px;
+        font-weight: 700;
+        font-size: 1.05rem;
+        text-decoration: none;
+        border: 2px solid transparent;
+    }
+
+    .pv-boton--amarillo { background: var(--amarillo); color: var(--verde-oscuro); }
+    .pv-boton--amarillo:hover { background: var(--amarillo-hover); }
+    .pv-boton--borde { border-color: var(--verde-principal); color: var(--verde-principal); background: var(--blanco); }
+    .pv-boton--borde:hover { background: var(--verde-suave); }
+    .pv-boton--verde { background: var(--verde-oscuro); color: var(--blanco); }
+    .pv-boton--verde:hover { background: var(--verde-principal); }
+    .pv-boton--blanco { background: var(--blanco); color: var(--verde-oscuro); }
+    .pv-boton--blanco:hover { background: var(--verde-suave); }
+
+    .pv a:focus-visible {
+        outline: 3px solid var(--amarillo);
+        outline-offset: 3px;
+    }
+
+    .pv-icono {
+        width: 28px;
+        height: 28px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.8;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        flex: none;
+    }
+
+    /* Portada */
+    .pv-portada {
+        display: grid;
+        grid-template-columns: 1fr 1.1fr;
+        gap: 56px;
+        align-items: center;
+        min-height: min(480px, calc(100vh - 220px));
+    }
+
+    .pv-antetitulo {
+        font-size: 0.85rem;
+        font-weight: 700;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+        color: var(--verde-oliva);
+        margin-bottom: 14px !important;
+    }
+
+    .pv-portada h1 {
+        font-size: 3rem;
+        line-height: 1.08;
+        margin-bottom: 18px;
+    }
+
+    .pv-portada-texto {
+        font-size: 1.25rem;
+        line-height: 1.55;
+        color: var(--texto-suave);
+    }
+
+    .pv-botones {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-top: 26px;
+    }
+
+    .pv-foto {
+        width: 100%;
+        aspect-ratio: 4 / 3;
+        object-fit: cover;
+        border-radius: 22px;
+        background: var(--verde-suave);
+        display: block;
+    }
+
+    /* Accesos directos */
+    .pv-accesos {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 20px;
+    }
+
+    .pv-acceso {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        padding: 28px;
+        background: var(--blanco);
+        border: 1px solid var(--borde);
+        border-top: 6px solid var(--verde-principal);
+        border-radius: 18px;
+        text-decoration: none;
+        color: var(--texto);
+        transition: transform 0.15s, box-shadow 0.15s;
+    }
+
+    .pv-acceso:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 20px rgba(16, 59, 41, 0.08);
+    }
+
+    .pv-acceso-icono {
+        width: 56px;
+        height: 56px;
+        border-radius: 14px;
+        background: var(--verde-suave);
+        color: var(--verde-principal);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .pv-acceso h3 { font-size: 1.4rem; }
+    .pv-acceso p { color: var(--texto-suave); line-height: 1.5; }
+
+    .pv-enlace {
+        font-weight: 700;
+        color: var(--verde-principal);
+        margin-top: auto;
+    }
+
+    /* Proceso de atención */
+    .pv-pasos {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 16px;
+        list-style: none;
+        padding: 0;
+        margin: 0;
+    }
+
+    .pv-paso {
+        background: var(--blanco);
+        border-radius: 18px;
+        padding: 22px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .pv-paso-numero {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .pv-paso-numero span {
+        width: 44px;
+        height: 44px;
+        border-radius: 50%;
+        background: var(--verde-principal);
+        color: var(--blanco);
+        font-weight: 800;
+        font-size: 1.2rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex: none;
+    }
+
+    .pv-paso-numero::after {
+        content: "";
+        flex: 1;
+        height: 2px;
+        background: var(--borde);
+    }
+
+    .pv-paso h3 { font-size: 1.2rem; }
+    .pv-paso p { color: var(--texto-suave); line-height: 1.5; }
+
+    /* Áreas de apoyo */
+    .pv-areas {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 24px;
+    }
+
+    .pv-area {
+        display: flex;
+        gap: 16px;
+        align-items: flex-start;
+        background: var(--pv-verde-claro);
+        border-radius: 18px;
+        padding: 24px;
+    }
+
+    .pv-area-icono {
+        width: 52px;
+        height: 52px;
+        border-radius: 50%;
+        background: var(--verde-suave);
+        color: var(--verde-principal);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex: none;
+    }
+
+    .pv-area h3 { font-size: 1.2rem; margin-bottom: 6px; }
+    .pv-area p { color: var(--texto-suave); line-height: 1.5; }
+
+    /* Quiénes somos */
+    .pv-quienes {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 48px;
+        align-items: center;
+        color: #E8EFE9;
+    }
+
+    .pv-quienes h2 { color: var(--blanco); font-size: 2.1rem; }
+
+    .pv-quienes-texto {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        line-height: 1.6;
+    }
+
+    .pv-lema {
+        color: var(--amarillo);
+        font-size: 1.35rem;
+        font-weight: 600;
+        font-style: italic;
+        line-height: 1.35;
+    }
+
+    .pv-quienes b { color: var(--blanco); }
+
+    .pv-confidencial {
+        display: flex;
+        gap: 14px;
+        align-items: center;
+        background: rgba(255, 255, 255, 0.12);
+        border-radius: 14px;
+        padding: 16px 18px;
+        color: var(--blanco);
+    }
+
+    .pv-confidencial .pv-icono { color: var(--amarillo); }
+
+    .pv-quienes .pv-boton { align-self: flex-start; }
+
+    /* Noticias */
+    .pv-noticias-encabezado {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: baseline;
+        gap: 12px;
+        margin-bottom: 20px;
+    }
+
+    .pv-noticias-encabezado .pv-titulo { margin-bottom: 0 !important; }
+
+    .pv-noticias {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 20px;
+    }
+
+    .pv-noticia {
+        background: var(--blanco);
+        border: 1px solid var(--borde);
+        border-top: 6px solid var(--verde-suave);
+        border-radius: 16px;
+        padding: 22px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .pv-noticia time {
+        font-size: 0.9rem;
+        font-weight: 700;
+        color: var(--verde-oliva);
+    }
+
+    .pv-noticia h3 { font-size: 1.2rem; line-height: 1.35; }
+    .pv-noticia p { color: var(--texto-suave); line-height: 1.5; }
+
+    /* Súmate */
+    .pv-sumate {
+        background: var(--amarillo);
+        border-radius: 22px;
+        padding: 40px;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 24px;
+    }
+
+    .pv-sumate h2 { font-size: 2rem; margin-bottom: 8px; }
+    .pv-sumate p { color: #3F3A14; line-height: 1.5; max-width: 560px; }
+    .pv-sumate a:not(.pv-boton) { color: var(--verde-oscuro); font-weight: 700; }
+
+    .pv-permutas {
+        margin-top: 18px !important;
+        color: var(--texto-suave);
+        font-size: 1rem;
+    }
+
+    .pv-permutas a { color: var(--verde-principal); font-weight: 700; }
+
+    @media (max-width: 900px) {
+        .pv-portada,
+        .pv-quienes { grid-template-columns: 1fr; gap: 28px; }
+        .pv-quienes .pv-foto { order: 2; }
+        .pv-accesos,
+        .pv-areas,
+        .pv-noticias { grid-template-columns: 1fr; }
+        .pv-pasos { grid-template-columns: 1fr 1fr; }
+        .pv-portada h1 { font-size: 2.3rem; }
+    }
+
+    @media (max-width: 768px) {
+        .pv { --pv-ancho: calc(100vw - 24px); margin-top: -24px; margin-bottom: -24px; }
+        .pv-banda { padding: 40px 0; }
+        .pv-pasos { grid-template-columns: 1fr; }
+        .pv-sumate { padding: 28px; }
+        .pv-botones .pv-boton,
+        .pv-sumate .pv-boton { flex: 1 1 100%; }
+    }
 </style>
 {% endblock %}
 
 {% block content %}
+
+{% if not user.is_authenticated %}
+
+<div class="pv">
+
+    <section class="pv-banda pv-portada" aria-label="Presentación">
+        <div>
+            <p class="pv-antetitulo">Fundación Sangre Verde</p>
+            <h1>En apoyo a quienes nos protegen</h1>
+            <p class="pv-portada-texto">
+                Apoyo integral a Carabineros de Chile, en servicio activo o en retiro,
+                a sus familias y a su comunidad cercana.
+            </p>
+            <div class="pv-botones">
+                <a href="{% url 'usuarios:registrar_cuenta' %}" class="pv-boton pv-boton--amarillo">Solicitar atención</a>
+                <a href="{% url 'solicitudes:ingresar' %}" class="pv-boton pv-boton--borde">Ya tengo cuenta</a>
+            </div>
+        </div>
+        <img src="{% static 'img/inicio/portada.jpg' %}" alt="Actividad de la Fundación Sangre Verde" class="pv-foto">
+    </section>
+
+    <section class="pv-banda" aria-labelledby="pv-accesos-titulo">
+        <h2 id="pv-accesos-titulo" class="pv-titulo">Accesos directos</h2>
+        <div class="pv-accesos">
+            <a href="{% url 'usuarios:registrar_cuenta' %}" class="pv-acceso">
+                <span class="pv-acceso-icono"><svg class="pv-icono" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8l-5-5z"/><path d="M14 3v5h5M12 11v6M9 14h6"/></svg></span>
+                <h3>Solicitud de apoyo</h3>
+                <p>Atención psicológica, jurídica o económica para funcionarios y sus familias.</p>
+                <span class="pv-enlace">Solicitar atención →</span>
+            </a>
+            <a href="#pv-sumate-titulo" class="pv-acceso">
+                <span class="pv-acceso-icono"><svg class="pv-icono" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 11s-4-2.4-4-5a2 2 0 0 1 4-1 2 2 0 0 1 4 1c0 2.6-4 5-4 5z"/><path d="M3 14h3l4.5 1.5h3a1.5 1.5 0 0 1 0 3H10"/><path d="M13.5 18.5l5-2.3a1.5 1.5 0 0 1 1.6 2.5L14 22H6"/><path d="M6 13v9"/></svg></span>
+                <h3>Colaboración</h3>
+                <p>Voluntariado profesional y aportes para sostener el trabajo de la Fundación.</p>
+                <span class="pv-enlace">Ver formas de colaborar →</span>
+            </a>
+            <a href="{% url 'solicitudes:ingresar' %}" class="pv-acceso">
+                <span class="pv-acceso-icono"><svg class="pv-icono" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="10" r="3"/><path d="M6.5 18.5a6 6 0 0 1 11 0"/></svg></span>
+                <h3>Acceso a la cuenta</h3>
+                <p>Revisión de solicitudes, reserva y cambio de horas de atención.</p>
+                <span class="pv-enlace">Iniciar sesión →</span>
+            </a>
+        </div>
+    </section>
+
+    <section class="pv-banda pv-banda--verde pv-quienes" aria-labelledby="pv-quienes-titulo">
+        <img src="{% static 'img/inicio/quienes-somos.jpg' %}" alt="Integrantes de la Fundación en una actividad" class="pv-foto">
+        <div class="pv-quienes-texto">
+            <h2 id="pv-quienes-titulo">Quiénes somos</h2>
+            <p class="pv-lema">«Unidos por el bienestar de nuestras familias verdes»</p>
+                        <p style="font-size: 1.15rem; line-height: 1.7;">
+                Somos una fundación dedicada a brindar apoyo integral a Carabineros de Chile, en servicio activo
+                o en retiro, a sus familias y a su comunidad cercana. Trabajamos con profesionales voluntarios
+                que entregan apoyo psicológico, jurídico y económico, y desarrollamos iniciativas de
+                reconocimiento a la labor de Carabineros, proyectos con la comunidad, alianzas con otras
+                organizaciones y acciones para visibilizar sus problemáticas.
+            </p>
+            <div class="pv-confidencial">
+                <svg class="pv-icono" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6l8-3z"/><rect x="9" y="11" width="6" height="5" rx="1"/><path d="M10 11V9.5a2 2 0 0 1 4 0V11"/></svg>
+                <p><b>Tu información es confidencial.</b> Solo el profesional asignado conoce el motivo de tu consulta.</p>
+            </div>
+            <a href="{% url 'core:informacion_institucional' %}" class="pv-boton pv-boton--amarillo">Ver más información →</a>
+        </div>
+    </section>
+
+    <section class="pv-banda" aria-labelledby="pv-areas-titulo">
+        <h2 id="pv-areas-titulo" class="pv-titulo">Cómo te apoyamos</h2>
+        <div class="pv-areas">
+            <article class="pv-area">
+                <span class="pv-area-icono"><svg class="pv-icono" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5h16v11H9l-5 4V5z"/><path d="M12 13.5s-3-1.8-3-3.7a1.6 1.6 0 0 1 3-.8 1.6 1.6 0 0 1 3 .8c0 1.9-3 3.7-3 3.7z"/></svg></span>
+                <div>
+                    <h3>Apoyo psicológico</h3>
+                    <p>Orientación, acompañamiento y contención emocional, individual o en grupo.</p>
+                </div>
+            </article>
+            <article class="pv-area">
+                <span class="pv-area-icono"><svg class="pv-icono" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v15M8 20h8M5 7h14"/><path d="M5 7l-3 6a3 3 0 0 0 6 0L5 7zM19 7l-3 6a3 3 0 0 0 6 0l-3-6z"/><circle cx="12" cy="4" r="1"/></svg></span>
+                <div>
+                    <h3>Apoyo jurídico</h3>
+                    <p>Asesoría legal con abogados en temas civiles, penales y otros.</p>
+                </div>
+            </article>
+            <article class="pv-area">
+                <span class="pv-area-icono"><svg class="pv-icono" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="15" cy="7.5" r="3.5"/><path d="M3 14h3l4.5 1.5h3a1.5 1.5 0 0 1 0 3H10"/><path d="M13.5 18.5l5-2.3a1.5 1.5 0 0 1 1.6 2.5L14 22H6"/><path d="M6 13v9"/></svg></span>
+                <div>
+                    <h3>Apoyo económico</h3>
+                    <p>Ayuda a funcionarios y familias en situaciones de vulnerabilidad o emergencia.</p>
+                </div>
+            </article>
+        </div>
+    </section>
+
+    <section class="pv-banda pv-banda--clara" aria-labelledby="pv-proceso-titulo">
+        <h2 id="pv-proceso-titulo" class="pv-titulo">Proceso de atención</h2>
+        <ol class="pv-pasos">
+            <li class="pv-paso">
+                <div class="pv-paso-numero"><span>1</span></div>
+                <h3>Registro de la solicitud</h3>
+                <p>La persona crea su cuenta e indica el tipo de apoyo requerido y el beneficiario.</p>
+            </li>
+            <li class="pv-paso">
+                <div class="pv-paso-numero"><span>2</span></div>
+                <h3>Asignación de profesional</h3>
+                <p>La coordinación del área revisa la solicitud y asigna un profesional.</p>
+            </li>
+            <li class="pv-paso">
+                <div class="pv-paso-numero"><span>3</span></div>
+                <h3>Reserva de hora</h3>
+                <p>El solicitante selecciona un horario disponible del profesional asignado.</p>
+            </li>
+            <li class="pv-paso">
+                <div class="pv-paso-numero"><span>4</span></div>
+                <h3>Atención</h3>
+                <p>La atención se realiza en la fecha reservada, de forma confidencial.</p>
+            </li>
+        </ol>
+    </section>
+
+    {% if publicaciones %}
+    <section class="pv-banda" aria-labelledby="pv-noticias-titulo">
+        <div class="pv-noticias-encabezado">
+            <h2 id="pv-noticias-titulo" class="pv-titulo">Actividades y noticias</h2>
+            <a href="{% url 'core:contenidos_publicos' %}" class="pv-enlace">Ver todas las noticias →</a>
+        </div>
+        <div class="pv-noticias">
+            {% for publicacion in publicaciones %}
+            <article class="pv-noticia">
+                {% if publicacion.fecha_publicacion %}
+                <time datetime="{{ publicacion.fecha_publicacion|date:'Y-m-d' }}">{{ publicacion.fecha_publicacion|date:"j \d\e F \d\e Y" }}</time>
+                {% endif %}
+                <h3>{{ publicacion.titulo }}</h3>
+                <p>{{ publicacion.contenido|truncatewords:22 }}</p>
+            </article>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+
+    <section class="pv-banda" aria-labelledby="pv-sumate-titulo">
+        <div class="pv-sumate">
+            <div>
+                <h2 id="pv-sumate-titulo">Súmate a nuestra causa</h2>
+                <p>
+                    Apoya con tu especialidad o con un aporte único o mensual.
+                    ¿Quieres ser socio? Escríbenos a <a href="mailto:sangreverdecl@gmail.com">sangreverdecl@gmail.com</a>.
+                </p>
+            </div>
+            <div class="pv-botones" style="margin-top: 0">
+                <a href="{% url 'presentar_postulacion' %}" class="pv-boton pv-boton--verde">Ser voluntario</a>
+                <a href="{% url 'core:haz_tu_aporte' %}" class="pv-boton pv-boton--blanco">Hacer un aporte</a>
+            </div>
+        </div>
+        <p class="pv-permutas">
+            ¿Eres funcionario y buscas una permuta?
+            <a href="{% url 'lista_permutas' %}">Ingresa al banco de permutas</a>
+        </p>
+    </section>
+
+</div>
+
+{% else %}
 
 <section class="hero">
 
@@ -228,5 +764,7 @@
     {% endif %}
 
 </div>
+
+{% endif %}
 
 {% endblock %}
