@@ -1,4 +1,4 @@
-﻿# Evidencias individuales de Sofia - 15 de diciembre de 2026
+# Evidencias individuales de Sofia - 15 de diciembre de 2026
 
 ## 1. Revision independiente del PR #121 - Solicitudes
 
@@ -332,3 +332,38 @@ Commit revisado: 357ae64.
 Estado: pendiente de correcciones y validacion independiente.
 
 No se modifico la base de datos original.
+
+## 17. Comprobacion preventiva de datos existentes
+
+Fecha: 15/12/2026.
+Version de referencia: 827ec71.
+
+Se verifico la base de datos original mediante transacciones PostgreSQL de solo lectura, con el servicio web detenido.
+
+### Solicitudes
+
+| Tipo | Registros | Formatos inconsistentes | Duplicados |
+|---|---:|---:|---:|
+| Funcionario titular | 0 | 0 | 0 |
+| Usuario | 1 | 0 | 0 |
+
+No se detectaron incompatibilidades en los registros evaluados respecto de los criterios de las migraciones 0016 y 0017.
+
+### Voluntariado
+
+- Postulaciones activas: 0.
+- RUT inconsistentes: 0.
+- Correos inconsistentes: 0.
+- Duplicados por RUT: 0.
+- Duplicados por correo: 0.
+
+### Medidas de proteccion
+
+- Consultas ejecutadas mediante BEGIN TRANSACTION READ ONLY.
+- Confirmacion de modo solo lectura.
+- Resultados exclusivamente agregados, sin datos personales.
+- Transacciones finalizadas con ROLLBACK.
+- Contenedor original detenido al finalizar.
+- Sin aplicacion de migraciones ni modificaciones de registros.
+
+Permanece pendiente generar y verificar el respaldo preventivo antes de migrar la base original. Los controles deberan repetirse inmediatamente antes de la migracion.
