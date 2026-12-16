@@ -134,6 +134,19 @@ class RevisionSolicitudForm(forms.ModelForm):
             "observaciones": forms.Textarea(attrs={"rows": 4}),
         }
 
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        opciones = [
+            (valor, etiqueta)
+            for valor, etiqueta in self.fields["resultado"].choices
+            if valor != ""
+        ]
+        self.fields["resultado"].choices = [
+            ("", "Seleccione una opción"),
+            *opciones,
+        ]
+
+
 class ArchivosSolicitudInput(forms.ClearableFileInput):
     allow_multiple_selected = True
 
