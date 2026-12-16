@@ -195,3 +195,83 @@ Las pruebas generales incluyen las 252 pruebas de la rama revisada y cuatro prue
 Permanece pendiente la verificacion preventiva de los registros existentes antes de migrar la base original y la recepcion efectiva de correos mediante SMTP institucional.
 
 Estado: PR aprobado, integrado y validado mediante pruebas de regresion.
+
+## 11. Correcciones e integracion del PR #124 - Correo SMTP
+
+Fecha: 15/12/2026.
+
+- Atencion de las tres observaciones de la revision independiente de Javiera.
+- Seleccion automatica del puerto 587 con STARTTLS y 465 con SSL.
+- Validacion de puertos personalizados y rechazo de valores invalidos.
+- Seis comprobaciones especificas de configuracion SMTP aprobadas.
+- Incorporacion de tres pruebas automatizadas de recuperacion de contrasena.
+- Verificacion de sincronizacion de contrasenas, enlace de un solo uso y cuentas inactivas o desconocidas.
+- Tres pruebas especificas aprobadas en 3,175 segundos.
+- Regresion general: 255/255 pruebas aprobadas en 177,284 segundos.
+- Actualizacion de la documentacion de configuracion de correo.
+
+Commits propios: a7857de y db233af.
+
+Nueva revision independiente aprobada por Javiera.
+
+Integracion en main: 827ec71.
+
+La entrega efectiva de correos institucionales permanece pendiente de las credenciales autorizadas. No se realizaron envios reales.
+
+## 12. Revision documental del PR #129
+
+- Revision del commit 1785931 de Javiera.
+- Verificacion de la reorganizacion del manual por paginas y preguntas frecuentes.
+- Verificacion de la trazabilidad de las 171 pruebas registradas en el commit e106152.
+- Distincion entre configuracion SMTP y entrega efectiva de correos.
+- Revision de evidencias individuales y coordinacion de EP03.
+- Aprobacion formal e integracion del PR.
+
+Commit de integracion: 5a020ae.
+
+## 13. Revisiones pendientes y coordinacion tecnica
+
+### PR #118 - Aportes y permutas
+
+- Revision de los cambios del commit 079f4bf.
+- Identificacion de archivos de respaldo incorporados al control de versiones.
+- Revision del riesgo de exposicion de informacion y necesidad de excluir los respaldos del repositorio.
+- Permanecen pendientes las correcciones y nuevas pruebas independientes.
+
+Estado: pendiente de aprobacion.
+
+### PR #122 - Respaldo y restauracion
+
+- Revision de los cuatro scripts PowerShell y Bash del commit 7b7c600.
+- Verificacion de las mejoras de confirmacion, integridad SHA-256, respaldo preventivo y aislamiento.
+- Deteccion de riesgos pendientes en la recuperacion ante fallos, reinicio del servicio web y restauracion parcial de documentos.
+- Preparacion de observaciones y casos de prueba aislados.
+
+Estado: pendiente de correcciones. No se ejecutaron restauraciones sobre la base original.
+
+### Coordinacion del equipo
+
+- Apoyo a Belen en el diagnostico de errores 404, CSRF y NoReverseMatch de la HU02.
+- Orientacion para cargar datos reales del perfil y utilizar el formulario de edicion.
+- Verificacion visual del acceso al perfil y al formulario de edicion.
+- Orientacion para integrar los cambios mediante PR, sin modificar directamente main.
+- Seguimiento de la validacion de postulaciones duplicadas de voluntariado y del conflicto de migraciones informado por Krishna.
+- Seguimiento del cierre de las tareas de Paula y de la EP03 compartida con Javiera.
+
+## 14. Regresion integrada nocturna
+
+Commit evaluado: 827ec71.
+
+- Integracion de los PR #121, #124 y #129.
+- Construccion exitosa de Docker.
+- PostgreSQL en entorno aislado.
+- 259/259 pruebas aprobadas en 179,593 segundos.
+- Cero fallos y errores.
+- Django system check sin problemas.
+- Base de datos de pruebas eliminada al finalizar.
+- Contenedores detenidos.
+- Base de datos original sin modificaciones.
+
+La ejecucion incluye 255 pruebas incorporadas al proyecto y cuatro pruebas independientes propias. Los resultados de ejecuciones anteriores no se contabilizan como pruebas unicas adicionales.
+
+Estado: regresion integrada exitosa.
