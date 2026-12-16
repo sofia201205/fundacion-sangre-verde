@@ -1,9 +1,10 @@
 from django import forms
 
+
 from applications.voluntarios.models import Profesional
 
 from .models import AsignacionSolicitud, Atencion, Beneficiario, RevisionSolicitud, Solicitud
-
+from .validadores import normalizar_rut_beneficiario
 from datetime import datetime
 from django.utils import timezone
 
@@ -99,7 +100,6 @@ class AsignacionSolicitudForm(forms.ModelForm):
                 area_id=solicitud.area_id,
                 activo=True,
                 usuario__estado_cuenta=True,
-                area__estado_area=True,
             )
             .select_related("usuario", "area")
             .order_by("usuario__nombres", "usuario__apellidos")
@@ -192,6 +192,37 @@ class ArchivosSolicitudField(forms.FileField):
 
 
 class NuevaSolicitudForm(forms.ModelForm):
+    tipo_beneficiario = forms.ChoiceField(
+        label="¿Para quién es la solicitud?",
+        choices=[
+            ("titular", "Para mí"),
+            ("familiar", "Para un familiar"),
+        ],
+    )
+
+    nombres_familiar = forms.CharField(
+        label="Nombres del familiar",
+        max_length=100,
+        required=False,
+    )
+
+    apellidos_familiar = forms.CharField(
+        label="Apellidos del familiar",
+        max_length=100,
+        required=False,
+    )
+
+    rut_familiar = forms.CharField(
+        label="RUT del familiar",
+        max_length=12,
+        required=False,
+    )
+
+    vinculo_familiar = forms.CharField(
+        label="Parentesco con el titular",
+        max_length=100,
+        required=False,
+    )
     archivos = ArchivosSolicitudField(
         required=False,
         max_length=200,
@@ -207,14 +238,12 @@ class NuevaSolicitudForm(forms.ModelForm):
         model = Solicitud
         fields = [
             "area",
-            "beneficiario",
             "motivo",
             "antecedentes",
         ]
 
         labels = {
             "area": "Área de atención",
-            "beneficiario": "Nombre completo del beneficiario",
             "motivo": "Motivo de la solicitud",
             "antecedentes": "Antecedentes adicionales",
         }
@@ -236,3 +265,38 @@ class NuevaSolicitudForm(forms.ModelForm):
         self.fields["area"].empty_label = (
             "Seleccione un área de atención"
         )
+
+    def clean(self):
+        cleaned_data = super().clean()
+
+        if cleaned_data.get("tipo_beneficiario") == "familiar":
+            campos = [
+                "nombres_familiar",
+                "apellidos_familiar",
+                "rut_familiar",
+                "vinculo_familiar",
+            ]
+
+            for campo in campos:
+                if not cleaned_data.get(campo) and campo not in self.errors:
+                    self.add_error(
+                        campo,
+                        "Este campo es obligatorio.",
+                    )
+
+        return cleaned_data
+
+    def clean_rut_familiar(self):
+        rut = self.cleaned_data.get("rut_familiar", "")
+
+        if not rut:
+            return rut
+
+        try:
+            return normalizar_rut_beneficiario(rut)
+        except forms.ValidationError as error:
+            if error.code == "dv_invalido":
+                raise forms.ValidationError(
+                    "El RUT del familiar no es válido."
+                ) from error
+            raise

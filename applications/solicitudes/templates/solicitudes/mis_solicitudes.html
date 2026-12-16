@@ -117,6 +117,7 @@
                 <th>Beneficiario</th>
                 <th>Fecha</th>
                 <th>Estado</th>
+                <th>Comprobante</th>
                 <th>Hora de atención</th>
             </tr>
         </thead>
@@ -135,6 +136,12 @@
                     <span class="estado-solicitud {{ solicitud.estado }}">
                         {{ solicitud.get_estado_display }}
                     </span>
+                </td>
+                     <td>
+                    <a href="{% url 'solicitudes:comprobante_solicitud' solicitud.pk %}"
+                       class="btn-secundario">
+                        Ver comprobante
+                    </a>
                 </td>
 
                 <td>
@@ -161,7 +168,7 @@
             {% empty %}
 
             <tr>
-                <td colspan="6" class="sin-solicitudes">
+                <td colspan="7" class="sin-solicitudes">
                     Aún no tienes solicitudes registradas.
                     Puedes crear una nueva solicitud de atención.
                 </td>

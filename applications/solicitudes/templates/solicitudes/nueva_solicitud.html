@@ -127,5 +127,45 @@
     </form>
 
 </div>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const tipo = document.getElementById("id_tipo_beneficiario");
 
+    if (!tipo) return;
+
+    const camposFamiliares = [
+        "id_nombres_familiar",
+        "id_apellidos_familiar",
+        "id_rut_familiar",
+        "id_vinculo_familiar"
+    ];
+
+    function actualizarCamposFamiliares() {
+        const esFamiliar = tipo.value === "familiar";
+
+        camposFamiliares.forEach(function (id) {
+            const campo = document.getElementById(id);
+
+            if (campo) {
+                const contenedor = campo.closest("p");
+
+                if (contenedor) {
+                    contenedor.hidden = !esFamiliar;
+
+                    const errores = contenedor.previousElementSibling;
+                    if (errores && errores.classList.contains("errorlist")) {
+                        errores.hidden = !esFamiliar;
+                    }
+
+                    campo.disabled = !esFamiliar;
+                    campo.required = esFamiliar;
+                }
+            }
+        });
+    }
+
+    tipo.addEventListener("change", actualizarCamposFamiliares);
+    actualizarCamposFamiliares();
+});
+</script>
 {% endblock %}
