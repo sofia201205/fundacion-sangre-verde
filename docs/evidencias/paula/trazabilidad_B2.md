@@ -92,7 +92,6 @@ La regresión final fue ejecutada sobre la rama `main`, con 314 de 314 pruebas a
 
 - Definir y validar el alcance de indicadores y reportes.
 
-- Incorporar el resultado de la regresión final del 16/12.
 
 
 
@@ -120,4 +119,4 @@ Documento actualizado para revisión conjunta de Paula y Belén, considerando la
 
 
 
-Pendiente de incorporar el resultado de la regresión final y recibir aprobación de la coordinación antes de su integración definitiva en main.
+La regresión final del 16/12 fue completada sobre main, con 314 de 314 pruebas aprobadas, sin migraciones faltantes ni observaciones del sistema.
