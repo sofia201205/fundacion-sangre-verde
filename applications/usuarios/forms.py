@@ -411,3 +411,25 @@ class GestionUsuarioForm(UsuarioForm):
                 datos["tipo_solicitante"] = "No aplica"
 
         return datos
+
+class PerfilUsuarioForm(forms.ModelForm):
+    class Meta:
+        model = Usuario
+        fields = [
+            "nombres",
+            "apellidos",
+            "ciudad_residencia",
+            "correo",
+            "telefono",
+        ]
+
+        labels = {
+            "nombres": "Nombres",
+            "apellidos": "Apellidos",
+            "ciudad_residencia": "Ciudad de residencia",
+            "correo": "Correo electrónico",
+            "telefono": "Número de teléfono",
+        }
+          
+    def clean_telefono(self):
+        return UsuarioForm.clean_telefono(self)  

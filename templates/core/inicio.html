@@ -146,6 +146,11 @@
             <p>Revisa las opciones de permuta y traslado disponibles.</p>
         </a>
 
+        <a href="{% url 'usuarios:perfil_usuario' %}" class="modulo">
+            <h3>Mi perfil</h3>
+            <p>Revisa y actualiza tus datos personales y de contacto.</p>
+        </a>
+
     {% elif rol_navegacion == "coordinador" %}
 
         <a href="{% url 'solicitudes:coordinador_lista' %}" class="modulo">

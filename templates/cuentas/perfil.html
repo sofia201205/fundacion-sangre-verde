@@ -1,0 +1,17 @@
+{% extends "base_sangre_verde.html" %}
+
+{% block title %}Mi perfil | Fundación Sangre Verde{% endblock %}
+
+{% block content %}
+<div class="tarjeta">
+    <h2>Mi perfil</h2>
+
+    <p><strong>Nombre:</strong> {{ usuario.nombres }} {{ usuario.apellidos }}</p>
+    <p><strong>RUT:</strong> {{ usuario.rut }}</p>
+    <p><strong>Correo:</strong> {{ usuario.correo }}</p>
+    <p><strong>Teléfono:</strong> {{ usuario.telefono }}</p>
+    <p><strong>Ciudad:</strong> {{ usuario.ciudad_residencia }}</p>
+
+    <a class="btn-olivo" href="{% url 'usuarios:editar_perfil_usuario' %}">Editar datos</a>
+</div>
+{% endblock %}

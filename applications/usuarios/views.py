@@ -7,7 +7,7 @@ from django.core.exceptions import PermissionDenied
 from django.views.decorators.http import require_POST
 from django.db import transaction
 from .models import Usuario, Rol
-from .forms import GestionUsuarioForm, RegistroPublicoForm
+from .forms import GestionUsuarioForm, RegistroPublicoForm, PerfilUsuarioForm
 from django.contrib.auth.models import Permission
 from django.contrib import messages
 from applications.voluntarios.models import Profesional
@@ -374,6 +374,94 @@ def habilitar_usuario(request, usuario_id):
 
     return redirect("usuarios:lista_usuarios")
 
+
+@login_required(login_url="/solicitudes/ingresar/")
+def perfil_usuario(request):
+    usuario = get_object_or_404(
+    Usuario,
+    correo__iexact=request.user.email,
+    estado_cuenta=True,
+    rol__nombre_rol__iexact="Solicitante",
+)
+
+    return render(
+        request,
+        "cuentas/perfil.html",
+        {"usuario": usuario},
+    )
+
+
+@login_required(login_url="/solicitudes/ingresar/")
+def editar_perfil_usuario(request):
+    usuario = get_object_or_404(
+    Usuario,
+    correo__iexact=request.user.email,
+    estado_cuenta=True,
+    rol__nombre_rol__iexact="Solicitante",
+)
+
+    if request.method == "POST":
+        form = PerfilUsuarioForm(
+            request.POST,
+            instance=usuario,
+        )
+
+        if form.is_valid():
+            nuevo_correo = form.cleaned_data["correo"]
+
+            User = get_user_model()
+
+            correo_en_uso = User.objects.filter(
+                email__iexact=nuevo_correo
+            ).exclude(
+                pk=request.user.pk
+            ).exists()
+
+            usuario_en_uso = User.objects.filter(
+                username__iexact=nuevo_correo
+            ).exclude(
+                pk=request.user.pk
+            ).exists()
+
+            perfil_en_uso = Usuario.objects.filter(
+            correo__iexact=nuevo_correo
+            ).exclude(
+             pk=usuario.pk
+            ).exists()
+
+            if correo_en_uso or usuario_en_uso or perfil_en_uso:
+                form.add_error(
+                    "correo",
+                    "Ya existe una cuenta con este correo.",
+                )
+            else:
+                with transaction.atomic():
+                    usuario = form.save()
+
+                    if request.user.email != nuevo_correo:
+                        request.user.email = nuevo_correo
+                        request.user.username = nuevo_correo
+                        request.user.save(
+                            update_fields=["email", "username"]
+                        )
+
+                    messages.success(
+                        request,
+                        "Tus datos fueron actualizados correctamente.",
+                    )
+
+                return redirect("usuarios:perfil_usuario")
+    else:
+        form = PerfilUsuarioForm(instance=usuario)
+
+    return render(
+        request,
+        "cuentas/editar_perfil.html",
+        {
+            "form": form,
+            "usuario": usuario,
+        },
+    )
 @login_required
 def descargar_documento_registro(request, usuario_id, tipo):
     if not _es_administrador_general(request.user):
