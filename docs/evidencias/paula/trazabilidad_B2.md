@@ -60,13 +60,18 @@
 
 ## 4. Pruebas generales
 
-
 | Indicador | Resultado |
 |---|---|
-| Regresión final del 16/12 | Pendiente de ejecución y confirmación |
-| Cantidad de pruebas finales | Se actualizará con la regresión final |
-| Responsable de confirmar resultado | Coordinación del proyecto |
+| Regresión final del 16/12 | Completada sobre main |
+| Cantidad de pruebas finales | 314 |
+| Pruebas aprobadas | 314 |
+| Pruebas fallidas | 0 |
+| Migraciones faltantes | Ninguna |
+| Observaciones del sistema | Ninguna |
+| Commit de integración | `f53686e` |
+| Responsable de confirmación | Sofía (coordinación del proyecto) |
 
+La regresión final fue ejecutada sobre la rama `main`, con 314 de 314 pruebas aprobadas, sin migraciones faltantes ni observaciones del sistema.
 
 
 ## 5. Pendientes
