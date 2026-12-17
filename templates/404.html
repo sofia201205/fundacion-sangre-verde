@@ -1,0 +1,95 @@
+{% extends "base_sangre_verde.html" %}
+
+{% block title %}Página no encontrada | Fundación Sangre Verde{% endblock %}
+
+{% block extra_css %}
+<style>
+    .error-contenedor {
+        min-height: 480px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 35px 15px;
+    }
+
+    .error-card {
+        width: 100%;
+        max-width: 520px;
+        background: white;
+        border: 1px solid var(--borde);
+        border-top: 5px solid var(--verde-principal);
+        border-radius: 16px;
+        padding: 35px;
+        text-align: center;
+        box-shadow: var(--sombra);
+    }
+
+    .error-icono {
+        font-size: 48px;
+        margin-bottom: 15px;
+    }
+
+    .error-card h1 {
+        color: var(--verde-principal);
+        font-size: 1.8rem;
+        margin-bottom: 20px;
+    }
+
+    .error-card p {
+        line-height: 1.6;
+        margin-bottom: 18px;
+    }
+
+    .error-boton {
+        display: block;
+        background: var(--verde-principal);
+        color: white;
+        padding: 14px;
+        border-radius: 8px;
+        text-decoration: none;
+        font-weight: 700;
+        margin-top: 25px;
+    }
+
+    .error-boton:hover {
+        background: var(--verde-oscuro);
+    }
+
+    .error-codigo {
+        margin-top: 20px;
+        color: var(--texto-suave);
+        font-size: 0.85rem;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="error-contenedor">
+    <section class="error-card">
+
+        <div class="error-icono" aria-hidden="true">🔎</div>
+
+        <h1>Página no encontrada</h1>
+
+        <p>
+            La página que buscas no existe o cambió de dirección.
+        </p>
+
+        <p>
+            Revisa que la dirección esté bien escrita o regresa
+            al inicio para continuar.
+        </p>
+
+        <a href="{% url 'core:inicio' %}" class="error-boton">
+            Volver al inicio
+        </a>
+
+        <div class="error-codigo">
+            Error 404 · Página no encontrada
+        </div>
+
+    </section>
+</div>
+
+{% endblock %}
