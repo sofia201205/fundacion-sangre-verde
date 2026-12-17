@@ -1,4 +1,6 @@
+
 {% extends "base_sangre_verde.html" %}
+{% load reserva_tags %}
 
 {% block title %}Solicitudes de atención | Fundación Sangre Verde{% endblock %}
 
@@ -6,7 +8,7 @@
 <section class="banner-seccion">
     <div class="banner-contenido">
         <h1>Solicitudes de atención</h1>
-        <p>Revisa las solicitudes registradas, consulta su estado y gestiona su atención.</p>
+        <p>Consulta, revisa y gestiona las solicitudes de atención desde un mismo lugar.</p>
     </div>
 </section>
 {% endblock %}
@@ -21,49 +23,78 @@
         flex-wrap: wrap;
     }
 
-    .solicitud-card {
+    .contenedor-tabla {
         background: white;
         border: 1px solid var(--borde-suave);
         border-radius: 12px;
         padding: 22px;
-        margin-bottom: 18px;
         box-shadow: 0 3px 12px rgba(0, 0, 0, 0.05);
     }
 
-    .solicitud-cabecera {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        gap: 15px;
-        flex-wrap: wrap;
-        margin-bottom: 15px;
+    .contenedor-tabla h2 {
+        color: var(--verde-principal);
+        margin-bottom: 10px;
     }
 
-    .solicitud-cabecera h2 {
-        color: var(--verde-principal);
-        font-size: 1.25rem;
-        margin: 0;
+    .tabla-responsive {
+        overflow-x: auto;
+        margin-top: 20px;
+    }
+
+    .tabla-solicitudes {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 950px;
+    }
+
+    .tabla-solicitudes th {
+        background: #164b35;
+        color: white;
+        padding: 14px 12px;
+        text-align: left;
+        font-size: 0.9rem;
+    }
+
+    .tabla-solicitudes td {
+        padding: 15px 12px;
+        border-bottom: 1px solid #e5e5e5;
+        font-size: 0.9rem;
+        vertical-align: middle;
+    }
+
+    .tabla-solicitudes tbody tr:hover {
+        background: #f4f7ef;
     }
 
     .estado {
+        display: inline-block;
         background: #fff3b0;
         color: #665500;
-        padding: 6px 14px;
+        padding: 6px 12px;
         border-radius: 20px;
-        font-size: 0.85rem;
+        font-size: 0.8rem;
         font-weight: 700;
+        white-space: nowrap;
     }
 
-    .datos-solicitud {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 12px 30px;
-        margin-bottom: 18px;
+    .tabla-solicitudes .btn-olivo {
+        display: inline-block;
+        white-space: nowrap;
+        font-size: 0.85rem;
+    }
+
+    .paginacion {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 15px;
+        margin-top: 25px;
+        flex-wrap: wrap;
+    }
+
+    .informacion-pagina {
         color: var(--texto-secundario);
-    }
-
-    .datos-solicitud strong {
-        color: var(--texto-oscuro);
+        font-size: 0.9rem;
     }
 
     .sin-solicitudes {
@@ -85,8 +116,12 @@
     }
 
     @media (max-width: 700px) {
-        .datos-solicitud {
-            grid-template-columns: 1fr;
+        .contenedor-tabla {
+            padding: 12px;
+        }
+
+        .acciones-superiores {
+            justify-content: center;
         }
     }
 </style>
@@ -95,78 +130,120 @@
 {% block content %}
 
 <div class="acciones-superiores">
-    <a href="{% url 'solicitudes:para_asignar' %}" class="btn-secundario">
-        Solicitudes para asignar
-    </a>
-
     <a href="{% url 'solicitudes:mis_notificaciones' %}" class="btn-olivo">
         Mis notificaciones
     </a>
 </div>
 
+
+
 {% if solicitudes %}
 
-    {% for solicitud in solicitudes %}
+<div class="contenedor-tabla">
 
-        <article class="solicitud-card">
+    <h2>Listado de solicitudes</h2>
 
-            <div class="solicitud-cabecera">
-                <h2>Solicitud #{{ solicitud.id }}</h2>
+    <p class="informacion-pagina">
+        Total de solicitudes: {{ paginator.count }}
+    </p>
 
-                <span class="estado">
-                    {{ solicitud.get_estado_display|default:solicitud.estado }}
-                </span>
-            </div>
+    <div class="tabla-responsive">
+        <table class="tabla-solicitudes">
+            <thead>
+                <tr>
+                    <th>Solicitud</th>
+                    <th>Solicitante</th>
+                    <th>Beneficiario</th>
+                    <th>Área</th>
+                    <th>Fecha de solicitud</th>
+                    <th>Fecha de atención</th>
+                    <th>Estado</th>
+                    <th>Acción</th>
+                </tr>
+            </thead>
 
-            <div class="datos-solicitud">
+            <tbody>
+                {% for solicitud in solicitudes %}
+                <tr>
+                    <td><strong>#{{ solicitud.id }}</strong></td>
 
-                <p>
-                    <strong>Solicitante:</strong>
-                    {{ solicitud.solicitante }}
-                </p>
+                    <td>{{ solicitud.solicitante }}</td>
 
-                <p>
-                    <strong>Beneficiario:</strong>
-                    {{ solicitud.beneficiario }}
-                </p>
+                    <td>{{ solicitud.beneficiario }}</td>
 
-                <p>
-                    <strong>Área:</strong>
-                    {{ solicitud.area }}
-                </p>
+                    <td>{{ solicitud.area }}</td>
 
-                <p>
-                    <strong>Fecha:</strong>
-                    {{ solicitud.fecha_solicitud|date:"d/m/Y H:i" }}
-                </p>
+                    <td>
+                        {{ solicitud.fecha_solicitud|date:"d/m/Y H:i" }}
+                    </td>
 
-                <p>
-                    <strong>Motivo:</strong>
-                    {{ solicitud.motivo|truncatechars:100 }}
-                </p>
+                    <td>
+                        {% estado_reserva solicitud as reserva %}
+                        {% if reserva.atencion %}
+                            {{ reserva.atencion.fecha_atencion|date:"d/m/Y" }}
+                            {{ reserva.atencion.hora_atencion|time:"H:i" }}
+                            ({% if reserva.estado == "realizada" %}realizada{% elif reserva.estado == "por_confirmar" %}por confirmar{% else %}agendada{% endif %})
+                        {% else %}
+                            Sin cita registrada
+                        {% endif %}
+                    </td>
 
-            </div>
+                    <td>
+                        <span class="estado">
+                            {{ solicitud.get_estado_display|default:solicitud.estado }}
+                        </span>
+                    </td>
 
-            <a
-                href="{% url 'solicitudes:solicitud_detalle' solicitud.id %}"
-                class="btn-olivo"
-            >
-                Revisar solicitud
+                    <td>
+                        <a href="{% url 'solicitudes:solicitud_detalle' solicitud.id %}"
+                           class="btn-olivo">
+                            Revisar
+                        </a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="paginacion">
+
+        {% if page_obj.has_previous %}
+            <a href="?page={{ page_obj.previous_page_number }}"
+               class="btn-secundario">
+                Anterior
             </a>
+        {% endif %}
 
-        </article>
+        <span class="informacion-pagina">
+            Página {{ page_obj.number }} de {{ paginator.num_pages }}
+        </span>
 
-    {% endfor %}
+        {% if page_obj.has_next %}
+            <a href="?page={{ page_obj.next_page_number }}"
+               class="btn-secundario">
+                Siguiente
+            </a>
+        {% endif %}
+
+    </div>
+
+    <p class="informacion-pagina" style="text-align: center; margin-top: 12px;">
+        Mostrando {{ page_obj.start_index }} a {{ page_obj.end_index }}
+        de {{ paginator.count }} solicitudes.
+    </p>
+
+</div>
 
 {% else %}
 
-    <div class="sin-solicitudes">
-        <h2>No hay solicitudes registradas</h2>
-        <p>
-            Cuando se registren nuevas solicitudes de atención,
-            aparecerán automáticamente en este panel.
-        </p>
-    </div>
+<div class="sin-solicitudes">
+    <h2>No hay solicitudes registradas</h2>
+    <p>
+        Cuando se registren nuevas solicitudes de atención,
+        aparecerán automáticamente en este panel.
+    </p>
+</div>
 
 {% endif %}
 

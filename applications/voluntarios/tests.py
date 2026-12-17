@@ -7,7 +7,7 @@ from django.contrib.auth.models import User, Permission
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.urls import reverse
 
-from applications.usuarios.models import AreaAtencion
+from applications.usuarios.models import AreaAtencion, Usuario, Rol
 from applications.voluntarios.models import (
     PostulacionVoluntario,
     DocumentoPostulacion,
@@ -208,7 +208,8 @@ class PermisosPostulacionTests(TestCase):
 
     def setUp(self):
         self.usuario = User.objects.create_user(
-            username="evaluador_prueba",
+            username="usuario_prueba",
+            email="usuario@example.com",
             password="Prueba12345",
         )
 
@@ -228,22 +229,75 @@ class PermisosPostulacionTests(TestCase):
             motivacion="Deseo colaborar",
         )
 
-    def test_consultar_postulaciones_requiere_login(self):
-        respuesta = self.client.get(
-            reverse("consultar_postulaciones")
+    def crear_administrador(self, con_permiso_documentos=False):
+        rol = Rol.objects.create(
+            nombre_rol="Administrador general",
+        )
+        correo = "admin@example.com"
+
+        administrador = User.objects.create_user(
+            username="administrador_prueba",
+            email=correo,
+            password="Prueba12345",
         )
 
+        Usuario.objects.create(
+            rol=rol,
+            nombres="Administrador",
+            apellidos="Prueba",
+            rut="11.111.111-1",
+            ciudad_residencia="La Serena",
+            correo=correo,
+            telefono="+56912345678",
+            contrasena_hash="hash_prueba",
+            tipo_solicitante="Interno",
+            estado_cuenta=True,
+        )
+
+        if con_permiso_documentos:
+            permiso = Permission.objects.get(
+                content_type__app_label="voluntarios",
+                codename="view_documentopostulacion",
+            )
+            administrador.user_permissions.add(permiso)
+
+        return administrador
+
+    def test_consultar_postulaciones_requiere_login(self):
+        self.client.logout()
+        respuesta = self.client.get(
+            reverse("consultar_postulaciones"),
+            HTTP_HOST="localhost",
+        )
         self.assertEqual(respuesta.status_code, 302)
 
     def test_evaluar_postulacion_requiere_login(self):
+        self.client.logout()
         respuesta = self.client.get(
-            reverse(
-                "evaluar_postulacion",
-                args=[self.postulacion.pk],
-            )
+            reverse("evaluar_postulacion", args=[self.postulacion.pk]),
+            HTTP_HOST="localhost",
         )
-
         self.assertEqual(respuesta.status_code, 302)
+
+    def test_usuario_sin_permiso_no_consulta_postulaciones(self):
+        self.client.force_login(self.usuario)
+        respuesta = self.client.get(
+            reverse("consultar_postulaciones"),
+            HTTP_HOST="localhost",
+        )
+        self.assertEqual(respuesta.status_code, 403)
+
+    def test_usuario_sin_permiso_no_evalua_postulacion(self):
+        self.client.force_login(self.usuario)
+        respuesta = self.client.post(
+            reverse("evaluar_postulacion", args=[self.postulacion.pk]),
+            {
+                "resultado": EvaluacionPostulacion.Resultado.APROBADA,
+                "observaciones": "Prueba",
+            },
+            HTTP_HOST="localhost",
+        )
+        self.assertEqual(respuesta.status_code, 403)
 
     def test_descargar_documento_sin_permiso(self):
         documento = DocumentoPostulacion.objects.create(
@@ -255,26 +309,15 @@ class PermisosPostulacionTests(TestCase):
                 content_type="application/pdf",
             ),
         )
-
-        self.client.force_login(self.usuario)
-
+        administrador = self.crear_administrador()
+        self.client.force_login(administrador)
         respuesta = self.client.get(
-            reverse(
-                "ver_documento_postulacion",
-                args=[documento.pk],
-            )
+            reverse("ver_documento_postulacion", args=[documento.pk]),
+            HTTP_HOST="localhost",
         )
-
         self.assertEqual(respuesta.status_code, 403)
 
     def test_descargar_documento_con_permiso(self):
-        permiso = Permission.objects.get(
-            content_type__app_label="voluntarios",
-            codename="view_documentopostulacion",
-        )
-
-        self.usuario.user_permissions.add(permiso)
-
         documento = DocumentoPostulacion.objects.create(
             postulacion=self.postulacion,
             tipo_documento=DocumentoPostulacion.TipoDocumento.CV,
@@ -284,16 +327,14 @@ class PermisosPostulacionTests(TestCase):
                 content_type="application/pdf",
             ),
         )
-
-        self.client.force_login(self.usuario)
-
-        respuesta = self.client.get(
-            reverse(
-                "ver_documento_postulacion",
-                args=[documento.pk],
-            )
+        administrador = self.crear_administrador(
+            con_permiso_documentos=True
         )
-
+        self.client.force_login(administrador)
+        respuesta = self.client.get(
+            reverse("ver_documento_postulacion", args=[documento.pk]),
+            HTTP_HOST="localhost",
+        )
         self.assertEqual(respuesta.status_code, 200)
 
 
@@ -301,14 +342,33 @@ class EvaluacionPostulacionTests(TestCase):
     """Pruebas del flujo de aprobación y rechazo."""
 
     def setUp(self):
-        self.evaluador = User.objects.create_user(
-            username="coordinador_prueba",
-            password="Prueba12345",
-        )
-
         self.area = AreaAtencion.objects.create(
             nombre_area="Medio ambiente",
             estado_area=True,
+        )
+
+        rol = Rol.objects.create(
+            nombre_rol="Administrador general",
+        )
+        correo = "coordinador@example.com"
+
+        self.evaluador = User.objects.create_user(
+            username="coordinador_prueba",
+            email=correo,
+            password="Prueba12345",
+        )
+
+        Usuario.objects.create(
+            rol=rol,
+            nombres="Coordinador",
+            apellidos="Prueba",
+            rut="22.222.222-2",
+            ciudad_residencia="La Serena",
+            correo=correo,
+            telefono="+56912345678",
+            contrasena_hash="hash_prueba",
+            tipo_solicitante="Interno",
+            estado_cuenta=True,
         )
 
         self.postulacion = PostulacionVoluntario.objects.create(
@@ -326,56 +386,42 @@ class EvaluacionPostulacionTests(TestCase):
 
     def test_aprobar_postulacion(self):
         respuesta = self.client.post(
-            reverse(
-                "evaluar_postulacion",
-                args=[self.postulacion.pk],
-            ),
+            reverse("evaluar_postulacion", args=[self.postulacion.pk]),
             {
                 "resultado": EvaluacionPostulacion.Resultado.APROBADA,
                 "observaciones": "Postulación aprobada en prueba.",
             },
+            HTTP_HOST="localhost",
         )
-
         self.postulacion.refresh_from_db()
-
         self.assertEqual(
             self.postulacion.estado,
             PostulacionVoluntario.Estado.APROBADA,
         )
-
         self.assertEqual(respuesta.status_code, 302)
-
         evaluacion = EvaluacionPostulacion.objects.get(
             postulacion=self.postulacion
         )
-
         self.assertEqual(evaluacion.evaluador, self.evaluador)
 
     def test_rechazar_postulacion(self):
         respuesta = self.client.post(
-            reverse(
-                "evaluar_postulacion",
-                args=[self.postulacion.pk],
-            ),
+            reverse("evaluar_postulacion", args=[self.postulacion.pk]),
             {
                 "resultado": EvaluacionPostulacion.Resultado.RECHAZADA,
                 "observaciones": "Postulación rechazada en prueba.",
             },
+            HTTP_HOST="localhost",
         )
-
         self.postulacion.refresh_from_db()
-
         self.assertEqual(
             self.postulacion.estado,
             PostulacionVoluntario.Estado.RECHAZADA,
         )
-
         self.assertEqual(respuesta.status_code, 302)
-
         evaluacion = EvaluacionPostulacion.objects.get(
             postulacion=self.postulacion
         )
-
         self.assertEqual(evaluacion.evaluador, self.evaluador)
 
 

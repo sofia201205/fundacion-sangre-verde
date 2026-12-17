@@ -4,6 +4,8 @@ from django.db import transaction, IntegrityError
 from django.contrib.auth.decorators import login_required
 from django.http import FileResponse
 from django.core.exceptions import PermissionDenied
+from applications.usuarios.views import _es_administrador_general
+from applications.usuarios.models import Usuario
 
 from .forms import (
     PostulacionVoluntarioForm,
@@ -21,6 +23,17 @@ from .models import (
 # 1. PRESENTAR POSTULACIÓN DE VOLUNTARIADO
 # ==========================================
 
+
+def _exigir_admin_voluntariado(user):
+    if not user.is_active or not _es_administrador_general(user):
+        raise PermissionDenied
+
+    if not user.is_superuser:
+        if not Usuario.objects.filter(
+            correo=user.email,
+            estado_cuenta=True,
+        ).exists():
+            raise PermissionDenied
 
 def presentar_postulacion(request):
 
@@ -95,6 +108,7 @@ def postulacion_exitosa(request):
 
 @login_required
 def consultar_postulaciones(request):
+    _exigir_admin_voluntariado(request.user)
 
     postulaciones = (
         PostulacionVoluntario.objects
@@ -117,6 +131,7 @@ def consultar_postulaciones(request):
 
 
 def evaluar_postulacion(request, id_postulacion):
+    _exigir_admin_voluntariado(request.user)
 
     postulacion = get_object_or_404(
         PostulacionVoluntario,
@@ -169,6 +184,7 @@ def evaluar_postulacion(request, id_postulacion):
 
 @login_required
 def ver_documento_postulacion(request, id_documento):
+    _exigir_admin_voluntariado(request.user)
 
     documento = get_object_or_404(
         DocumentoPostulacion,

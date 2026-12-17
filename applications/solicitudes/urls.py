@@ -5,7 +5,10 @@ from django.contrib.auth.views import (
     PasswordResetCompleteView,
 )
 from django.urls import path
+from .views_reserva import reservar_hora
+from .views_disponibilidad import eliminar_disponibilidad, mi_disponibilidad
 from .views import (
+    atencion_no_realizada,
     LoginPorRolView,
     RecuperarContrasenaConfirmView,
     ActualizarEstadoView,
@@ -21,9 +24,11 @@ from .views import (
     registrar_atencion,
     editar_atencion,
     eliminar_atencion,
+    confirmar_atencion,
     historial_atenciones,
     mis_solicitudes,
     nueva_solicitud,
+    comprobante_solicitud,
     acceso_solicitudes,
 )
 
@@ -33,6 +38,11 @@ urlpatterns = [
     path("", acceso_solicitudes, name="acceso_solicitudes"),
     path("mis-solicitudes/", mis_solicitudes, name="mis_solicitudes"),
     path("nueva/", nueva_solicitud, name="nueva_solicitud"),
+    path(
+        "comprobante/<int:pk>/",
+        comprobante_solicitud,
+        name="comprobante_solicitud",
+    ),
     path("coordinador/", SolicitudesCoordinadorView.as_view(), name="coordinador_lista"),
     path("asignadas/", solicitudes_asignadas, name="solicitudes_asignadas"),
     path("asignadas/<int:solicitud_id>/", detalle_solicitud, name="detalle_solicitud"),
@@ -50,6 +60,22 @@ urlpatterns = [
         "atenciones/<int:atencion_id>/eliminar/",
         eliminar_atencion,
         name="eliminar_atencion",
+    ),
+    path(
+        "atenciones/<int:atencion_id>/confirmar/",
+        confirmar_atencion,
+        name="confirmar_atencion",
+    ),
+    path(
+        "atenciones/<int:atencion_id>/no-realizada/",
+        atencion_no_realizada,
+        name="atencion_no_realizada",
+    ),
+    path("disponibilidad/", mi_disponibilidad, name="mi_disponibilidad"),
+    path(
+        "disponibilidad/<int:disponibilidad_id>/eliminar/",
+        eliminar_disponibilidad,
+        name="eliminar_disponibilidad",
     ),
     path("historial/", historial_atenciones, name="historial_atenciones"),
     path("ingresar/", LoginPorRolView.as_view(), name="ingresar"),
@@ -90,6 +116,7 @@ urlpatterns = [
     path("salir/", LogoutView.as_view(next_page="core:inicio"), name="salir"),
     path("mis-notificaciones/", MisNotificacionesView.as_view(), name="mis_notificaciones"),
     path("para-asignar/", SolicitudesParaAsignarView.as_view(), name="para_asignar"),
+    path("<int:pk>/reservar-hora/", reservar_hora, name="reservar_hora"),
     path("<int:pk>/", SolicitudDetalleView.as_view(), name="solicitud_detalle"),
     path("<int:pk>/documentos/<int:documento_pk>/descargar/", DocumentoDescargaView.as_view(), name="documento_descargar"),
     path("<int:pk>/revision/", RegistrarRevisionView.as_view(), name="registrar_revision"),

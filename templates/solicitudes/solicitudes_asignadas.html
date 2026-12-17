@@ -2,7 +2,50 @@
 
 {% block title %}Solicitudes asignadas | Fundación Sangre Verde{% endblock %}
 
-{% block extra_css %}{% include "solicitudes/_estilos_profesional.html" %}{% endblock %}
+{% block extra_css %}{% include "solicitudes/_estilos_profesional.html" %}
+<style>
+    .pf .pf-grupo { margin-bottom: 28px; }
+    .pf .pf-grupo-titulo { margin: 0 0 10px; font-size: 0.9rem; color: var(--texto-suave); }
+    .pf .pf-grupo-titulo small { font-weight: 600; font-size: 0.85rem; color: var(--texto-suave); }
+    .pf .pf-sol-lista {
+        list-style: none; margin: 0; padding: 0;
+        background: var(--blanco, #fff);
+        border: 1px solid var(--borde);
+        border-radius: 14px;
+        overflow: hidden;
+        box-shadow: 0 4px 14px rgba(22, 79, 53, 0.06);
+    }
+    .pf .pf-sol-lista.pendientes { border-left: 4px solid var(--amarillo); }
+    .pf .pf-sol-lista.atendidas { border-left: 4px solid var(--verde-oliva); }
+    .pf .pf-sol { display: grid; grid-template-columns: 56px 1fr auto; align-items: center; gap: 16px; padding: 14px 18px; border-bottom: 1px solid var(--borde); }
+    .pf .pf-sol:last-child { border-bottom: none; }
+    .pf .pf-sol .pf-id { justify-self: start; }
+    .pf .pf-sol-info strong { display: block; color: var(--verde-principal); }
+    .pf .pf-sol-info span { font-size: 0.88rem; color: var(--texto-suave); }
+    .pf .pf-sol-acciones { display: flex; gap: 8px; align-items: center; }
+    .pf .pf-sol-acciones form { margin: 0; }
+    .pf .as-cuando { color: var(--verde-principal); }
+    .pf .pf-grupo-vacio { margin: 0; padding: 16px 18px; color: var(--texto-suave); }
+    @media (max-width: 720px) {
+        .pf .pf-sol { grid-template-columns: auto 1fr; }
+        .pf .pf-sol-acciones { grid-column: 1 / -1; }
+        .pf .pf-sol-acciones .pf-btn { flex: 1; }
+    }
+    .pf .as-grupo { margin-bottom: 22px; }
+    .pf .as-titulo { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 1.15rem; color: var(--verde-principal); margin: 0 0 10px; }
+    .pf .as-titulo small { font-size: 0.9rem; font-weight: 400; color: var(--texto-suave); }
+    .pf .as-num { min-width: 26px; height: 26px; padding: 0 8px; border-radius: 999px; display: inline-grid; place-items: center; font-size: 0.85rem; font-weight: 800; }
+    .pf .as-num.gris { background: #f0f1ee; color: #4d5650; }
+    .pf .as-num.verde { background: var(--verde-suave); color: var(--verde-principal); }
+    .pf .as-num.amarillo { background: #fbf3d2; color: #6b5600; }
+    .pf .as-esperando summary { cursor: pointer; list-style: none; }
+    .pf .as-esperando summary::before { content: "▸"; color: var(--texto-suave); font-size: 0.9rem; }
+    .pf .as-esperando[open] summary::before { content: "▾"; }
+    .pf .as-esperando summary { font-size: 1rem; color: var(--texto-suave); }
+    .pf .as-esperando[open] summary { margin-bottom: 10px; }
+    .pf .pf-sol-info .pf-agendada { color: var(--verde-oliva); font-weight: 700; }
+</style>
+{% endblock %}
 
 {% block banner %}
 <section class="banner-seccion">
@@ -17,68 +60,77 @@
 <div class="pf">
     {% include "solicitudes/_tabs_profesional.html" with activa="asignadas" %}
 
-    <div class="pf-resumen">
-        <div class="pf-stat">
-            <span class="pf-stat-numero">{{ asignaciones|length }}</span>
-            <span class="pf-stat-etiqueta">Solicitudes asignadas</span>
-        </div>
-        <div class="pf-leyenda" aria-label="Significado de los colores de estado">
-            <span>Estados:</span>
-            <span class="pf-badge pf-badge-amarillo">Asignada</span>
-            <span class="pf-badge pf-badge-verde">En atención</span>
-            <span class="pf-badge pf-badge-gris">Otro</span>
-        </div>
-    </div>
+    {% if asignaciones %}
+    {% if por_confirmar %}
+    <section class="as-grupo" aria-labelledby="g-confirmar">
+        <h2 id="g-confirmar" class="as-titulo">Por confirmar <small>Ya pasó la fecha</small></h2>
+        <ul class="pf-sol-lista">
+            {% for asignacion in por_confirmar %}
+            <li class="pf-sol">
+                <span class="pf-id">#{{ asignacion.solicitud.id_solicitud }}</span>
+                <div class="pf-sol-info">
+                    <strong>{{ asignacion.solicitud.area.nombre_area }} · {{ asignacion.solicitud.beneficiario.nombres }} {{ asignacion.solicitud.beneficiario.apellidos }}</strong>
+                    <span>Fue el {{ asignacion.cita.fecha_atencion|date:"d/m/Y" }} a las {{ asignacion.cita.hora_atencion|time:"H:i" }}</span>
+                </div>
+                <div class="pf-sol-acciones">
+                    <form method="post" action="{% url 'solicitudes:confirmar_atencion' asignacion.cita.id_atencion %}" onsubmit="return confirm('¿Confirmas que la atención de {{ asignacion.solicitud.beneficiario.nombres|escapejs }} {{ asignacion.solicitud.beneficiario.apellidos|escapejs }} del {{ asignacion.cita.fecha_atencion|date:'d/m' }} se realizó?');">
+                        {% csrf_token %}<input type="hidden" name="volver" value="lista">
+                        <button type="submit" class="pf-btn pf-btn-sm pf-btn-primario">Se realizó</button>
+                    </form>
+                    <a class="pf-btn pf-btn-sm pf-btn-secundario" href="{% url 'solicitudes:detalle_solicitud' asignacion.solicitud.id_solicitud %}">Ver detalle</a>
+                </div>
+            </li>
+            {% endfor %}
+        </ul>
+    </section>
+    {% endif %}
 
-    <section class="pf-card" aria-label="Listado de solicitudes asignadas">
-        {% if asignaciones %}
-        <div class="pf-tabla">
-            <table>
-                <thead>
-                    <tr>
-                        <th>N° solicitud</th>
-                        <th>Recepción</th>
-                        <th>Área</th>
-                        <th>Beneficiario</th>
-                        <th>Motivo</th>
-                        <th>Estado</th>
-                        <th><span class="pf-sr">Acciones</span></th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for asignacion in asignaciones %}
-                    <tr>
-                        <td data-label="N° solicitud"><span class="pf-id">#{{ asignacion.solicitud.id_solicitud }}</span></td>
-                        <td class="pf-fecha" data-label="Recepción">{{ asignacion.solicitud.fecha_hora_recepcion|date:"d/m/Y H:i" }}</td>
-                        <td data-label="Área">{{ asignacion.solicitud.area.nombre_area }}</td>
-                        <td data-label="Beneficiario">{{ asignacion.solicitud.beneficiario.nombres }} {{ asignacion.solicitud.beneficiario.apellidos }}</td>
-                        <td class="pf-motivo" data-label="Motivo">
-                            <div class="pf-motivo-texto" title="{{ asignacion.solicitud.motivo_consulta }}">{{ asignacion.solicitud.motivo_consulta }}</div>
-                        </td>
-                        <td data-label="Estado">{% include "solicitudes/_badge_estado.html" with estado_texto=asignacion.solicitud.estado_actual %}</td>
-                        <td data-label="Acciones">
-                            <div class="pf-acciones">
-                                <a class="pf-btn pf-btn-sm pf-btn-secundario" href="{% url 'solicitudes:detalle_solicitud' asignacion.solicitud.id_solicitud %}"><span class="pf-icono" aria-hidden="true">›</span> Ver detalle</a>
-                                {% with atencion_activa=asignacion.solicitud.atenciones_activas|first %}
-                                {% if atencion_activa and atencion_activa.profesional_id == asignacion.profesional_id and asignacion.estado_asignacion|lower == "asignada" %}
-                                <a class="pf-btn pf-btn-sm pf-btn-secundario" href="{% url 'solicitudes:editar_atencion' atencion_activa.id_atencion %}"><span class="pf-icono" aria-hidden="true">✎</span> Editar atención</a>
-                                {% elif not atencion_activa %}
-                                <a class="pf-btn pf-btn-sm pf-btn-suave" href="{% url 'solicitudes:registrar_atencion' asignacion.solicitud.id_solicitud %}"><span class="pf-icono" aria-hidden="true">+</span> Registrar atención</a>
-                                {% endif %}
-                                {% endwith %}
-                            </div>
-                        </td>
-                    </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
-        </div>
-        {% else %}
+    {% if solo_agendadas %}
+    <section class="as-grupo" aria-labelledby="g-agendadas">
+        <h2 id="g-agendadas" class="as-titulo">Agendadas</h2>
+        <ul class="pf-sol-lista">
+            {% for asignacion in solo_agendadas %}
+            <li class="pf-sol">
+                <span class="pf-id">#{{ asignacion.solicitud.id_solicitud }}</span>
+                <div class="pf-sol-info">
+                    <strong>{{ asignacion.solicitud.area.nombre_area }} · {{ asignacion.solicitud.beneficiario.nombres }} {{ asignacion.solicitud.beneficiario.apellidos }}</strong>
+                    <span>{% if asignacion.cita.cuando %}<strong class="as-cuando">{{ asignacion.cita.cuando }}</strong>{% else %}{{ asignacion.cita.fecha_atencion|date:"l j \d\e F"|capfirst }}{% endif %} a las {{ asignacion.cita.hora_atencion|time:"H:i" }}</span>
+                </div>
+                <div class="pf-sol-acciones"><a class="pf-btn pf-btn-sm pf-btn-secundario" href="{% url 'solicitudes:detalle_solicitud' asignacion.solicitud.id_solicitud %}">Ver detalle</a></div>
+            </li>
+            {% endfor %}
+        </ul>
+    </section>
+    {% endif %}
+
+    {% if pendientes %}
+    <details class="as-grupo as-esperando" id="g-agendar">
+        <summary class="as-titulo">Esperando reserva ({{ pendientes|length }}) <small>Aún no eligen su hora</small></summary>
+        <ul class="pf-sol-lista">
+            {% for asignacion in pendientes %}
+            <li class="pf-sol">
+                <span class="pf-id">#{{ asignacion.solicitud.id_solicitud }}</span>
+                <div class="pf-sol-info">
+                    <strong>{{ asignacion.solicitud.area.nombre_area }} · {{ asignacion.solicitud.beneficiario.nombres }} {{ asignacion.solicitud.beneficiario.apellidos }}</strong>
+                    <span>Recibida el {{ asignacion.solicitud.fecha_hora_recepcion|date:"d/m/Y" }}</span>
+                </div>
+                <div class="pf-sol-acciones"><a class="pf-btn pf-btn-sm pf-btn-secundario" href="{% url 'solicitudes:detalle_solicitud' asignacion.solicitud.id_solicitud %}">Ver detalle</a></div>
+            </li>
+            {% endfor %}
+        </ul>
+    </details>
+    {% endif %}
+
+    {% if not agendadas %}
+    <section class="pf-card"><div class="pf-vacio"><h3>No tienes atenciones agendadas</h3><p>Cuando una persona reserve su hora, aparecerá aquí.</p></div></section>
+    {% endif %}
+{% else %}
+    <section class="pf-card">
         <div class="pf-vacio">
             <h3>No tienes solicitudes asignadas</h3>
             <p>Cuando se te asigne una nueva solicitud de atención, aparecerá aquí para que puedas revisarla.</p>
         </div>
-        {% endif %}
     </section>
+    {% endif %}
 </div>
 {% endblock %}

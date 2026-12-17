@@ -1,55 +1,102 @@
 {% extends "base_sangre_verde.html" %}
 
-{% block title %}Editar atención | Fundación Sangre Verde{% endblock %}
+{% block title %}{% if realizada %}Editar atención{% else %}Cambiar fecha u hora{% endif %} | Fundación Sangre Verde{% endblock %}
 
-{% block extra_css %}{% include "solicitudes/_estilos_profesional.html" %}{% endblock %}
+{% block extra_css %}{% include "solicitudes/_estilos_profesional.html" %}
+<style>
+    .pf .pf-pie-editar { align-items: center; }
+    .pf .pf-form-anular { margin: 0 0 0 auto; }
+    .pf .pf-rapido-tipo { display: flex; flex-direction: column; gap: 5px; font-size: 0.85rem; font-weight: 700; }
+    .pf .pf-rapido-tipo input { padding: 9px 10px; border: 1px solid var(--borde); border-radius: 10px; font: inherit; font-weight: 400; background: #fff; }
+</style>
+{% endblock %}
 
 {% block banner %}
 <section class="banner-seccion">
     <div class="banner-contenido">
-        <h1>Editar atención</h1>
-        <p>Corrige los datos de la atención registrada para esta solicitud.</p>
+        <h1>{% if realizada %}Editar atención{% else %}Cambiar fecha u hora{% endif %}</h1>
+        <p>Solicitud #{{ solicitud.id_solicitud }}</p>
     </div>
 </section>
 {% endblock %}
 
 {% block content %}
 <div class="pf">
+    {% if realizada %}
     {% include "solicitudes/_tabs_profesional.html" with activa="historial" %}
 
     <ol class="pf-migas" aria-label="Migas de pan">
-        <li><a href="{% url 'solicitudes:historial_atenciones' %}">Atenciones realizadas</a></li>
-        <li aria-current="page">Editar atención · Solicitud #{{ solicitud.id_solicitud }}</li>
+        <li><a href="{% url 'solicitudes:historial_atenciones' %}">Historial de atenciones</a></li>
+        <li><a href="{% url 'solicitudes:detalle_solicitud' solicitud.id_solicitud %}">Solicitud #{{ solicitud.id_solicitud }}</a></li>
+        <li aria-current="page">Editar atención</li>
     </ol>
 
     <div class="pf-angosto">
         <section class="pf-card">
             <div class="pf-card-cabecera">
-                <h2>Atención registrada</h2>
+                <h2>Editar atención</h2>
                 <span class="pf-id">Solicitud #{{ solicitud.id_solicitud }}</span>
             </div>
-            <form method="post">
+            <form method="post" id="form-realizada">
                 {% csrf_token %}
                 <div class="pf-card-cuerpo">
                     {% include "solicitudes/_campos_atencion.html" %}
                 </div>
-                <div class="pf-card-pie">
-                    <button type="submit" class="pf-btn pf-btn-primario">Guardar cambios</button>
-                    <a class="pf-btn pf-btn-secundario" href="{% url 'solicitudes:historial_atenciones' %}">Cancelar</a>
-                </div>
             </form>
-        </section>
-
-        <section class="pf-riesgo" aria-label="Anular atención">
-            <div>
-                <h2>Anular atención</h2>
-                <p>Usa esta opción solo si la atención se registró por error. No se borra: queda en tu historial como anulada.</p>
+            <div class="pf-card-pie pf-pie-editar">
+                <button type="submit" form="form-realizada" class="pf-btn pf-btn-primario">Guardar cambios</button>
+                <a class="pf-btn pf-btn-secundario" href="{% url 'solicitudes:historial_atenciones' %}">Cancelar</a>
+                <form method="post" action="{% url 'solicitudes:eliminar_atencion' atencion.id_atencion %}" class="pf-form-anular" onsubmit="return confirm('¿Anular esta atención? Quedará en el historial como anulada.');">
+                    {% csrf_token %}
+                    <button type="submit" class="pf-btn pf-btn-peligro" title="Úsalo solo si la atención se registró por error">Anular atención</button>
+                </form>
             </div>
-            <form method="post" action="{% url 'solicitudes:eliminar_atencion' atencion.id_atencion %}" onsubmit="return confirm('¿Seguro que deseas anular esta atención? Quedará en el historial como anulada.');">
-                {% csrf_token %}
-                <button type="submit" class="pf-btn pf-btn-peligro">Anular atención</button>
-            </form>
         </section>
     </div>
+    {% else %}
+    {% include "solicitudes/_tabs_profesional.html" with activa="asignadas" %}
+
+    <ol class="pf-migas" aria-label="Migas de pan">
+        <li><a href="{% url 'solicitudes:solicitudes_asignadas' %}">Solicitudes asignadas</a></li>
+        <li><a href="{% url 'solicitudes:detalle_solicitud' solicitud.id_solicitud %}">Solicitud #{{ solicitud.id_solicitud }}</a></li>
+        <li aria-current="page">Cambiar fecha u hora</li>
+    </ol>
+
+    <div class="pf-angosto">
+        <section class="pf-card">
+            <div class="pf-card-cabecera">
+                <h2>Cambiar fecha u hora</h2>
+                <span class="pf-id">Solicitud #{{ solicitud.id_solicitud }}</span>
+            </div>
+            <form method="post" id="form-atencion">
+                {% csrf_token %}
+                <input type="hidden" name="beneficiario" value="{{ solicitud.beneficiario.pk }}">
+                <div class="pf-card-cuerpo">
+                    <p class="pf-det-ayuda">Ahora: <strong>{{ atencion.fecha_atencion|date:"l j \d\e F"|capfirst }} a las {{ atencion.hora_atencion|time:"H:i" }}</strong> · {{ solicitud.beneficiario.nombres }} {{ solicitud.beneficiario.apellidos }}</p>
+                    {% if form.errors %}
+                    <ul class="errorlist nonfield">{% for campo, errores in form.errors.items %}{% for e in errores %}<li>{{ e }}</li>{% endfor %}{% endfor %}</ul>
+                    {% endif %}
+                    <p class="pf-det-sub" style="margin-top:14px">Nueva fecha y hora</p>
+                    {% include "solicitudes/_selector_horas.html" %}
+                    <label class="pf-rapido-tipo">Tipo de atención
+                        <input type="text" name="tipo_atencion" value="{{ form.tipo_atencion.value|default_if_none:'' }}" maxlength="100" list="tipos-atencion" required>
+                        <datalist id="tipos-atencion">
+                            <option value="Entrevista inicial"><option value="Sesión de seguimiento"><option value="Orientación familiar">
+                            <option value="Visita domiciliaria"><option value="Atención telefónica"><option value="Asesoría legal"><option value="Cierre del caso">
+                        </datalist>
+                    </label>
+                </div>
+            </form>
+            <div class="pf-card-pie pf-pie-editar">
+                {% if dias_libres %}<button type="submit" form="form-atencion" class="pf-btn pf-btn-primario">Guardar cambio</button>{% endif %}
+                <a class="pf-btn pf-btn-secundario" href="{% url 'solicitudes:detalle_solicitud' solicitud.id_solicitud %}">Cancelar</a>
+                <form method="post" action="{% url 'solicitudes:eliminar_atencion' atencion.id_atencion %}" class="pf-form-anular" onsubmit="return confirm('¿Anular esta atención? Quedará en el historial como anulada y podrás agendar otra.');">
+                    {% csrf_token %}
+                    <button type="submit" class="pf-btn pf-btn-peligro" title="Úsalo si la atención no se va a realizar">Anular atención</button>
+                </form>
+            </div>
+        </section>
+    </div>
+    {% endif %}
 </div>
 {% endblock %}

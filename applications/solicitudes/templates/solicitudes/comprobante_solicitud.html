@@ -1,0 +1,213 @@
+{% extends "base_sangre_verde.html" %}
+
+{% block title %}
+Comprobante de solicitud | Fundación Sangre Verde
+{% endblock %}
+
+{% block banner %}
+<section class="banner-seccion">
+    <div class="banner-contenido">
+        <h1>Comprobante de solicitud</h1>
+        <p>Fundación Sangre Verde</p>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .comprobante {
+        max-width: 700px;
+        margin: 30px auto;
+        padding: 35px;
+        background: white;
+        border: 1px solid #ddd;
+        border-top: 6px solid #0B5A0B;
+        border-radius: 14px;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+    }
+
+    .comprobante-encabezado {
+        text-align: center;
+        border-bottom: 2px solid #FFD600;
+        padding-bottom: 20px;
+        margin-bottom: 25px;
+    }
+
+    .comprobante-encabezado h2 {
+        color: #0B5A0B;
+        margin-bottom: 10px;
+    }
+
+    .comprobante-encabezado p {
+        color: #536B39;
+    }
+
+    .numero-solicitud {
+        font-size: 22px;
+        font-weight: bold;
+        color: #0B5A0B;
+    }
+
+    .comprobante-fila {
+        display: flex;
+        justify-content: space-between;
+        gap: 15px;
+        padding: 14px 0;
+        border-bottom: 1px solid #e5e5e5;
+    }
+
+    .comprobante-fila strong {
+        color: #0B5A0B;
+    }
+
+    .comprobante-fila span {
+        overflow-wrap: anywhere;
+    }
+
+    .estado-recibida {
+        background: #FFF1CC;
+        color: #856404;
+        padding: 6px 14px;
+        border-radius: 20px;
+        font-weight: bold;
+    }
+
+    .mensaje-comprobante {
+        margin-top: 25px;
+        padding: 18px;
+        background: #F1F7EE;
+        border-left: 4px solid #536B39;
+        border-radius: 6px;
+        font-size: 14px;
+        line-height: 1.6;
+    }
+
+    .acciones-comprobante {
+        display: flex;
+        justify-content: center;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-top: 30px;
+    }
+
+    .btn-imprimir {
+        background: #0B5A0B;
+        color: white;
+        border: none;
+        padding: 12px 20px;
+        border-radius: 8px;
+        font-weight: bold;
+        cursor: pointer;
+    }
+
+    .btn-imprimir:hover {
+        background: #084308;
+    }
+
+    .btn-volver {
+        color: #0B5A0B;
+        border: 1px solid #0B5A0B;
+        padding: 12px 20px;
+        border-radius: 8px;
+        text-decoration: none;
+        font-weight: bold;
+    }
+
+    @media (max-width: 600px) {
+        .comprobante {
+            padding: 20px;
+        }
+
+        .comprobante-fila {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 6px;
+        }
+    }
+
+    @media print {
+        header, footer, nav,
+        .banner-seccion,
+        .acciones-comprobante {
+            display: none !important;
+        }
+
+        .comprobante {
+            box-shadow: none;
+            margin: 0 auto;
+            break-inside: avoid;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="comprobante">
+
+    <div class="comprobante-encabezado">
+        <h2>Fundación Sangre Verde</h2>
+
+        <p>Comprobante de recepción de solicitud de atención</p>
+
+        <div class="numero-solicitud">
+            Solicitud N.º {{ solicitud.pk }}
+        </div>
+    </div>
+
+    <div class="comprobante-fila">
+        <strong>Beneficiario</strong>
+        <span>{{ solicitud.beneficiario }}</span>
+    </div>
+
+    <div class="comprobante-fila">
+        <strong>Área de atención</strong>
+        <span>{{ solicitud.area }}</span>
+    </div>
+
+    <div class="comprobante-fila">
+        <strong>Fecha de registro</strong>
+        <span>{{ solicitud.fecha_solicitud|date:"d/m/Y" }}</span>
+    </div>
+
+    <div class="comprobante-fila">
+        <strong>Hora de registro</strong>
+        <span>{{ solicitud.fecha_solicitud|date:"H:i:s" }}</span>
+    </div>
+
+    <div class="comprobante-fila">
+        <strong>Estado al momento del registro</strong>
+        <span class="estado-recibida">Recibida</span>
+    </div>
+
+    <div class="mensaje-comprobante">
+        <strong>Solicitud registrada correctamente.</strong>
+        <p>
+            La Fundación Sangre Verde ha recibido su solicitud
+            de atención. Puede consultar su estado actualizado
+            desde la sección Mis solicitudes.
+        </p>
+        <p>
+            Este comprobante acredita la recepción de la
+            solicitud y no implica su aprobación.
+        </p>
+    </div>
+
+    <div class="acciones-comprobante">
+
+        <button type="button"
+                class="btn-imprimir"
+                onclick="window.print()">
+            Imprimir o guardar como PDF
+        </button>
+
+        <a href="{% url 'solicitudes:mis_solicitudes' %}"
+           class="btn-volver">
+            Volver a mis solicitudes
+        </a>
+
+    </div>
+
+</div>
+
+{% endblock %}

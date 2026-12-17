@@ -1,4 +1,5 @@
 {% extends "base_sangre_verde.html" %}
+{% load reserva_tags %}
 
 {% block title %}Solicitud #{{ solicitud.pk }} | Fundación Sangre Verde{% endblock %}
 
@@ -235,11 +236,25 @@
             </div>
 
             <div class="dato">
-                <span class="dato-label">Fecha de solicitud</span>
-                <span class="dato-valor">
-                    {{ solicitud.fecha_solicitud|date:"d/m/Y H:i" }}
-                </span>
-            </div>
+    <span class="dato-label">Fecha de solicitud</span>
+    <span class="dato-valor">
+        {{ solicitud.fecha_solicitud|date:"d/m/Y H:i" }}
+    </span>
+</div>
+
+<div class="dato">
+    <span class="dato-label">Fecha de atención</span>
+    <span class="dato-valor">
+        {% estado_reserva solicitud as reserva %}
+        {% if reserva.atencion %}
+            {{ reserva.atencion.fecha_atencion|date:"d/m/Y" }}
+            - {{ reserva.atencion.hora_atencion|time:"H:i" }}
+            ({% if reserva.estado == "realizada" %}realizada{% elif reserva.estado == "por_confirmar" %}por confirmar{% else %}agendada{% endif %})
+        {% else %}
+            Sin cita registrada
+        {% endif %}
+    </span>
+</div>
 
         </div>
 

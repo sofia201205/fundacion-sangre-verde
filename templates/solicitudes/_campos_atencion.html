@@ -1,4 +1,14 @@
 {# Campos del formulario de atención (usado en registrar y editar). #}
+<style>
+    .pf .pf-etiqueta-fija { display: block; font-size: 0.88rem; font-weight: 700; margin-bottom: 6px; }
+    .pf .pf-valor-fijo { padding: 10px 12px; border: 1px dashed var(--borde); border-radius: 10px; background: #f7f8f4; font-weight: 600; }
+    .pf .pf-contexto { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 0 0 20px; padding: 12px 14px; border-radius: 10px; background: var(--verde-suave); font-size: 0.9rem; }
+    .pf .pf-contexto b { color: var(--verde-principal); }
+</style>
+<div class="pf-contexto">
+    <span><b>Área:</b> {{ solicitud.area.nombre_area }}</span>
+    <span><b>Recibida:</b> {{ solicitud.fecha_hora_recepcion|date:"d/m/Y" }}</span>
+</div>
 {% if form.non_field_errors %}
 <ul class="errorlist nonfield">
     {% for error in form.non_field_errors %}<li>{{ error }}</li>{% endfor %}
@@ -7,22 +17,45 @@
 
 <div class="pf-form-grid">
     {% for field in form %}
-    <div class="pf-campo{% if field.name == 'beneficiario' or field.name == 'tipo_atencion' %} pf-campo-ancho{% endif %}">
-        <label for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %}<span class="pf-requerido" aria-hidden="true">*</span>{% endif %}</label>
+    {% if field.name == 'beneficiario' %}
+    <div class="pf-campo pf-campo-ancho">
+        <span class="pf-etiqueta-fija">Persona atendida</span>
+        <div class="pf-valor-fijo">{{ solicitud.beneficiario.nombres }} {{ solicitud.beneficiario.apellidos }}</div>
+        {{ field.as_hidden }}
+        <span class="pf-ayuda">Es el beneficiario de esta solicitud; no se puede cambiar.</span>
+        {{ field.errors }}
+    </div>
+    {% else %}
+    <div class="pf-campo{% if field.name == 'tipo_atencion' %} pf-campo-ancho{% endif %}">
+        <label for="{{ field.id_for_label }}">{% if field.name == 'tipo_atencion' %}Tipo de atención{% else %}{{ field.label }}{% endif %}{% if field.field.required %}<span class="pf-requerido" aria-hidden="true">*</span>{% endif %}</label>
+        {% if field.name == 'tipo_atencion' %}
+        <input type="text" name="{{ field.html_name }}" id="{{ field.id_for_label }}" value="{{ field.value|default_if_none:'' }}" maxlength="100" list="tipos-atencion"{% if field.field.required %} required{% endif %}>
+        <datalist id="tipos-atencion">
+            <option value="Entrevista inicial">
+            <option value="Sesión de seguimiento">
+            <option value="Orientación familiar">
+            <option value="Visita domiciliaria">
+            <option value="Atención telefónica">
+            <option value="Cierre del caso">
+        </datalist>
+        <span class="pf-ayuda">Elige una opción de la lista o escribe otra.</span>
+        {% else %}
         {{ field }}
         {% if field.name == 'fecha_atencion' %}
-        <span class="pf-ayuda">Día en que se realizó la atención.</span>
+        <span class="pf-ayuda">Selecciona la fecha en que se realizó la atención.</span>
         {% elif field.name == 'hora_atencion' %}
-        <span class="pf-ayuda">Hora en que comenzó la atención.</span>
+        <span class="pf-ayuda">Indica la hora de inicio de la atención.</span>
         {% elif field.name == 'beneficiario' %}
-        <span class="pf-ayuda">Corresponde al beneficiario de esta solicitud.</span>
+        <span class="pf-ayuda">Persona beneficiaria asociada a esta solicitud.</span>
         {% elif field.name == 'tipo_atencion' %}
-        <span class="pf-ayuda">Por ejemplo: entrevista inicial, sesión de seguimiento u orientación.</span>
+        <span class="pf-ayuda">Indica el tipo de atención realizada, por ejemplo, entrevista inicial, seguimiento u orientación.</span>
         {% elif field.help_text %}
         <span class="pf-ayuda">{{ field.help_text }}</span>
         {% endif %}
+        {% endif %}
         {{ field.errors }}
     </div>
+    {% endif %}
     {% endfor %}
 </div>
 <p class="pf-suave">Los campos marcados con <span class="pf-requerido">*</span> son obligatorios.</p>

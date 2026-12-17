@@ -1,4 +1,4 @@
-﻿
+
 import re
 
 from django import forms
@@ -13,7 +13,7 @@ from applications.usuarios.models import AreaAtencion
 
 class PostulacionVoluntarioForm(forms.ModelForm):
 
-    # Prefijo telefónico
+    # Prefijo telefónico: un dígito después de +56
     prefijo_telefono = forms.CharField(
         label="Prefijo telefónico",
         max_length=1,
@@ -29,7 +29,7 @@ class PostulacionVoluntarioForm(forms.ModelForm):
         })
     )
 
-    # Número telefónico
+    # Número telefónico: ocho dígitos
     numero_telefono = forms.CharField(
         label="Número de teléfono",
         max_length=8,
@@ -85,6 +85,12 @@ class PostulacionVoluntarioForm(forms.ModelForm):
             "antecedentes_generales",
             "motivacion",
         ]
+
+        labels = {
+            "rut": "RUT",
+            "area_interes": "Área de interés",
+            "motivacion": "Motivación",
+        }
 
         widgets = {
             "nombres": forms.TextInput(attrs={
@@ -150,7 +156,6 @@ class PostulacionVoluntarioForm(forms.ModelForm):
         rut = re.sub(r"[\s.]", "", rut).upper()
 
         patron = r"^(\d{7,8})-([\dK])$"
-
         coincidencia = re.fullmatch(patron, rut)
 
         if not coincidencia:
@@ -192,7 +197,6 @@ class PostulacionVoluntarioForm(forms.ModelForm):
     # Normalizar correo electrónico
     def clean_correo(self):
         correo = self.cleaned_data["correo"]
-
         return correo.strip().lower()
 
     # Comprobar que no existan postulaciones activas duplicadas
@@ -217,14 +221,48 @@ class PostulacionVoluntarioForm(forms.ModelForm):
                 pk=self.instance.pk
             )
 
-        if rut and postulaciones_activas.filter(rut=rut).exists():
+        # Normalizar los datos históricos para detectar duplicados
+        registros_existentes = postulaciones_activas.values_list(
+            "rut", "correo"
+        )
+
+        rut_duplicado = False
+        correo_duplicado = False
+
+        rut_normalizado = (
+            re.sub(r"[\s.]", "", rut).upper() if rut else None
+        )
+
+        correo_normalizado = (
+            correo.strip().lower() if correo else None
+        )
+
+        for rut_existente, correo_existente in registros_existentes:
+
+            if rut_normalizado and rut_existente:
+                rut_existente_normalizado = re.sub(
+                    r"[\s.]", "", rut_existente
+                ).upper()
+
+                if rut_existente_normalizado == rut_normalizado:
+                    rut_duplicado = True
+
+            if correo_normalizado and correo_existente:
+                correo_existente_normalizado = (
+                    correo_existente.strip().lower()
+                )
+
+                if correo_existente_normalizado == correo_normalizado:
+                    correo_duplicado = True
+
+        if rut_duplicado:
             self.add_error(
                 "rut",
                 "Ya existe una postulación pendiente o aprobada "
                 "registrada con este RUT."
             )
 
-        if correo and postulaciones_activas.filter(correo=correo).exists():
+        if correo_duplicado:
             self.add_error(
                 "correo",
                 "Ya existe una postulación pendiente o aprobada "
@@ -233,7 +271,7 @@ class PostulacionVoluntarioForm(forms.ModelForm):
 
         return cleaned_data
 
-    # Validar prefijo telefónico
+    # Validar el dígito del prefijo telefónico
     def clean_prefijo_telefono(self):
         prefijo = self.cleaned_data["prefijo_telefono"]
 
@@ -244,7 +282,7 @@ class PostulacionVoluntarioForm(forms.ModelForm):
 
         return prefijo
 
-    # Validar número telefónico
+    # Validar los ocho dígitos del teléfono
     def clean_numero_telefono(self):
         numero = self.cleaned_data["numero_telefono"]
 
@@ -255,7 +293,7 @@ class PostulacionVoluntarioForm(forms.ModelForm):
 
         return numero
 
-    # Validar formato y tamaño de documentos
+    # Validar formato y tamaño de cada documento
     def validar_documento(self, archivo):
         extensiones_permitidas = [
             ".pdf",
@@ -292,7 +330,7 @@ class PostulacionVoluntarioForm(forms.ModelForm):
         archivo = self.cleaned_data["curriculum_vitae"]
         return self.validar_documento(archivo)
 
-    # Guardar teléfono completo
+    # Guardar el teléfono completo en el modelo
     def save(self, commit=True):
         postulacion = super().save(commit=False)
 
@@ -310,6 +348,15 @@ class PostulacionVoluntarioForm(forms.ModelForm):
 
 # Formulario de evaluación de postulaciones
 class EvaluacionPostulacionForm(forms.ModelForm):
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+
+        campo = self.fields["resultado"]
+        campo.choices = [
+            (valor, etiqueta if valor else "Seleccione una opcion")
+            for valor, etiqueta in campo.choices
+        ]
 
     class Meta:
         model = EvaluacionPostulacion

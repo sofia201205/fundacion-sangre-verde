@@ -21,6 +21,13 @@ class Solicitud(models.Model):
         related_name="solicitudes",
     )
     beneficiario = models.CharField(max_length=200)
+    beneficiario_registrado = models.ForeignKey(
+        "Beneficiario",
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="solicitudes_origen",
+    )
     fecha_solicitud = models.DateTimeField(auto_now_add=True)
     motivo = models.TextField()
     antecedentes = models.TextField(blank=True)
@@ -83,8 +90,22 @@ class Beneficiario(models.Model):
         on_delete=models.CASCADE,
         null=True,
         blank=True,
-        related_name="beneficiarios_titulares",
+                related_name="beneficiarios_titulares",
     )
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["funcionario_titular", "rut"],
+                condition=Q(funcionario_titular__isnull=False),
+                name="uniq_beneficiario_titular_rut",
+            ),
+            models.UniqueConstraint(
+                fields=["usuario", "rut"],
+                condition=Q(usuario__isnull=False),
+                name="uniq_beneficiario_usuario_rut",
+            ),
+        ]
 
     def __str__(self):
         return f"{self.nombres} {self.apellidos}"
@@ -168,6 +189,10 @@ class Atencion(models.Model):
     hora_atencion = models.TimeField()
     tipo_atencion = models.CharField(max_length=100)
     activa = models.BooleanField(default=True)
+    realizada = models.BooleanField(default=False)
+    fecha_confirmacion = models.DateTimeField(null=True, blank=True)
+    # True cuando el profesional indicó que la atención no se realizó (distinto de anularla).
+    no_realizada = models.BooleanField(default=False)
 
     class Meta:
         constraints = [
@@ -294,3 +319,65 @@ class AccesoSolicitudes(models.Model):
     class Meta:
         verbose_name = "Acceso a solicitudes"
         verbose_name_plural = "Accesos a solicitudes"
+
+
+class DisponibilidadProfesional(models.Model):
+    """Bloque semanal en que un profesional puede atender (ej.: lunes de 09:00 a 13:00)."""
+
+    class DiaSemana(models.IntegerChoices):
+        LUNES = 0, "Lunes"
+        MARTES = 1, "Martes"
+        MIERCOLES = 2, "Miércoles"
+        JUEVES = 3, "Jueves"
+        VIERNES = 4, "Viernes"
+        SABADO = 5, "Sábado"
+        DOMINGO = 6, "Domingo"
+
+    class DuracionAtencion(models.IntegerChoices):
+        TREINTA = 30, "30 minutos"
+        CUARENTA_Y_CINCO = 45, "45 minutos"
+        SESENTA = 60, "1 hora"
+
+    id_disponibilidad = models.AutoField(primary_key=True)
+    profesional = models.ForeignKey(
+        "usuarios.Usuario",
+        on_delete=models.CASCADE,
+        related_name="disponibilidades",
+    )
+    dia_semana = models.PositiveSmallIntegerField(choices=DiaSemana.choices)
+    hora_inicio = models.TimeField()
+    hora_fin = models.TimeField()
+    duracion_minutos = models.PositiveSmallIntegerField(
+        choices=DuracionAtencion.choices,
+        default=DuracionAtencion.SESENTA,
+    )
+    activa = models.BooleanField(default=True)
+
+    class Meta:
+        ordering = ["dia_semana", "hora_inicio"]
+        constraints = [
+            models.CheckConstraint(
+                condition=Q(hora_fin__gt=models.F("hora_inicio")),
+                name="disponibilidad_fin_mayor_inicio",
+            )
+        ]
+
+    def __str__(self):
+        return (
+            f"{self.profesional} - {self.get_dia_semana_display()} "
+            f"{self.hora_inicio:%H:%M}-{self.hora_fin:%H:%M}"
+        )
+
+    def bloques(self):
+        """Devuelve la lista de horas de inicio de cada atención dentro del bloque."""
+        from datetime import datetime, timedelta
+
+        base = datetime(2000, 1, 1)
+        actual = datetime.combine(base, self.hora_inicio)
+        fin = datetime.combine(base, self.hora_fin)
+        paso = timedelta(minutes=self.duracion_minutos)
+        horas = []
+        while actual + paso <= fin:
+            horas.append(actual.time())
+            actual += paso
+        return horas
