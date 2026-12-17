@@ -111,6 +111,6 @@ Consulta el [manual de atención profesional y reserva de horas](README.md) para
 Para publicar o actualizar la cuenta bancaria oficial que se muestra en la sección **«Haz tu aporte»**:
 
 1. Ingresar al panel de administración en `/admin/` con una cuenta con permisos de administración.
-2. Ir a la sección **Configuración de aportes** y hacer clic en **Agregar** (o seleccionar el registro activo para editarlo).
+2. Ir a la sección **Configuración de aportes** y hacer clic en **Agregar** (o seleccionar el registro existente para editarlo).
 3. Completar los campos requeridos: **titular**, **RUT**, **banco**, **tipo de cuenta**, **número de cuenta** y **correo de contacto**.
-4. Haz click en **Guardar**. La sección **Haz tu aport** muestra la configuración guardada más reciente, siempre que tenga todos los campos completos; si falta alguno, se muestra un aviso de datos no disponibles.
+4. Haz clic en **Guardar**. La sección **Haz tu aporte** muestra la configuración guardada más reciente, siempre que tenga todos los campos completos; si falta alguno, se muestra un aviso de datos no disponibles.
