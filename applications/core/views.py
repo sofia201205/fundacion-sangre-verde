@@ -51,6 +51,15 @@ def editar_informacion_institucional(request):
     )
 
 
+def inicio(request):
+    publicaciones = Publicacion.objects.filter(
+        estado="publicada",
+        estado_revision="aprobada",
+    ).order_by("-fecha_publicacion", "-creada_en")[:3]
+
+    return render(request, "core/inicio.html", {"publicaciones": publicaciones})
+
+
 def contenidos_publicos(request):
     publicaciones = Publicacion.objects.filter(
         estado="publicada",
