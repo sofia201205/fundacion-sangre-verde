@@ -412,7 +412,7 @@ class GestionUsuarioForm(UsuarioForm):
 
         return datos
 
-class PerfilUsuarioForm(UsuarioForm):
+class PerfilUsuarioForm(forms.ModelForm):
     class Meta:
         model = Usuario
         fields = [
