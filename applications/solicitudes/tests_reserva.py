@@ -216,4 +216,3 @@ class PorConfirmarTests(ReservaBase):
         self.asignar()
         self.atencion(fecha=date(2026, 12, 7), realizada=True)
         self.assertContains(self.client.get(self.url_lista), "Realizada")
-
