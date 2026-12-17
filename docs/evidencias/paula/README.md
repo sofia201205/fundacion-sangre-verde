@@ -1882,3 +1882,58 @@ documentados en las secciones anteriores.
 - Ejecución de pruebas generales posteriores a la integración.
 - Cierre de las tareas completamente validadas conforme
   a las indicaciones de la coordinación del proyecto.
+## 33. Revisión documental del [PR #135](https://github.com/sofia201205/fundacion-sangre-verde/pull/135)
+
+**16 de diciembre de 2026 · Paula Orrego**
+
+Revisé las evidencias individuales de Sofía y aprobé la primera versión. Cuando se incorporaron las secciones 9 a 13, revisé la documentación de la integración del PR #134, la limpieza de respaldos del PR #118, los requisitos de registro, el apoyo con migraciones y la coordinación con la Fundación. Dejé la revisión técnica del registro en el PR #141.
+
+**Revisión inicial y complementaria** · [120](120_revision_aprobacion_PR135_sofia.png) · [133](133_revision_complementaria_PR135_sofia.png)
+
+## 34. Ensayo de regularización de RUT ficticios
+
+Restauré un respaldo local en PostgreSQL 16. La copia ya tenía aplicadas las migraciones 0016 y 0017. Por eso preparé otra base aislada hasta 0015 para reproducir el problema sin revertir migraciones ni intervenir la base original.
+
+| Etapa | Resultado | Capturas |
+|---|---|---|
+| Respaldo inicial | Los conteos de la copia coincidieron con el origen. | [121](121_respaldo_preventivo_restauracion_aislada.png) · [122](122_diagnostico_inicial_base_aislada.png) · [123](123_verificacion_migraciones_base_aislada.png) |
+| Preparación | Creé la base controlada y apliqué las migraciones hasta 0015. | [124](124_creacion_base_prueba_controlada.png) · [125](125_preparacion_base_aislada_hasta_0015.png) |
+| Diagnóstico y respaldo | Los verificadores detectaron 10 inconsistencias para 0016 y 8 para 0017, con casos compartidos y sin duplicados. Restauré el respaldo de la muestra antes de corregirla. | [126](126_diagnostico_rut_ficticios_antes.png) · [127](127_respaldo_verificado_muestra_ficticia.png) |
+| Revisión individual | Contrasté los 11 casos con referencias ficticias predefinidas. Diez tenían diferencias en el dígito verificador y uno solo requería ajustar el formato. | [128](128_revision_individual_rut_ficticios.png) · [129](129_verificacion_manual_digitos_rut.png) |
+| Reversión y confirmación | Probé la reversión con ROLLBACK y después confirmé las 11 correcciones en la base controlada. | [130](130_simulacion_regularizacion_rut_rollback.png) · [131](131_regularizacion_rut_confirmada.png) |
+| Migraciones | Apliqué 0016 y 0017 y verifiqué ambas restricciones de unicidad. Se conservaron los conteos de 11 usuarios, 11 beneficiarios y 11 solicitudes. | [132](132_migraciones_0016_0017_verificadas.png) |
+
+Compartí el [procedimiento y los resultados del ensayo](Ensayo_RUT_0016_0017.md) con Javiera para apoyar las pruebas cruzadas de HU04. Cada entorno requiere respaldo propio y revisión de sus registros. Esta evidencia corresponde únicamente al ensayo controlado.
+
+## 35. Documentos obligatorios en solicitudes de atención
+
+Implementé el [issue #137](https://github.com/sofia201205/fundacion-sangre-verde/issues/137) en el [PR #142](https://github.com/sofia201205/fundacion-sangre-verde/pull/142), commit [7a22464](https://github.com/sofia201205/fundacion-sangre-verde/commit/7a22464). Agregué campos independientes para la TICAR y la cédula de identidad, con instrucciones y mensajes de error. Se admiten hasta tres archivos adicionales, con un máximo de cinco archivos de 5 MB cada uno en formato JPG, JPEG, PNG o PDF.
+
+Las seis pruebas nuevas cubren la entrega de ambos documentos, la ausencia de cada uno por separado, la ausencia de ambos, el límite total y el rechazo de un PDF inválido. Adapté las pruebas anteriores de creación de solicitudes e integración de RUT.
+
+| Verificación | Resultado | Captura |
+|---|---|---|
+| Pruebas específicas | 6 de 6 aprobadas | [134](134_pruebas_documentos_obligatorios_issue137.png) |
+| Suite de la rama | 261 de 261 aprobadas en 150,602 segundos | [135](135_pruebas_generales_261_aprobadas_issue137.png) |
+| Modelos y migraciones | Django no detectó cambios que requirieran generar migraciones. | [136](136_verificacion_migraciones_issue137.png) |
+| Publicación | Envié el commit y solicité revisión a Sofía. | [137](137_commit_push_documentos_obligatorios.png) · [138](138_creacion_PR142_documentos_obligatorios.png) |
+
+## 36. Revisión técnica independiente del [PR #141](https://github.com/sofia201205/fundacion-sangre-verde/pull/141)
+
+Revisé el registro público del [issue #138](https://github.com/sofia201205/fundacion-sangre-verde/issues/138) en el commit [c9b3164](https://github.com/sofia201205/fundacion-sangre-verde/commit/c9b3164). Preparé una copia de trabajo independiente con Git worktree, Docker y PostgreSQL 16. Revisé la obligatoriedad de los documentos, la comprobación de extensión, tamaño y firma inicial, el almacenamiento y los permisos de descarga.
+
+| Verificación | Resultado | Captura |
+|---|---|---|
+| Entorno independiente | Imagen construida desde el commit revisado | [139](139_preparacion_entorno_revision_PR141.png) |
+| Pruebas específicas | 6 de 6 aprobadas | [140](140_pruebas_especificas_revision_PR141.png) |
+| Suite de la rama | 264 de 264 aprobadas en 146,826 segundos | [141](141_pruebas_generales_264_revision_PR141.png) |
+| Comprobación de migraciones | Sin cambios pendientes de generar | [142](142_verificacion_migraciones_PR141.png) |
+| Revisión publicada | Sugerí eliminar una importación duplicada y ampliar la validación de integridad de archivos. | [143](143_aprobacion_revision_tecnica_PR141.png) |
+
+Los totales de 261 y 264 corresponden a ramas distintas. Cada total incluye las pruebas específicas de su rama.
+
+## 37. Aprobación y seguimiento del PR #142
+
+Sofía aprobó el cambio y sugirió identificar el tipo de documento en el nombre del archivo para facilitar la revisión del coordinador. Respondí a la observación y quedó registrada como mejora futura. La revisión visual y móvil se coordinó con Stefanía. Al registrar esta evidencia, la integración seguía pendiente.
+
+**Aprobación y respuesta** · [144](144_aprobacion_PR142_sofia.png)

@@ -1,10 +1,11 @@
 from django.shortcuts import render, redirect, get_object_or_404
-
 from .models import InformacionInstitucional, Publicacion
 from .forms import InformacionInstitucionalForm, PublicacionForm
 from django.utils import timezone
 from django.contrib.admin.views.decorators import staff_member_required
 from django.views.decorators.http import require_POST
+from applications.donaciones.models import ConfiguracionAportes
+
 
 
 def informacion_institucional(request):
@@ -194,6 +195,6 @@ def eliminar_publicacion(request, publicacion_id):
 
     return redirect("core:gestionar_publicaciones")
 
-
 def haz_tu_aporte(request):
-    return render(request, "core/haz_tu_aporte.html")
+    config = ConfiguracionAportes.obtener_vigente_valida()
+    return render(request, "core/haz_tu_aporte.html", {"config": config})

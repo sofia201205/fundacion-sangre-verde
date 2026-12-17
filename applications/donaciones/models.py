@@ -31,9 +31,22 @@ class ConfiguracionAportes(models.Model):
     correo_contacto = models.EmailField()
     fecha_actualizacion = models.DateTimeField(auto_now=True)
 
+    CAMPOS_REQUERIDOS = ('titular', 'rut', 'banco', 'tipo_cuenta', 'numero_cuenta', 'correo_contacto')
+
     class Meta:
         verbose_name = "Configuración de Aportes"
         verbose_name_plural = "Configuración de Aportes"
 
+    def datos_completos(self):
+        return all(bool((getattr(self, campo) or '').strip()) for campo in self.CAMPOS_REQUERIDOS)
+
+    @classmethod
+    def obtener_vigente_valida(cls):
+        config = cls.objects.order_by('-fecha_actualizacion', '-id').first()
+        if config and config.datos_completos():
+            return config
+        return None
+
     def __str__(self):
         return f"{self.titular} - {self.banco} ({self.numero_cuenta})"
+
