@@ -24,12 +24,20 @@ services:
       SECRET_KEY: "${SECRET_KEY}"
       DEBUG: "${DEBUG:-False}"
       ALLOWED_HOSTS: "${ALLOWED_HOSTS:-localhost,127.0.0.1}"
+      SITE_URL: "${SITE_URL:-http://localhost:8000}"
       POSTGRES_DB: "${POSTGRES_DB}"
       POSTGRES_HOST: "${POSTGRES_HOST}"
       POSTGRES_PORT: "${POSTGRES_PORT:-5432}"
       DJANGO_DB_USER: "${DJANGO_DB_USER}"
       DJANGO_DB_PASSWORD: "${DJANGO_DB_PASSWORD}"
       OPENAI_API_KEY: "${OPENAI_API_KEY:-}"
+      EMAIL_MODE: "${EMAIL_MODE:-console}"
+      DEFAULT_FROM_EMAIL: "${DEFAULT_FROM_EMAIL:-noreply@example.com}"
+      SMTP_HOST: "${SMTP_HOST:-}"
+      SMTP_PORT: "${SMTP_PORT:-}"
+      SMTP_USERNAME: "${SMTP_USERNAME:-}"
+      SMTP_PASSWORD: "${SMTP_PASSWORD:-}"
+      SMTP_SECURITY: "${SMTP_SECURITY:-starttls}"
     depends_on:
       - db
 
@@ -37,10 +45,14 @@ services:
     image: "${COMPOSE_PROJECT_NAME}-web"
     profiles: ["maintenance"]
     command: ["python", "manage.py", "check"]
+    volumes:
+      - ./media:/app/media
+      - ./documentos_privados:/app/documentos_privados
     environment:
       SECRET_KEY: "${SECRET_KEY}"
       DEBUG: "False"
       ALLOWED_HOSTS: "${ALLOWED_HOSTS:-localhost,127.0.0.1}"
+      SITE_URL: "${SITE_URL:-http://localhost:8000}"
       POSTGRES_DB: "${POSTGRES_DB}"
       POSTGRES_HOST: "${POSTGRES_HOST}"
       POSTGRES_PORT: "${POSTGRES_PORT:-5432}"

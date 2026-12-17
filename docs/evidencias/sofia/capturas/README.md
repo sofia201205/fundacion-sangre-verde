@@ -50,3 +50,26 @@ Los grupos documentales pueden contener antecedentes del mismo día; los resulta
 - Coordinación del equipo y validación de requerimientos con el cliente.
 
 Se incorporan cinco capturas técnicas y transcripciones de los resultados obtenidos en terminal. El envío real de correos permanece pendiente de validación.
+
+## 14 de diciembre de 2026 — Bloque nocturno
+
+- [Evidencias de revisión técnica y pruebas de regresión](14_diciembre_noche/README.md).
+- Investigación de la implementación de la HU02 (RF19).
+- Validación independiente de 195 pruebas del PR #121.
+- Validación de migraciones 0012 y 0015.
+- Revisión técnica de los PR #118, #121 y #122.
+- Aprobación e integración del PR #125.
+- Ejecución de 171 pruebas de regresión del PR #124.
+
+Se incorporan seis capturas técnicas y transcripciones de los resultados de terminal. Las 366 ejecuciones de pruebas fueron exitosas en versiones distintas del sistema.
+## 15 de diciembre de 2026
+
+- [Revisiones tecnicas, pruebas independientes y coordinacion](15_diciembre/README.md)
+- Revision de los PR #121, #118 y #122.
+- Validacion satisfactoria de 302 casos de prueba acumulados.
+- Verificacion de 70 commits propios en 14 dias distintos.
+- Integracion del PR #127.
+- Validacion de regla de negocio de voluntariado con el cliente.
+- Segunda revision independiente: 351 ejecuciones de pruebas aprobadas y cuatro problemas reproducidos mediante pruebas adicionales.
+- Conservacion de siete pruebas propias como evidencia reproducible.
+- Revision adicional de los PR #121, #118, #122 y #126.

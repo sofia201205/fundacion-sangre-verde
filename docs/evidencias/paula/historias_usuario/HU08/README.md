@@ -1,40 +1,50 @@
 # HU08 – Registrar y consultar atenciones realizadas
 
 Requerimientos funcionales asociados: RF15 y RF16.
- Prioridad: Media.
- Objetivo de la prueba: Verificar que el profesional pueda registrar atenciones vinculadas a sus solicitudes y consultar su historial.
+Prioridad: Media.
+Objetivo de la prueba: Verificar que el profesional pueda registrar si una atención se realizó, registrar atenciones vinculadas a sus solicitudes y consultar su historial.
 
 Estado de la historia de usuario: Implementada.
-Observaciones: Las pruebas fueron satisfactorias. Los mensajes de validación de los campos obligatorios igual que lo observado en HU01.
+Observaciones: Todas las pruebas fueron satisfactorias. La hora de atención la reserva el solicitante; después de la fecha, el profesional registra si la atención se realizó o no. El profesional solo agenda una atención cuando la persona no puede reservar por su cuenta.
 
 Evidencias de las pruebas funcionales:
 
-Evidencia 1. Formulario de registro de atención
-
-Desde una solicitud asignada se seleccionó "Registrar atención". El sistema mostró el formulario con los campos fecha, hora, persona atendida y tipo de atención.
+Evidencia 1. Confirmar si la atención se realizó
 
 ![Captura 1](captura_01.png)
 
-Evidencia 2. Validación de campos obligatorios
+Se abrió una solicitud cuya fecha de atención ya había pasado. El sistema mostró la atención con el estado «Por confirmar» y la pregunta «¿Se realizó la atención?», con las opciones «Sí, se realizó» y «No se realizó». Al seleccionar «Sí, se realizó» y aceptar el aviso, la atención quedó registrada como realizada y pasó al historial.
+
+Resultado: Aprobado.
+
+Evidencia 2. Registrar una atención no realizada
 
 ![Captura 2](captura_02.png)
 
-Se intentó guardar la atención con los campos vacíos. El sistema impidió el registro y mostró un mensaje en cada campo obligatorio.
+En otra solicitud se seleccionó «No se realizó» y se aceptó el aviso. El sistema mostró el mensaje «La atención quedó registrada como no realizada. La persona puede reservar una nueva hora.» y la solicitud volvió al estado «Esperando reserva».
 
-Evidencia 3. Registro de una atención
+Resultado: Aprobado.
+
+Evidencia 3. Historial de atenciones realizadas
 
 ![Captura 3](captura_03.png)
 
-Se completaron los datos y se guardó la atención. El sistema volvió al listado de solicitudes asignadas, donde la solicitud ahora muestra la opción "Editar atención".
+Se ingresó a «Historial de atenciones». El sistema mostró solo las atenciones realizadas, con el número de solicitud, la fecha, la hora, la persona atendida y el tipo de atención, y un filtro por mes. Al final, en «Anuladas o no realizadas», cada atención indica si fue «Anulada» o «No realizada».
 
-Evidencia 4. Historial de atenciones realizadas
+Resultado: Aprobado.
+
+Evidencia 4. Edición de una atención realizada
 
 ![Captura 4](captura_04.png)
 
-Se ingresó a "Atenciones realizadas". La atención registrada aparece en el historial con su fecha, hora, persona atendida, tipo de atención y estado "Activa".
+Se seleccionó «Editar» en una atención del historial. El sistema mostró el formulario con la fecha, la hora y el tipo de atención para corregirlos. La persona atendida no se puede cambiar y la fecha debe ser anterior a hoy, porque la atención ya se realizó.
 
-Evidencia 5. Edición y anulación de una atención
+Resultado: Aprobado.
+
+Evidencia 5. Agendar una atención cuando la persona no puede reservar
 
 ![Captura 5](captura_05.png)
 
-Se seleccionó la opción "Editar" en una atención activa. El sistema mostró el formulario con los datos registrados para modificarlos y una sección separada para anular la atención. Luego se seleccionó "Anular atención" y se confirmó la acción. La atención quedó registrada en el historial con estado "Anulada" y en modo solo lectura.
+En una solicitud que esperaba reserva se abrió «¿No puede reservar por su cuenta? Agéndala tú». El sistema mostró solo los días y horas libres dentro de los horarios del profesional y el tipo de atención sugerido. Las horas ocupadas y las que están fuera del horario no se ofrecen.
+
+Resultado: Aprobado.

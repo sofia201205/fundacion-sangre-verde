@@ -150,6 +150,24 @@
                             Editar
                         </a>
 
+                        {% if usuario.documento_ticar %}
+                            <a
+                                href="{% url 'usuarios:descargar_documento_registro' usuario.id_usuario 'ticar' %}"
+                                class="btn-editar"
+                            >
+                                Ver TICAR
+                            </a>
+                        {% endif %}
+
+                        {% if usuario.documento_cedula %}
+                            <a
+                                href="{% url 'usuarios:descargar_documento_registro' usuario.id_usuario 'cedula' %}"
+                                class="btn-editar"
+                            >
+                                Ver cédula
+                            </a>
+                        {% endif %}
+
                         {% if usuario.estado_cuenta %}
                             <form
                                 method="post"

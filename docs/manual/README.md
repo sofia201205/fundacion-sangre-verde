@@ -3,201 +3,200 @@
 **Responsable del módulo:** Javiera
 **Versión:** entrega final, diciembre de 2026
 
-Este manual explica cómo usar las páginas del **profesional** (sus solicitudes, su agenda y su historial) y la **reserva de horas** del solicitante. Las imágenes usan datos ficticios de prueba.
+Este manual explica, página por página, cómo usar las funciones del **profesional** (solicitudes asignadas, detalle de la solicitud, historial y disponibilidad) y la **reserva de horas** del solicitante. Al final de cada página se incluyen sus preguntas frecuentes. Las imágenes usan datos ficticios de prueba.
 
 ## Contenido
 
 1. [Cómo funciona una atención](#1-cómo-funciona-una-atención)
-2. [Ingreso, contraseña y uso desde el celular](#2-ingreso-contraseña-y-uso-desde-el-celular)
-3. [Profesional: configurar mis horarios](#3-profesional-configurar-mis-horarios)
-4. [Profesional: revisar mi agenda](#4-profesional-revisar-mi-agenda)
-5. [Profesional: solicitudes asignadas](#5-profesional-solicitudes-asignadas)
-6. [Profesional: confirmar si la atención se realizó](#6-profesional-confirmar-si-la-atención-se-realizó)
-7. [Profesional: cambiar la fecha u hora de una atención](#7-profesional-cambiar-la-fecha-u-hora-de-una-atención)
-8. [Profesional: agendar cuando la persona no puede reservar](#8-profesional-agendar-cuando-la-persona-no-puede-reservar)
-9. [Profesional: historial de atenciones](#9-profesional-historial-de-atenciones)
-10. [Solicitante: reservar mi hora](#10-solicitante-reservar-mi-hora)
-11. [Solicitante: cambiar mi hora](#11-solicitante-cambiar-mi-hora)
-12. [Preguntas frecuentes](#12-preguntas-frecuentes)
+2. [Ingreso a la plataforma](#2-ingreso-a-la-plataforma)
+3. [Profesional: página «Solicitudes asignadas»](#3-profesional-página-solicitudes-asignadas)
+4. [Profesional: página «Detalle de la solicitud»](#4-profesional-página-detalle-de-la-solicitud)
+5. [Profesional: página «Historial de atenciones»](#5-profesional-página-historial-de-atenciones)
+6. [Profesional: página «Mi disponibilidad»](#6-profesional-página-mi-disponibilidad)
+7. [Solicitante: páginas «Mis solicitudes» y «Reservar hora»](#7-solicitante-páginas-mis-solicitudes-y-reservar-hora)
 
 ## 1. Cómo funciona una atención
 
 1. El solicitante envía su solicitud de atención.
 2. El coordinador del área la revisa y le asigna un profesional.
 3. El solicitante reserva su hora entre las horas libres de ese profesional.
-4. El profesional atiende a la persona.
+4. El profesional realiza la atención.
 5. Después de la fecha, el profesional confirma si la atención se realizó.
 
-Cada atención pasa por estos estados:
+Cada atención pasa por los siguientes estados:
 
-| Estado | Qué significa | Qué hace el profesional |
+| Estado | Qué significa | Qué corresponde hacer |
 |---|---|---|
-| Esperando reserva | Tiene profesional asignado, pero todavía no tiene hora | Nada; espera que la persona reserve |
-| Agendada | Tiene hora y la fecha todavía no llega | Atender a la persona en la fecha |
-| Por confirmar | La fecha ya pasó | Indicar si se realizó o no |
-| Realizada | El profesional la confirmó | Queda en el historial |
-| No realizada | La fecha pasó y la persona no llegó | La solicitud vuelve a *Esperando reserva* para reservar otra hora |
+| Esperando reserva | La solicitud tiene profesional asignado, pero todavía no tiene hora | Esperar que el solicitante reserve |
+| Agendada | Tiene hora y la fecha todavía no llega | Realizar la atención en la fecha indicada |
+| Por confirmar | La fecha ya pasó | El profesional indica si se realizó o no |
+| Realizada | El profesional la confirmó | Queda registrada en el historial |
+| No realizada | La fecha pasó y el solicitante no asistió | La solicitud vuelve a *Esperando reserva* |
 | Anulada | El profesional la anuló | La solicitud vuelve a *Esperando reserva* |
 
-## 2. Ingreso, contraseña y uso desde el celular
+## 2. Ingreso a la plataforma
 
 **Ingresar**
 
-1. Presiona **Iniciar sesión**, arriba a la derecha.
-2. Escribe el correo con el que te registraste y tu contraseña.
-3. Presiona **Iniciar sesión**. El profesional entra directo a **Solicitudes asignadas**.
+1. Presionar **Iniciar sesión**, en la parte superior derecha.
+2. Escribir el correo registrado y la contraseña.
+3. Presionar **Iniciar sesión**. El profesional ingresa directamente a **Solicitudes asignadas**.
 
-**Si olvidaste tu contraseña**
+**Recuperar la contraseña**
 
-1. En la página de ingreso, presiona **¿Olvidaste tu contraseña?**.
-2. Escribe el correo de tu cuenta y presiona **Enviar enlace de recuperación**.
-3. Revisa tu correo (también la carpeta de correo no deseado) y abre el enlace.
-4. Escribe tu nueva contraseña.
+1. En la página de ingreso, presionar **¿Olvidaste tu contraseña?**.
+2. Escribir el correo de la cuenta y presionar **Enviar enlace de recuperación**.
+3. Abrir el enlace recibido por correo (revisar también la carpeta de correo no deseado).
+4. Escribir la nueva contraseña.
 
-**Desde el celular**
+**Preguntas frecuentes**
 
-Todas las páginas de este manual se pueden usar desde el navegador del celular, sin instalar nada. La información se ordena hacia abajo en vez de lado a lado. En **Mis solicitudes**, desliza la tabla hacia el lado para ver la columna **Hora de atención**.
+**¿Se puede usar la plataforma desde el celular?**
+Sí. Todas las páginas de este manual funcionan desde el navegador del celular, sin instalar nada. La información se ordena hacia abajo en lugar de lado a lado.
 
-## 3. Profesional: configurar mis horarios
+## 3. Profesional: página «Solicitudes asignadas»
 
-Los horarios indican qué días y a qué horas atiendes. Con ellos, el sistema calcula las horas que los solicitantes pueden reservar. **Se configuran una vez y se repiten todas las semanas.**
-
-1. Entra a la pestaña **Mi disponibilidad** y baja hasta **Mis horarios de atención**.
-2. En **Agregar horario**, marca uno o varios días.
-3. Indica la hora de inicio (**Desde**), la hora de término (**Hasta**) y la **duración de cada cita**.
-4. Presiona **Guardar horario**. El horario aparece a la derecha, en **Tus horarios**.
-
-![Mi disponibilidad](img/01_mi_disponibilidad.png)
-
-- Si atiendes en la mañana y en la tarde del mismo día, agrega cada bloque por separado.
-- El sistema no permite guardar un horario que se cruce con otro que ya tengas.
-- Para dejar de atender en un horario, presiona **Quitar** al lado de él. Las citas que ya estaban reservadas en ese horario se mantienen.
-
-## 4. Profesional: revisar mi agenda
-
-En **Mi disponibilidad**, la sección **Mi agenda** muestra tus citas.
-
-- En el calendario, los días que atiendes aparecen en negrita y los días con citas tienen un punto debajo.
-- Haz clic en un día para ver sus citas y sus horas libres. Las horas libres seguidas se muestran juntas, por ejemplo *"Libre hasta las 13:00 · 3 espacios"*.
-- Con los botones **Día** y **Semana** cambias entre ver un día o la semana completa.
-- **Ver solicitud** abre el detalle de la persona que tiene esa cita.
-
-![Agenda del día](img/02_agenda_dia.png)
-
-## 5. Profesional: solicitudes asignadas
-
-La pestaña **Solicitudes asignadas** muestra lo que tienes pendiente, ordenado por urgencia:
-
-1. **Por confirmar:** atenciones cuya fecha ya pasó.
-2. **Agendadas:** tus próximas atenciones. Las de hoy y mañana dicen **Hoy** o **Mañana**.
-3. **Esperando reserva:** personas asignadas a ti que todavía no eligen su hora. Esta sección aparece cerrada; haz clic en ella para abrirla.
+Muestra las solicitudes asignadas al profesional, ordenadas según lo que debe hacer primero.
 
 ![Solicitudes asignadas](img/03_solicitudes_asignadas.png)
 
-Presiona **Ver detalle** para ver el motivo de la consulta, los antecedentes y los datos de contacto del solicitante.
+**Partes de la página**
 
-Cuando confirmas una atención, la solicitud sale de esta lista y pasa al **Historial de atenciones**.
+- **Por confirmar:** atenciones cuya fecha ya pasó. El botón **Se realizó** confirma la atención directamente desde la lista, después de aceptar el aviso.
+- **Agendadas:** próximas atenciones. Las de hoy y mañana se indican con **Hoy** o **Mañana**.
+- **Esperando reserva:** solicitudes asignadas cuyo solicitante todavía no elige su hora. Esta sección aparece cerrada; se abre haciendo clic sobre ella.
+- **Ver detalle:** abre la página «Detalle de la solicitud» (sección 4).
 
-## 6. Profesional: confirmar si la atención se realizó
+**Preguntas frecuentes**
 
-Cuando la fecha de una atención ya pasó, aparece en **Por confirmar**.
+**¿Por qué una solicitud dejó de aparecer en la lista?**
+Porque su atención fue confirmada como realizada. Se puede consultar en **Historial de atenciones**.
 
-**Si la atención se realizó:**
-- Desde la lista, presiona **Se realizó** y acepta el aviso.
-- O, desde el detalle, presiona **Sí, se realizó** y acepta el aviso.
+**¿Se pueden ver las solicitudes de otro profesional?**
+No. Cada profesional solo ve sus propias solicitudes y atenciones.
 
-La atención pasa al historial.
+## 4. Profesional: página «Detalle de la solicitud»
 
-**Si la atención no se realizó** (por ejemplo, la persona no llegó):
-- En el detalle, presiona **No se realizó** y acepta el aviso.
+Reúne la información de la solicitud y todas las acciones sobre su atención.
 
-La atención queda registrada como no realizada y la solicitud vuelve a **Esperando reserva**, para que la persona pueda reservar una nueva hora.
+**Partes de la página**
+
+- **Solicitud y motivo de la consulta:** beneficiario, área, fecha de recepción, motivo y antecedentes. Esta información es confidencial.
+- **Contacto del solicitante:** nombre, correo, teléfono y ciudad, con los botones **Enviar correo** y **Llamar**.
+- **Atención:** muestra el estado de la atención y las acciones disponibles según ese estado:
+
+| Estado | Acciones |
+|---|---|
+| Agendada | **Cambiar fecha u hora**: elegir otro día y otra hora libre y presionar **Guardar cambio**. En esa misma página está **Anular atención**, si la atención no se realizará. |
+| Por confirmar | **Sí, se realizó** (la atención pasa al historial) o **No se realizó** (la solicitud vuelve a *Esperando reserva* para que el solicitante reserve otra hora). Ambas piden aceptar un aviso. |
+| Esperando reserva | **¿No puede reservar por su cuenta? Agéndala tú**: solo para casos excepcionales, por ejemplo, si el solicitante no usa internet. Se elige el día, la hora y el tipo de atención, y se presiona **Agendar atención**. |
 
 ![Atención por confirmar](img/04_por_confirmar.png)
 
-Estas opciones solo aparecen después de la fecha y hora de la atención.
-
-## 7. Profesional: cambiar la fecha u hora de una atención
-
-Si necesitas mover una atención agendada (por ejemplo, porque no puedes atender ese día):
-
-1. Abre el detalle de la solicitud.
-2. Presiona **Cambiar fecha u hora**.
-3. Elige un día y una de tus horas libres.
-4. Presiona **Guardar cambio**.
-
-Si la atención no se va a realizar, en esa misma página puedes presionar **Anular atención**. La solicitud vuelve a **Esperando reserva**.
-
-## 8. Profesional: agendar cuando la persona no puede reservar
-
-Lo normal es que la persona reserve su hora. Si no puede hacerlo por su cuenta (por ejemplo, porque no usa internet y llama por teléfono):
-
-1. En **Solicitudes asignadas**, abre la sección **Esperando reserva** y presiona **Ver detalle** en la solicitud.
-2. En la tarjeta **Atención**, haz clic en **¿No puede reservar por su cuenta? Agéndala tú**.
-3. Elige el día, la hora y el tipo de atención.
-4. Presiona **Agendar atención**.
-
 ![Agendar un caso excepcional](img/05_caso_excepcional.png)
 
-Solo aparecen tus horas libres. Si no tienes horarios configurados, el sistema te pide configurarlos primero en **Mi disponibilidad**.
+**Preguntas frecuentes**
 
-## 9. Profesional: historial de atenciones
+**¿Qué debe hacer el profesional si no puede asistir a citas ya reservadas?**
+1. Reprogramar cada cita con **Cambiar fecha u hora** o, si no se realizará, anularla con **Anular atención**.
+2. Informar el cambio a cada solicitante. Sus datos de contacto están en el detalle de la solicitud, junto a los botones **Llamar** y **Enviar correo**.
+3. Si no logra comunicarse con un solicitante, informar a la coordinadora del área correspondiente, quien se encargará de contactarlo. La coordinadora puede consultar las citas de su área desde su panel.
 
-La pestaña **Historial de atenciones** muestra las atenciones que ya realizaste, con el número de solicitud, la fecha, la persona atendida y el tipo de atención.
+Este procedimiento fue definido por la Fundación: la comunicación con el solicitante corresponde al profesional, y la coordinadora interviene solo cuando el profesional no logra contactarlo.
 
-- Con el filtro **Mes** puedes ver las atenciones de un mes específico.
-- Haz clic en el número de la solicitud para ver su detalle.
-- **Editar** permite corregir la fecha, la hora o el tipo de una atención realizada. La fecha debe ser anterior a hoy.
-- Si tienes atenciones por confirmar, arriba aparece un aviso con el botón **Revisar**.
-- Las atenciones anuladas o no realizadas están al final, en **Anuladas o no realizadas**. Cada una indica si fue **Anulada** (el profesional la anuló) o **No realizada** (la persona no llegó).
+**¿Por qué no aparecen las opciones «Sí, se realizó» y «No se realizó»?**
+Porque solo aparecen después de la fecha y hora de la atención.
+
+**¿Se puede agendar sin tener horarios configurados?**
+No. El sistema pide configurar primero los horarios en **Mi disponibilidad**.
+
+## 5. Profesional: página «Historial de atenciones»
+
+Muestra las atenciones realizadas por el profesional.
 
 ![Historial de atenciones](img/06_historial.png)
 
-## 10. Solicitante: reservar mi hora
+**Partes de la página**
 
-Cuando la Fundación revisa tu solicitud y te asigna un profesional, puedes reservar tu hora.
+- **Aviso de atenciones por confirmar:** si hay atenciones pendientes de confirmar, aparece arriba con el botón **Revisar**.
+- **Filtro Mes:** muestra las atenciones de un mes específico.
+- **Atenciones realizadas:** número de solicitud, fecha, hora, persona atendida y tipo de atención. El número de solicitud abre su detalle.
+- **Editar:** permite corregir la fecha, la hora o el tipo de una atención realizada.
+- **Anuladas o no realizadas:** al final de la página. Cada atención indica si fue **Anulada** (el profesional la anuló) o **No realizada** (el solicitante no asistió).
 
-1. Entra a **Mis solicitudes**. En la columna **Hora de atención** aparece el botón **Reservar hora**.
+**Preguntas frecuentes**
+
+**¿Por qué no se puede poner una fecha futura al editar una atención realizada?**
+Porque la atención ya ocurrió. La fecha debe ser anterior a hoy.
+
+## 6. Profesional: página «Mi disponibilidad»
+
+Permite revisar la agenda y configurar los días y horas de atención. Tiene dos partes.
+
+**Mi agenda**
+
+- **Calendario:** los días de atención aparecen en negrita y los días con citas tienen un punto debajo. Al hacer clic en un día se muestran sus citas y horas libres.
+- **Día y Semana:** cambian entre la vista de un día y la semana completa.
+- **Citas y horas libres:** cada cita muestra la persona y el tipo de atención; **Ver solicitud** abre su detalle. Las horas libres seguidas se agrupan, por ejemplo: «Libre hasta las 13:00 · 3 espacios».
+
+![Agenda del día](img/02_agenda_dia.png)
+
+**Mis horarios de atención**
+
+Los horarios indican qué días y a qué horas atiende el profesional. Con ellos el sistema calcula las horas que los solicitantes pueden reservar. Se configuran una sola vez y se repiten todas las semanas.
+
+1. En **Agregar horario**, marcar uno o varios días.
+2. Indicar la hora de inicio (**Desde**), la hora de término (**Hasta**) y la **duración de cada cita**.
+3. Presionar **Guardar horario**. El horario aparece a la derecha, en **Tus horarios**.
+
+![Mi disponibilidad](img/01_mi_disponibilidad.png)
+
+- Si se atiende en la mañana y en la tarde del mismo día, cada bloque se agrega por separado.
+- El sistema no permite guardar un horario que se cruce con otro ya existente.
+
+**Preguntas frecuentes**
+
+**¿Cada cuánto se deben configurar los horarios?**
+Una sola vez. Solo se vuelven a modificar si cambia el horario habitual de atención. Los cambios se aplican a las reservas nuevas; las citas ya reservadas se mantienen.
+
+**¿Qué pasa al presionar «Quitar» en un horario?**
+Se deja de atender en ese horario todas las semanas. Las citas que ya estaban reservadas se mantienen.
+
+**¿Por qué no aparece una hora que está dentro del horario?**
+Porque ya está tomada por otra cita, porque se cruza con una cita de mayor duración o porque ya pasó.
+
+## 7. Solicitante: páginas «Mis solicitudes» y «Reservar hora»
+
+**Reservar una hora**
+
+1. Ingresar a **Mis solicitudes**. En la columna **Hora de atención** aparece el botón **Reservar hora**.
 
    ![Mis solicitudes](img/07_mis_solicitudes.png)
 
-2. Presiona **Reservar hora**. Verás quién te atenderá y los días de las próximas dos semanas que tienen horas libres.
-3. Elige un día y una hora.
-4. Presiona **Confirmar reserva**.
+2. Presionar **Reservar hora**. Se muestra el profesional asignado y los días de las próximas dos semanas que tienen horas libres.
+3. Elegir un día y una hora, y presionar **Confirmar reserva**.
 
    ![Elegir día y hora](img/08_reservar_hora.png)
 
-5. Tu hora queda reservada y aparece en **Mis solicitudes**.
+4. La hora queda reservada y aparece en **Mis solicitudes**.
 
    ![Hora reservada](img/09_hora_reservada.png)
 
-Si tu solicitud dice **Esperando asignación**, todavía no tiene profesional. Podrás reservar cuando se asigne uno.
+**Cambiar una hora reservada**
 
-Después de la fecha de tu atención, en **Mis solicitudes** aparece **Por confirmar** mientras el profesional confirma si se realizó. Cuando lo confirme, aparecerá **Realizada**.
+1. En **Mis solicitudes**, presionar **Cambiar** junto a la hora.
+2. Presionar **Cambiar hora**.
+3. Elegir otro día y otra hora, y presionar **Confirmar cambio**.
 
-## 11. Solicitante: cambiar mi hora
+Se recomienda cambiar la hora con anticipación, para que otra persona pueda usarla.
 
-Si no puedes asistir:
+**Preguntas frecuentes**
 
-1. En **Mis solicitudes**, presiona **Cambiar** al lado de tu hora.
-2. Presiona **Cambiar hora**.
-3. Elige otro día y otra hora, y presiona **Confirmar cambio**.
+**¿Por qué no aparece el botón «Reservar hora»?**
+Porque la solicitud todavía no tiene profesional asignado (dice **Esperando asignación**). El botón aparece cuando la Fundación lo asigne.
 
-Cambia tu hora con anticipación, para que otra persona pueda usarla. Cuando la fecha de tu atención ya pasó, la hora no se puede cambiar: aparece **Por confirmar** mientras el profesional confirma si se realizó.
+**¿Se puede cambiar una hora cuya fecha ya pasó?**
+No. Después de la fecha aparece **Por confirmar** mientras el profesional confirma si la atención se realizó; cuando la confirme, aparece **Realizada**.
 
-## 12. Preguntas frecuentes
-
-**¿Cada cuánto puedo cambiar mis horarios?**
-Cuando quieras. Los cambios valen para las reservas nuevas desde ese momento; las citas ya reservadas se mantienen.
-
-**Me enfermé y tengo citas. ¿Qué hago?**
-Abre cada cita y usa **Cambiar fecha u hora** para moverla, o **Anular atención** si no se realizará. En el detalle de cada solicitud tienes el teléfono y el correo del solicitante para avisarle.
-
-**¿Por qué no aparece una hora que tengo en mi horario?**
-Porque ya está tomada por otra cita, porque se cruza con una cita de mayor duración o porque ya pasó.
-
-**¿Puedo ver las solicitudes de otro profesional?**
-No. Cada profesional solo ve sus propias solicitudes y atenciones.
-
-**Soy solicitante y no veo el botón Reservar hora.**
-Tu solicitud todavía no tiene profesional asignado (dice **Esperando asignación**). Cuando la Fundación lo asigne, aparecerá el botón.
+**No se ve la columna «Hora de atención» en el celular.**
+La tabla de **Mis solicitudes** se desliza hacia el lado para ver todas sus columnas.
