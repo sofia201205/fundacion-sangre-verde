@@ -415,6 +415,74 @@
 
     .pv-permutas a { color: var(--verde-principal); font-weight: 700; }
 
+
+    /* Carrusel de fotos de la portada */
+    .pv-carrusel {
+        position: relative;
+    }
+
+    .pv-diapositiva {
+        margin: 0;
+        position: relative;
+    }
+
+    .pv-diapositiva[hidden] {
+        display: none;
+    }
+
+    .pv-diapositiva figcaption {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        padding: 40px 20px 16px;
+        border-radius: 0 0 22px 22px;
+        background: linear-gradient(transparent, rgba(16, 59, 41, 0.88));
+        color: var(--blanco);
+        font-size: 0.95rem;
+        line-height: 1.4;
+    }
+
+    .pv-carrusel-boton {
+        position: absolute;
+        top: 42%;
+        width: 44px;
+        height: 44px;
+        border: none;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.92);
+        color: var(--verde-oscuro);
+        font-size: 1.6rem;
+        line-height: 1;
+        cursor: pointer;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+    }
+
+    .pv-carrusel-boton:hover { background: var(--blanco); }
+    .pv-carrusel-boton:focus-visible { outline: 3px solid var(--amarillo); outline-offset: 2px; }
+    .pv-carrusel-boton--anterior { left: 12px; }
+    .pv-carrusel-boton--siguiente { right: 12px; }
+
+    .pv-carrusel-puntos {
+        display: flex;
+        justify-content: center;
+        gap: 8px;
+        margin-top: 12px;
+    }
+
+    .pv-punto {
+        width: 12px;
+        height: 12px;
+        padding: 0;
+        border: 2px solid var(--verde-principal);
+        border-radius: 50%;
+        background: transparent;
+        cursor: pointer;
+    }
+
+    .pv-punto.is-activo { background: var(--verde-principal); }
+    .pv-punto:focus-visible { outline: 3px solid var(--amarillo); outline-offset: 2px; }
+
     @media (max-width: 900px) {
         .pv-portada,
         .pv-quienes { grid-template-columns: 1fr; gap: 28px; }
@@ -456,7 +524,44 @@
                 <a href="{% url 'solicitudes:ingresar' %}" class="pv-boton pv-boton--borde">Ya tengo cuenta</a>
             </div>
         </div>
-        <img src="{% static 'img/inicio/portada.jpg' %}" alt="Actividad de la Fundación Sangre Verde" class="pv-foto">
+        <div class="pv-carrusel" role="region" aria-roledescription="carrusel" aria-label="Actividades de la Fundación">
+            <div class="pv-carrusel-pista">
+                <figure class="pv-diapositiva is-activa" role="group" aria-roledescription="diapositiva" aria-label="1 de 6">
+                    <img src="{% static 'img/inicio/portada.jpg' %}" alt="Marcha con lienzos de la Fundación en apoyo a Carabineros" class="pv-foto">
+                    <figcaption>Marcha «Ni un carabinero menos», abril de 2024.</figcaption>
+                </figure>
+                <figure class="pv-diapositiva" role="group" aria-roledescription="diapositiva" aria-label="2 de 6" hidden>
+                    <img src="{% static 'img/inicio/actividad-3.jpg' %}" alt="Integrantes de la Fundación con el lienzo «Justicia por Álvaro Moreno»" class="pv-foto" loading="lazy">
+                    <figcaption>Acompañamiento judicial en la Corte de Apelaciones de Iquique, mayo de 2024.</figcaption>
+                </figure>
+                <figure class="pv-diapositiva" role="group" aria-roledescription="diapositiva" aria-label="3 de 6" hidden>
+                    <img src="{% static 'img/inicio/actividad-4.jpg' %}" alt="Carabineros reciben folletos de la Fundación" class="pv-foto" loading="lazy">
+                    <figcaption>Difusión de la Fundación junto a carabineros en terreno, mayo de 2025.</figcaption>
+                </figure>
+                <figure class="pv-diapositiva" role="group" aria-roledescription="diapositiva" aria-label="4 de 6" hidden>
+                    <img src="{% static 'img/inicio/actividad-5.jpg' %}" alt="Integrantes de la Fundación frente a la 39ª Comisaría de El Bosque" class="pv-foto" loading="lazy">
+                    <figcaption>Visita a la 39ª Comisaría de El Bosque en el Día de la Madre.</figcaption>
+                </figure>
+                <figure class="pv-diapositiva" role="group" aria-roledescription="diapositiva" aria-label="5 de 6" hidden>
+                    <img src="{% static 'img/inicio/actividad-6.jpg' %}" alt="Encuentro de la comunidad de la Fundación con el lienzo «Ni un carabinero menos»" class="pv-foto" loading="lazy">
+                    <figcaption>Encuentro de la comunidad Sangre Verde.</figcaption>
+                </figure>
+                <figure class="pv-diapositiva" role="group" aria-roledescription="diapositiva" aria-label="6 de 6" hidden>
+                    <img src="{% static 'img/inicio/actividad-7.jpg' %}" alt="Integrantes y colaboradores de la Fundación" class="pv-foto" loading="lazy">
+                    <figcaption>Jornada de apoyo a la familia de un carabinero, julio de 2024.</figcaption>
+                </figure>
+            </div>
+            <button type="button" class="pv-carrusel-boton pv-carrusel-boton--anterior" aria-label="Foto anterior">‹</button>
+            <button type="button" class="pv-carrusel-boton pv-carrusel-boton--siguiente" aria-label="Foto siguiente">›</button>
+            <div class="pv-carrusel-puntos">
+                <button type="button" class="pv-punto is-activo" aria-label="Ver foto 1" aria-current="true"></button>
+                <button type="button" class="pv-punto" aria-label="Ver foto 2"></button>
+                <button type="button" class="pv-punto" aria-label="Ver foto 3"></button>
+                <button type="button" class="pv-punto" aria-label="Ver foto 4"></button>
+                <button type="button" class="pv-punto" aria-label="Ver foto 5"></button>
+                <button type="button" class="pv-punto" aria-label="Ver foto 6"></button>
+            </div>
+        </div>
     </section>
 
     <section class="pv-banda" aria-labelledby="pv-accesos-titulo">
@@ -484,7 +589,7 @@
     </section>
 
     <section class="pv-banda pv-banda--verde pv-quienes" aria-labelledby="pv-quienes-titulo">
-        <img src="{% static 'img/inicio/quienes-somos.jpg' %}" alt="Integrantes de la Fundación en una actividad" class="pv-foto">
+        <img src="{% static 'img/inicio/quienes-somos.jpg' %}" alt="Integrantes de la Fundación con el letrero de Sangre Verde" class="pv-foto">
         <div class="pv-quienes-texto">
             <h2 id="pv-quienes-titulo">Quiénes somos</h2>
             <p class="pv-lema">«Unidos por el bienestar de nuestras familias verdes»</p>
@@ -771,5 +876,48 @@
 </div>
 
 {% endif %}
+
+<script>
+(function () {
+    var carrusel = document.querySelector(".pv-carrusel");
+    if (!carrusel) { return; }
+    var diapositivas = carrusel.querySelectorAll(".pv-diapositiva");
+    var puntos = carrusel.querySelectorAll(".pv-punto");
+    var actual = 0;
+    var intervalo = null;
+    var sinMovimiento = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    function mostrar(indice) {
+        actual = (indice + diapositivas.length) % diapositivas.length;
+        diapositivas.forEach(function (d, i) {
+            d.hidden = i !== actual;
+            d.classList.toggle("is-activa", i === actual);
+        });
+        puntos.forEach(function (p, i) {
+            p.classList.toggle("is-activo", i === actual);
+            if (i === actual) { p.setAttribute("aria-current", "true"); } else { p.removeAttribute("aria-current"); }
+        });
+    }
+
+    function iniciar() {
+        if (sinMovimiento || intervalo) { return; }
+        intervalo = window.setInterval(function () { mostrar(actual + 1); }, 6000);
+    }
+
+    function detener() {
+        window.clearInterval(intervalo);
+        intervalo = null;
+    }
+
+    carrusel.querySelector(".pv-carrusel-boton--anterior").addEventListener("click", function () { mostrar(actual - 1); });
+    carrusel.querySelector(".pv-carrusel-boton--siguiente").addEventListener("click", function () { mostrar(actual + 1); });
+    puntos.forEach(function (p, i) { p.addEventListener("click", function () { mostrar(i); }); });
+    carrusel.addEventListener("mouseenter", detener);
+    carrusel.addEventListener("mouseleave", iniciar);
+    carrusel.addEventListener("focusin", detener);
+    carrusel.addEventListener("focusout", iniciar);
+    iniciar();
+})();
+</script>
 
 {% endblock %}

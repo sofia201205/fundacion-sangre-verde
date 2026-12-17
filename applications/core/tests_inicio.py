@@ -60,6 +60,13 @@ class InicioVisitanteTests(TestCase):
         self.assertEqual(len(self.client.get(self.url).context["publicaciones"]), 3)
 
 
+    def test_portada_muestra_carrusel_con_pies_de_foto(self):
+        resp = self.client.get(self.url)
+        self.assertContains(resp, "pv-carrusel")
+        self.assertContains(resp, '<figure class="pv-diapositiva', count=6)
+        self.assertContains(resp, "<figcaption>", count=6)
+        self.assertContains(resp, "Foto siguiente")
+
 class InicioConSesionTests(TestCase):
     def test_con_sesion_mantiene_el_panel_y_no_muestra_la_portada(self):
         User.objects.create_user(username="persona", password="pass12345")
