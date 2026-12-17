@@ -91,7 +91,7 @@ capturas/RF25_02_correo_duplicado.png — El sistema detecta que el correo ya es
 - `capturas/RF20_01_postulacion_exitosa.png` — Postulación enviada correctamente.
 - `capturas/RF20_02_campo_obligatorio.png` — Validación de campo obligatorio.
 
-Prueba 06 — RF21: Adjuntar documentación de voluntariado
+Prueba 07 — RF21: Adjuntar documentación de voluntariado
 
 Requisito evaluado: RF21 — Adjuntar documentación requerida para la postulación de voluntariado.
 
@@ -107,7 +107,7 @@ Evidencia:
 
 capturas/RF21_01_documento_obligatorio.png — Validación al faltar documentación requerida.
 
-Prueba 07 — RF24: Consultar información para realizar aportes
+Prueba 08 — RF24: Consultar información para realizar aportes
 
 Requisito evaluado: RF24 — Consultar información para realizar aportes.
 
@@ -118,3 +118,43 @@ Resultado esperado: El sistema debe permitir consultar la información bancaria 
 Resultado obtenido: La página muestra la información bancaria, las opciones de aporte único y aporte mensual, e indica que los pagos se realizan directamente mediante transferencia bancaria. El botón “Copiar datos” permite copiar la información bancaria.
 
 Estado: Cumple.
+
+
+## Evidencias de coordinación, comunicación y trazabilidad
+
+### Actas de reuniones
+
+Se incorporaron las actas correspondientes a las reuniones con el cliente que cuentan con transcripción disponible:
+
+- `actas/Acta_02.md` — Segunda reunión con el cliente.
+- `actas/Acta_03.md` — Tercera reunión con el cliente.
+- `actas/Acta_04.md` — Cuarta reunión con el cliente.
+
+Las actas registran los temas tratados, definiciones, acuerdos y pendientes conversados con el cliente.
+
+### Comunicaciones con el cliente
+
+Se incorporaron evidencias de las principales comunicaciones realizadas con Don Andrés:
+
+- Envío del video de avance de la plataforma para su revisión.
+- Confirmación relacionada con la asociación de beneficiarios familiares.
+- Comunicación relacionada con los datos bancarios oficiales entregados por la Fundación.
+
+Las evidencias se encuentran en `comunicaciones/cliente/`.
+
+La información solicitada a la secretaria de la Fundación se mantiene pendiente de respuesta.
+
+### Trazabilidad de requerimientos
+
+Se incorporó una tabla de trazabilidad que relaciona los requerimientos y temas tratados con las reuniones o comunicaciones correspondientes y sus respectivas evidencias.
+
+Esto permite respaldar las definiciones consideradas durante el desarrollo del proyecto y relacionarlas con las comunicaciones realizadas con el cliente.
+
+### Validación con el cliente
+
+Se documentó la coordinación y comunicación realizada con la Fundación durante el desarrollo del proyecto, incluyendo la presentación del avance de la plataforma y las definiciones obtenidas posteriormente.
+
+### Pendientes
+- Obtener información, imágenes y noticias institucionales mediante la secretaria de la Fundación, actualmente pendiente de respuesta.
+- Continuar registrando nuevas definiciones o comunicaciones que puedan surgir con el cliente.
+- Mantener documentada la validación y retroalimentación del cliente sobre los avances presentados.
