@@ -18,6 +18,7 @@ def informacion_institucional(request):
     )
 
 
+@staff_member_required
 def editar_informacion_institucional(request):
     informacion = InformacionInstitucional.objects.first()
 
@@ -63,6 +64,7 @@ def contenidos_publicos(request):
     )
 
 
+@staff_member_required
 def gestionar_publicaciones(request):
     publicaciones = Publicacion.objects.all().order_by("-creada_en")
 
@@ -73,6 +75,7 @@ def gestionar_publicaciones(request):
     )
 
 
+@staff_member_required
 def crear_publicacion(request):
     if request.method == "POST":
         form = PublicacionForm(request.POST)
@@ -99,6 +102,7 @@ def crear_publicacion(request):
     )
 
 
+@staff_member_required
 def editar_publicacion(request, publicacion_id):
     publicacion = get_object_or_404(
         Publicacion,
@@ -171,6 +175,7 @@ def rechazar_publicacion(request, publicacion_id):
     return redirect("core:gestionar_publicaciones")
 
 
+@staff_member_required
 def archivar_publicacion(request, publicacion_id):
     publicacion = get_object_or_404(
         Publicacion,
@@ -184,6 +189,7 @@ def archivar_publicacion(request, publicacion_id):
     return redirect("core:gestionar_publicaciones")
 
 
+@staff_member_required
 def eliminar_publicacion(request, publicacion_id):
     publicacion = get_object_or_404(
         Publicacion,
