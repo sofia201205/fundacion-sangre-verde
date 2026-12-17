@@ -105,3 +105,12 @@ Consulta el [manual de atención profesional y reserva de horas](README.md) para
 - No compartas documentos ni antecedentes personales sin autorización.
 - Cierra sesión cuando termines de utilizar la plataforma.
 - Informa cualquier problema de acceso al administrador.
+
+## Configuración de datos bancarios para aportes
+
+Para publicar o actualizar la cuenta bancaria oficial que se muestra en la sección **«Haz tu aporte»**:
+
+1. Ingresar al panel de administración en `/admin/` con una cuenta con permisos de administración.
+2. Ir a la sección **Configuración de aportes** y hacer clic en **Agregar** (o seleccionar el registro existente para editarlo).
+3. Completar los campos requeridos: **titular**, **RUT**, **banco**, **tipo de cuenta**, **número de cuenta** y **correo de contacto**.
+4. Haz clic en **Guardar**. La sección **Haz tu aporte** muestra la configuración guardada más reciente, siempre que tenga todos los campos completos; si falta alguno, se muestra un aviso de datos no disponibles.
