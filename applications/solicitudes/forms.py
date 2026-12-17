@@ -134,6 +134,19 @@ class RevisionSolicitudForm(forms.ModelForm):
             "observaciones": forms.Textarea(attrs={"rows": 4}),
         }
 
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        opciones = [
+            (valor, etiqueta)
+            for valor, etiqueta in self.fields["resultado"].choices
+            if valor != ""
+        ]
+        self.fields["resultado"].choices = [
+            ("", "Seleccione una opción"),
+            *opciones,
+        ]
+
+
 class ArchivosSolicitudInput(forms.ClearableFileInput):
     allow_multiple_selected = True
 
@@ -191,6 +204,13 @@ class ArchivosSolicitudField(forms.FileField):
         return resultado
 
 
+class DocumentoObligatorioField(ArchivosSolicitudField):
+    def clean(self, data, initial=None):
+        if not data:
+            raise forms.ValidationError(self.error_messages["required"], code="required")
+        return super().clean(data, initial)[0]
+
+
 class NuevaSolicitudForm(forms.ModelForm):
     tipo_beneficiario = forms.ChoiceField(
         label="¿Para quién es la solicitud?",
@@ -223,16 +243,32 @@ class NuevaSolicitudForm(forms.ModelForm):
         max_length=100,
         required=False,
     )
+    ticar = DocumentoObligatorioField(
+        label="TICAR (obligatoria)",
+        max_length=200,
+        widget=forms.FileInput(attrs={"accept": ".jpg,.jpeg,.png,.pdf"}),
+        error_messages={"required": "Adjunta la TICAR para continuar."},
+        help_text="Para solicitar atención debes adjuntar la TICAR y la cédula de identidad. "
+                  "Aquí sube una foto clara o un PDF de la TICAR. JPG, JPEG, PNG o PDF, hasta 5 MB.",
+    )
+    cedula = DocumentoObligatorioField(
+        label="Cédula de identidad (obligatoria)",
+        max_length=200,
+        widget=forms.FileInput(attrs={"accept": ".jpg,.jpeg,.png,.pdf"}),
+        error_messages={"required": "Adjunta la cédula de identidad para continuar."},
+        help_text="Sube una foto clara o un PDF de la cédula de identidad (carnet). "
+                  "JPG, JPEG, PNG o PDF, hasta 5 MB.",
+    )
     archivos = ArchivosSolicitudField(
         required=False,
         max_length=200,
-        label="Fotografías y documentos adjuntos",
+        label="Otros archivos (opcional)",
         widget=ArchivosSolicitudInput(
             attrs={"accept": ".jpg,.jpeg,.png,.pdf", "multiple": True}
         ),
-        help_text="Puedes adjuntar hasta 5 archivos en formato JPG, JPEG, PNG o PDF. Cada archivo debe pesar como máximo 5 MB.",
+        help_text="Puedes adjuntar hasta 3 archivos adicionales (5 en total). "
+                  "JPG, JPEG, PNG o PDF de hasta 5 MB cada uno.",
     )
-
 
     class Meta:
         model = Solicitud
@@ -284,6 +320,14 @@ class NuevaSolicitudForm(forms.ModelForm):
                         "Este campo es obligatorio.",
                     )
 
+        adicionales = cleaned_data.get("archivos", [])
+        if len(adicionales) > 3:
+            self.add_error("archivos", "Puedes adjuntar hasta 3 archivos adicionales.")
+        elif "ticar" in cleaned_data and "cedula" in cleaned_data:
+            # La vista guarda los documentos en el orden de los campos.
+            cleaned_data["archivos"] = [
+                cleaned_data["ticar"], cleaned_data["cedula"], *adicionales,
+            ]
         return cleaned_data
 
     def clean_rut_familiar(self):

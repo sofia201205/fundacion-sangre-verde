@@ -34,7 +34,7 @@ def usuario_admin(request):
         return contexto
 
     perfil = Usuario.objects.filter(
-        correo=user.email,
+        correo__iexact=user.email,
         estado_cuenta=True,
     ).select_related("rol").first()
 

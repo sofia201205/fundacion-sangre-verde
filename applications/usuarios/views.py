@@ -1,3 +1,4 @@
+from django.http import FileResponse, Http404
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth import get_user_model
@@ -6,7 +7,7 @@ from django.core.exceptions import PermissionDenied
 from django.views.decorators.http import require_POST
 from django.db import transaction
 from .models import Usuario, Rol
-from .forms import GestionUsuarioForm, RegistroPublicoForm
+from .forms import GestionUsuarioForm, RegistroPublicoForm, PerfilUsuarioForm
 from django.contrib.auth.models import Permission
 from django.contrib import messages
 from applications.voluntarios.models import Profesional
@@ -278,7 +279,7 @@ def deshabilitar_usuario(request, usuario_id):
 
 def registrar_cuenta(request):
     if request.method == "POST":
-        form = RegistroPublicoForm(request.POST)
+        form = RegistroPublicoForm(request.POST, request.FILES)
 
         if form.is_valid():
             User = get_user_model()
@@ -372,3 +373,126 @@ def habilitar_usuario(request, usuario_id):
         usuario.save(update_fields=["estado_cuenta"])
 
     return redirect("usuarios:lista_usuarios")
+
+
+@login_required(login_url="/solicitudes/ingresar/")
+def perfil_usuario(request):
+    usuario = get_object_or_404(
+    Usuario,
+    correo__iexact=request.user.email,
+    estado_cuenta=True,
+    rol__nombre_rol__iexact="Solicitante",
+)
+
+    return render(
+        request,
+        "cuentas/perfil.html",
+        {"usuario": usuario},
+    )
+
+
+@login_required(login_url="/solicitudes/ingresar/")
+def editar_perfil_usuario(request):
+    usuario = get_object_or_404(
+    Usuario,
+    correo__iexact=request.user.email,
+    estado_cuenta=True,
+    rol__nombre_rol__iexact="Solicitante",
+)
+
+    if request.method == "POST":
+        form = PerfilUsuarioForm(
+            request.POST,
+            instance=usuario,
+        )
+
+        if form.is_valid():
+            nuevo_correo = form.cleaned_data["correo"]
+
+            User = get_user_model()
+
+            correo_en_uso = User.objects.filter(
+                email__iexact=nuevo_correo
+            ).exclude(
+                pk=request.user.pk
+            ).exists()
+
+            usuario_en_uso = User.objects.filter(
+                username__iexact=nuevo_correo
+            ).exclude(
+                pk=request.user.pk
+            ).exists()
+
+            perfil_en_uso = Usuario.objects.filter(
+            correo__iexact=nuevo_correo
+            ).exclude(
+             pk=usuario.pk
+            ).exists()
+
+            if correo_en_uso or usuario_en_uso or perfil_en_uso:
+                form.add_error(
+                    "correo",
+                    "Ya existe una cuenta con este correo.",
+                )
+            else:
+                with transaction.atomic():
+                    usuario = form.save()
+
+                    if request.user.email != nuevo_correo:
+                        request.user.email = nuevo_correo
+                        request.user.username = nuevo_correo
+                        request.user.save(
+                            update_fields=["email", "username"]
+                        )
+
+                    messages.success(
+                        request,
+                        "Tus datos fueron actualizados correctamente.",
+                    )
+
+                return redirect("usuarios:perfil_usuario")
+    else:
+        form = PerfilUsuarioForm(instance=usuario)
+
+    return render(
+        request,
+        "cuentas/editar_perfil.html",
+        {
+            "form": form,
+            "usuario": usuario,
+        },
+    )
+@login_required
+def descargar_documento_registro(request, usuario_id, tipo):
+    if not _es_administrador_general(request.user):
+        return HttpResponseForbidden(
+            "No tienes permisos para ver los documentos de registro."
+        )
+
+    campos = {
+        "ticar": "documento_ticar",
+        "cedula": "documento_cedula",
+    }
+
+    if tipo not in campos:
+        raise Http404("Documento no encontrado.")
+
+    usuario = get_object_or_404(Usuario, pk=usuario_id)
+    documento = getattr(usuario, campos[tipo])
+
+    if not documento:
+        raise Http404("El usuario no adjuntó este documento.")
+
+    try:
+        archivo = documento.open("rb")
+    except (OSError, ValueError):
+        raise Http404("El archivo no está disponible.")
+
+    respuesta = FileResponse(
+        archivo,
+        as_attachment=True,
+        filename=documento.name.rsplit("/", 1)[-1],
+        content_type="application/octet-stream",
+    )
+    respuesta["Cache-Control"] = "private, no-store"
+    return respuesta

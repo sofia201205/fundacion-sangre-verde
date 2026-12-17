@@ -170,6 +170,47 @@ class UsuarioForm(forms.ModelForm):
             usuario.save()
 
         return usuario
+import os
+
+from django.core.exceptions import ValidationError
+
+FIRMAS_DOCUMENTO_REGISTRO = {
+    ".pdf": (b"%PDF",),
+    ".jpg": (b"\xff\xd8\xff",),
+    ".jpeg": (b"\xff\xd8\xff",),
+    ".png": (b"\x89PNG\r\n\x1a\n",),
+}
+TAMANO_MAXIMO_DOCUMENTO_REGISTRO = 5 * 1024 * 1024
+
+
+def validar_documento_registro(archivo):
+    if not archivo:
+        return archivo
+
+    extension = os.path.splitext(archivo.name)[1].lower()
+    firmas = FIRMAS_DOCUMENTO_REGISTRO.get(extension)
+
+    if firmas is None:
+        raise ValidationError(
+            "Formato no permitido. Adjunta un archivo PDF, JPG o PNG."
+        )
+
+    if archivo.size > TAMANO_MAXIMO_DOCUMENTO_REGISTRO:
+        raise ValidationError(
+            "El archivo supera el tamaño máximo de 5 MB."
+        )
+
+    inicio = archivo.read(8)
+    archivo.seek(0)
+
+    if not any(inicio.startswith(firma) for firma in firmas):
+        raise ValidationError(
+            "El contenido del archivo no corresponde a un PDF, JPG o PNG válido."
+        )
+
+    return archivo
+
+
 class RegistroPublicoForm(UsuarioForm):
 
     tipo_solicitante = forms.ChoiceField(
@@ -185,6 +226,28 @@ class RegistroPublicoForm(UsuarioForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+
+        for nombre, etiqueta, ayuda in (
+            (
+                "documento_ticar",
+                "TICAR (credencial institucional)",
+                "Adjunta una foto o un PDF de la TICAR. Si eres familiar, "
+                "adjunta la TICAR del carabinero con quien tienes el vínculo. "
+                "Formatos: PDF, JPG o PNG, hasta 5 MB.",
+            ),
+            (
+                "documento_cedula",
+                "Cédula de identidad",
+                "Adjunta una foto o un PDF de tu cédula de identidad. "
+                "Formatos: PDF, JPG o PNG, hasta 5 MB.",
+            ),
+        ):
+            self.fields[nombre].required = True
+            self.fields[nombre].label = etiqueta
+            self.fields[nombre].help_text = ayuda
+            self.fields[nombre].widget.attrs.update(
+                {"accept": ".pdf,.jpg,.jpeg,.png"}
+            )
 
         self.fields["nombres"].label = "Nombres"
         self.fields["nombres"].widget.attrs.update({
@@ -253,7 +316,21 @@ class RegistroPublicoForm(UsuarioForm):
             "telefono",
             "contrasena_hash",
             "tipo_solicitante",
+            "documento_ticar",
+            "documento_cedula",
         ]
+
+    def clean_documento_ticar(self):
+        return validar_documento_registro(
+            self.cleaned_data.get("documento_ticar")
+        )
+
+    def clean_documento_cedula(self):
+        return validar_documento_registro(
+            self.cleaned_data.get("documento_cedula")
+        )
+
+
 class GestionUsuarioForm(UsuarioForm):
 
     def __init__(self, *args, **kwargs):
@@ -334,3 +411,25 @@ class GestionUsuarioForm(UsuarioForm):
                 datos["tipo_solicitante"] = "No aplica"
 
         return datos
+
+class PerfilUsuarioForm(forms.ModelForm):
+    class Meta:
+        model = Usuario
+        fields = [
+            "nombres",
+            "apellidos",
+            "ciudad_residencia",
+            "correo",
+            "telefono",
+        ]
+
+        labels = {
+            "nombres": "Nombres",
+            "apellidos": "Apellidos",
+            "ciudad_residencia": "Ciudad de residencia",
+            "correo": "Correo electrónico",
+            "telefono": "Número de teléfono",
+        }
+          
+    def clean_telefono(self):
+        return UsuarioForm.clean_telefono(self)  
