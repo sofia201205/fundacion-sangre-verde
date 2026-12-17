@@ -7,6 +7,7 @@ from django.utils import timezone
 
 from applications.usuarios.models import AreaAtencion, Rol, Usuario
 
+from .tests_documentos_solicitud import DocumentosDePrueba
 from .models import (
     AsignacionProfesional,
     Atencion,
@@ -246,9 +247,10 @@ class AccesoSolicitudesTests(TestCase):
         self.atencion.refresh_from_db()
         self.assertTrue(self.atencion.activa)
 
-class NuevaSolicitudFormularioTests(TestCase):
+class NuevaSolicitudFormularioTests(DocumentosDePrueba, TestCase):
 
     def setUp(self):
+        super().setUp()
         self.area = AreaAtencion.objects.create(
             nombre_area="Psicologia",
             descripcion="Area de prueba",
@@ -277,14 +279,14 @@ class NuevaSolicitudFormularioTests(TestCase):
     def test_formulario_titular_valido(self):
         from .forms import NuevaSolicitudForm
 
-        form = NuevaSolicitudForm(data=self.datos_base())
+        form = NuevaSolicitudForm(data=self.datos_base(), files=self.documentos())
 
         self.assertTrue(form.is_valid(), form.errors)
 
     def test_formulario_familiar_valido(self):
         from .forms import NuevaSolicitudForm
 
-        form = NuevaSolicitudForm(data=self.datos_familiar())
+        form = NuevaSolicitudForm(data=self.datos_familiar(), files=self.documentos())
 
         self.assertTrue(form.is_valid(), form.errors)
 
@@ -316,7 +318,7 @@ class NuevaSolicitudFormularioTests(TestCase):
     def test_normalizacion_rut_familiar(self):
         from .forms import NuevaSolicitudForm
 
-        form = NuevaSolicitudForm(data=self.datos_familiar())
+        form = NuevaSolicitudForm(data=self.datos_familiar(), files=self.documentos())
 
         self.assertTrue(form.is_valid(), form.errors)
         self.assertEqual(
@@ -358,13 +360,17 @@ class NuevaSolicitudFormularioTests(TestCase):
         self.preparar_solicitante()
 
         respuesta = self.client.post(
-            self.url_nueva, self.datos_base()
+            self.url_nueva, {**self.datos_base(), **self.documentos()}
         )
 
         solicitud = Solicitud.objects.get(
             solicitante=self.solicitante
         )
 
+        self.assertCountEqual(
+            solicitud.documentos.values_list("nombre", flat=True),
+            ["ticar.pdf", "cedula.pdf"],
+        )
         self.assertRedirects(
             respuesta,
             reverse(
@@ -388,13 +394,17 @@ class NuevaSolicitudFormularioTests(TestCase):
         self.preparar_solicitante()
 
         respuesta = self.client.post(
-            self.url_nueva, self.datos_familiar()
+            self.url_nueva, {**self.datos_familiar(), **self.documentos()}
         )
 
         solicitud = Solicitud.objects.get(
             solicitante=self.solicitante
         )
 
+        self.assertCountEqual(
+            solicitud.documentos.values_list("nombre", flat=True),
+            ["ticar.pdf", "cedula.pdf"],
+        )
         self.assertRedirects(
             respuesta,
             reverse(
@@ -421,12 +431,12 @@ class NuevaSolicitudFormularioTests(TestCase):
 
         datos = self.datos_familiar()
 
-        respuesta1 = self.client.post(self.url_nueva, datos)
+        respuesta1 = self.client.post(self.url_nueva, {**datos, **self.documentos()})
 
         datos["motivo"] = "Segunda solicitud familiar"
         datos["rut_familiar"] = "12345678-5"
 
-        respuesta2 = self.client.post(self.url_nueva, datos)
+        respuesta2 = self.client.post(self.url_nueva, {**datos, **self.documentos()})
 
         self.assertEqual(respuesta1.status_code, 302)
         self.assertEqual(respuesta2.status_code, 302)
@@ -457,11 +467,11 @@ class NuevaSolicitudFormularioTests(TestCase):
 
         datos = self.datos_base()
 
-        respuesta1 = self.client.post(self.url_nueva, datos)
+        respuesta1 = self.client.post(self.url_nueva, {**datos, **self.documentos()})
 
         datos["motivo"] = "Segunda solicitud titular"
 
-        respuesta2 = self.client.post(self.url_nueva, datos)
+        respuesta2 = self.client.post(self.url_nueva, {**datos, **self.documentos()})
 
         self.assertEqual(respuesta1.status_code, 302)
         self.assertEqual(respuesta2.status_code, 302)
