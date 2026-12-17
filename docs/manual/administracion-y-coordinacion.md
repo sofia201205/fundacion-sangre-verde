@@ -113,4 +113,4 @@ Para publicar o actualizar la cuenta bancaria oficial que se muestra en la secci
 1. Ingresar al panel de administración en `/admin/` con una cuenta con permisos de administración.
 2. Ir a la sección **Configuración de aportes** y hacer clic en **Agregar** (o seleccionar el registro activo para editarlo).
 3. Completar los campos requeridos: **titular**, **RUT**, **banco**, **tipo de cuenta**, **número de cuenta** y **correo de contacto**.
-4. Verificar que el registro quede marcado como **activo** y hacer clic en **Guardar**.
+4. Haz click en **Guardar**. La sección **Haz tu aport** muestra la configuración guardada más reciente, siempre que tenga todos los campos completos; si falta alguno, se muestra un aviso de datos no disponibles.
