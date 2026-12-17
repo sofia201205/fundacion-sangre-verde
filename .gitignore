@@ -8,4 +8,6 @@ staticfiles/
 /documentos_privados/
 # Archivos subidos por usuarios
 /media/
-"backups/" 
+# Respaldos locales de base de datos
+backups/
+*.dump
