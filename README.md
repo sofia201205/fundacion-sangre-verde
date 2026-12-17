@@ -333,10 +333,6 @@ Consulta también el [manual de administración y coordinación](docs/manual/adm
 
 Las instrucciones paso a paso para el administrador del sistema, junto con la política de retención y las evidencias de recuperación ante fallos, se encuentran documentadas en:
 
-## 16. Respaldo y Recuperación de la Base de Datos
-
-Las instrucciones paso a paso para el administrador del sistema, junto con la política de retención y las evidencias de recuperación ante fallos, se encuentran documentadas en:
-
 * **Guía y política completa:** [Política y Procedimiento de Respaldo](docs/respaldo/politica_y_procedimiento_respaldo.md)
 * **Scripts automatizados (Linux/macOS):** `scripts/backup_db.sh` (generar respaldo) y `scripts/restore_db.sh` (restaurar base de datos)
 * **Scripts automatizados (Windows):** `scripts/backup_db.ps1` (generar respaldo) y `scripts/restore_db.ps1` (restaurar base de datos)
